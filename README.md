@@ -21,13 +21,16 @@ txbot 不连接内部 Node RPC 地址，不导入服务端 Handler 或运行时�
 
 ## 实施入口
 
-职责与批次唯一维护在 [tx 主线计划](https://github.com/ngnl47/tx/blob/main/docs/due-native-routing-plan.md)：
+职责与批次唯一维护在 [客户端协议与 txbot 分批评审](../tx/docs/client-protocol-txbot-plan.md)，交付起点见 [四工程基线](../tx/docs/acceptance/due-v268-delivery-baseline-20261128.md)：
 
 基础 Due 主线的 N3 有限本地验收已收口。本工程仍未开始；后续在独立 feature 中评审并实施：
 
-1. 保留 Go 声明，txgen 生成 Protobuf 中间文件及客户端协议产物。
-2. txbot 大厅协议验收与 PVP KCP 直连。
-3. 单独授权后的负载发生和统计。
+1. P0～P2：确认 Go 声明与 Protobuf 投影，隔离生成验证后切换正式客户端正文。
+2. P3：先用 Due WS Client 完成大厅有限验收，保留 SID/Ack，不直连内部 RPC。
+3. P4～P5：评审独立战斗准入、公开端点和绑定，再做 PVP KCP 有限联通。
+4. P6：单独授权后再实现负载发生和统计。
+
+当前只有评审计划，没有协议生成、KCP 准入或 txbot 验收结果。Due 原生 Client 不自动理解 tx 的 SID 回放信封；这是应用协议接线，不是新增 Due fork 的理由。
 
 不会为了启动 txbot 先实现另一套自定义 Go 客户端协议输出。
 
