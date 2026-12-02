@@ -1,0 +1,280 @@
+{
+  "scope": "entry and dependency isolation; finite functional validation, not capacity evidence",
+  "runs": [
+    {
+      "status": "passed",
+      "kind": "formal-source-entry",
+      "scenario": "lobby",
+      "containers": {
+        "redis": {
+          "id": "3c5179c498890cfd3f7570c9f47b4d665876f1520f8c69e6d96d3611dd67ce48",
+          "image": "redis:8.8",
+          "stopped": true
+        },
+        "mongo": {
+          "id": "7f1d54748bf910d9c7ffd289d2f9a8a60837f6aebb1585ac2b7d40a38ddfe4d0",
+          "image": "mongo:8.0",
+          "stopped": true
+        },
+        "nats": {
+          "id": "9d346c6decce558a62926f1ec0345f8af34650c8fb894e2e05309f70fd45a0e1",
+          "image": "nats:2.14.6-alpine",
+          "stopped": true
+        },
+        "etcd": {
+          "id": "7033a1de77ff74577bcecea67ceacd46a6a9a8cdbf30cda7c7f92d710de6f558",
+          "image": "quay.io/coreos/etcd:v3.5.15",
+          "stopped": true
+        }
+      },
+      "processes": {
+        "game": {
+          "pid": 71210,
+          "exitCode": 0
+        },
+        "gate": {
+          "pid": 71211,
+          "exitCode": 0
+        },
+        "login": {
+          "pid": 71212,
+          "exitCode": 0
+        }
+      },
+      "clientEntry": "cmd/txbot",
+      "serverSHA256": "4767451712c8de06a42e35140d1f5a55d6e9db0b47090a91a68d85efe3a1f45d",
+      "txbotSHA256": "99b4dd78f58f3678a0c44aa8ebd4844cb323df4bf79cb97ed83089bd7747972a",
+      "clients": {
+        "new-account": {
+          "exitCode": 0,
+          "result": {
+            "status": "passed",
+            "steps": [
+              "HTTP Login",
+              "AccountReady",
+              "CreateRole",
+              "Role Ready",
+              "Bag_Get",
+              "Rank_GetServerRank",
+              "System_SubscribeNotify",
+              "System_PublishNotify",
+              "System_Ping",
+              "Notify→Pong",
+              "Ack sent"
+            ],
+            "durationNs": 139510072
+          }
+        },
+        "existing-account": {
+          "exitCode": 0,
+          "result": {
+            "status": "passed",
+            "steps": [
+              "HTTP Login",
+              "AccountReady",
+              "Role Ready",
+              "Bag_Get",
+              "Rank_GetServerRank",
+              "System_SubscribeNotify",
+              "System_PublishNotify",
+              "System_Ping",
+              "Notify→Pong",
+              "Ack sent"
+            ],
+            "durationNs": 33260361
+          }
+        }
+      }
+    },
+    {
+      "status": "passed",
+      "kind": "formal-source-entry",
+      "scenario": "traffic",
+      "containers": {
+        "redis": {
+          "id": "cd19a6bb0257025dc813bec68b55202c832a6452fcaefd6060849411eb793d82",
+          "image": "redis:8.8",
+          "stopped": true
+        },
+        "mongo": {
+          "id": "aa3f2e610346f28449a471902fd1acd352979e314e5d93499b087737e87f8275",
+          "image": "mongo:8.0",
+          "stopped": true
+        },
+        "nats": {
+          "id": "4336984e9eebe786067929ea0ff3155dd44b674ad6ec76556935d43a8e3222d0",
+          "image": "nats:2.14.6-alpine",
+          "stopped": true
+        },
+        "etcd": {
+          "id": "d93aa727667b4055b366d6956669cc82eef1c204016f091b199048040ee5f71c",
+          "image": "quay.io/coreos/etcd:v3.5.15",
+          "stopped": true
+        }
+      },
+      "processes": {
+        "game": {
+          "pid": 71184,
+          "exitCode": 0
+        },
+        "gate": {
+          "pid": 71187,
+          "exitCode": 0
+        },
+        "login": {
+          "pid": 71188,
+          "exitCode": 0
+        }
+      },
+      "buildTags": [
+        "txbench"
+      ],
+      "extraDownCount": "alternate",
+      "clientEntry": "cmd/txbench",
+      "serverSHA256": "e46b603a8fe0a7f88800bb740462f9c758105d89cd5aff40f2b404822e8baea8",
+      "txbenchSHA256": "2a9b60c7601f48b9d19c2bd45b73649dd9276acdf3b95dab79d99753ab5ae7c1",
+      "clients": {
+        "new-account": {
+          "exitCode": 0,
+          "result": {
+            "status": "passed",
+            "steps": null,
+            "durationNs": 2795304610,
+            "traffic": {
+              "closeDurationNs": 123138,
+              "PlannedUp": 160,
+              "PlannedDown": 400,
+              "Ready": 4,
+              "Gates": {
+                "ws://127.0.0.1:60274": 4
+              },
+              "Load": {
+                "runID": "2026-12-01T09:10:09.973653+08:00",
+                "First": 0,
+                "Sessions": 4,
+                "PerSession": 40,
+                "Planned": 160,
+                "Attempted": 160,
+                "SendAccepted": 160,
+                "Pending": 0,
+                "NotSent": {
+                  "aborted": 0
+                },
+                "Terminal": {
+                  "success": 160
+                },
+                "InWindow": 160,
+                "InCleanup": 0,
+                "DuplicateCompletion": 0,
+                "LateCompletion": 0,
+                "Finalized": true
+              },
+              "Latency": {
+                "Schedule": {
+                  "count": 160,
+                  "p99Us": 3137,
+                  "maxUs": 3513
+                },
+                "Send": {
+                  "count": 160,
+                  "p99Us": 124,
+                  "maxUs": 134
+                },
+                "Response": {
+                  "count": 160,
+                  "p99Us": 1297,
+                  "maxUs": 1506
+                },
+                "PlannedResponse": {
+                  "count": 160,
+                  "p99Us": 3749,
+                  "maxUs": 4371
+                },
+                "Invalid": 0
+              },
+              "Notifications": 240,
+              "Responses": 160,
+              "DownInWindow": 400,
+              "DownInCleanup": 0,
+              "Invalid": 0,
+              "BeyondDeadline": 0,
+              "UpCompletion": 1,
+              "DownCompletion": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "status": "passed",
+      "kind": "formal-source-entry",
+      "scenario": "replay",
+      "containers": {
+        "redis": {
+          "id": "0b1ee9915d119a7a0a5dcfc45ebec9d1787fb21f9bd9117eb1c5a914ddd279f1",
+          "image": "redis:8.8",
+          "stopped": true
+        },
+        "mongo": {
+          "id": "704832c76489ab3749309c9897fe9432ac2e65301bdeaa09919523ced11dd4ff",
+          "image": "mongo:8.0",
+          "stopped": true
+        },
+        "nats": {
+          "id": "205e74bea7cfcf9ff3fa48bbef82c30af29c2eb4b320d13abe3cc9d7b54015c7",
+          "image": "nats:2.14.6-alpine",
+          "stopped": true
+        },
+        "etcd": {
+          "id": "c1c38f59ae52804b6cc619f1b8656028f7d673db0f9731d2c2b9f15b969f5d01",
+          "image": "quay.io/coreos/etcd:v3.5.15",
+          "stopped": true
+        }
+      },
+      "processes": {
+        "game": {
+          "pid": 71296,
+          "exitCode": 0
+        },
+        "gate": {
+          "pid": 71297,
+          "exitCode": 0
+        },
+        "login": {
+          "pid": 71298,
+          "exitCode": 0
+        }
+      },
+      "clientEntry": "cmd/txbot",
+      "serverSHA256": "4767451712c8de06a42e35140d1f5a55d6e9db0b47090a91a68d85efe3a1f45d",
+      "txbotSHA256": "99b4dd78f58f3678a0c44aa8ebd4844cb323df4bf79cb97ed83089bd7747972a",
+      "clients": {
+        "new-account": {
+          "exitCode": 0,
+          "result": {
+            "status": "passed",
+            "steps": [
+              "HTTP Login",
+              "AccountReady",
+              "CreateRole",
+              "Role Ready",
+              "Bag_Get",
+              "Rank_GetServerRank",
+              "System_SubscribeNotify",
+              "System_PublishNotify",
+              "System_Ping",
+              "Notify→Pong",
+              "Ack sent",
+              "physical disconnect",
+              "3 offline notifications accepted",
+              "same SID replay after last Ack",
+              "post-restore Pong",
+              "replay Ack sent"
+            ],
+            "durationNs": 197961279
+          }
+        }
+      }
+    }
+  ]
+}

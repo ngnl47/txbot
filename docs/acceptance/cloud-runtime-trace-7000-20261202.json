@@ -1,0 +1,695 @@
+{
+  "report": {
+    "manifest": {
+      "Version": 1,
+      "RunID": "txbench-20261202T132215",
+      "AccountPrefix": "debug:txbench-20261202T132215",
+      "LoginURL": "http://172.21.16.3:9102",
+      "ServerID": 1001,
+      "Sessions": 7000,
+      "Seconds": 180,
+      "UpRate": 20,
+      "DownRate": 50,
+      "MaxPending": 8,
+      "TimeoutMS": 10000,
+      "CleanupMS": 10000,
+      "BufferBytes": 1048576,
+      "Build": {
+        "ClientSHA256": "661e9998f014618f36c8672efa6df5de50249b66c87305e0acba047da0e59971",
+        "ServerSHA256": "376c22d0afd4f9dbf6b5f05cbd43e1d030f81fa9cce4cdd0143dba5966986dea",
+        "Scenario": "txbench-alternate-v1"
+      },
+      "Shards": [
+        {
+          "ID": "client-a",
+          "First": 0,
+          "Count": 3500
+        },
+        {
+          "ID": "client-b",
+          "First": 3500,
+          "Count": 3500
+        }
+      ],
+      "Start": "2026-12-02T13:29:45.879854+00:00"
+    },
+    "evidence": {
+      "summary.json": "a86519f2a4dbc2f6e936e8f18b6df9d2b2e64923c47ab5a7f922b1ae65ed8250",
+      "cloud-result.json": "913e37f28797ec06741c1842c673f1f1df6c714ca590fe3c1e874658e9ca035d"
+    },
+    "summary.json": {
+      "NetworkStarted": 25200000,
+      "ExpectedDown": 63000000,
+      "CapacityWaits": 100367,
+      "SupplyRate": 1,
+      "LoadSatisfied": true,
+      "Attempted": 25200000,
+      "SendAccepted": 25200000,
+      "NotSent": {
+        "aborted": 0
+      },
+      "Terminal": {
+        "success": 25200000
+      },
+      "Version": 2,
+      "RunID": "txbench-20261202T132215",
+      "PlannedUp": 25200000,
+      "PlannedDown": 63000000,
+      "CompletedUp": 25200000,
+      "CompletedDown": 63000000,
+      "UnknownUp": 0,
+      "UnknownDown": 0,
+      "InWindow": 25200000,
+      "InCleanup": 0,
+      "DownInWindow": 63000000,
+      "DownInCleanup": 0,
+      "UpCompletion": 1,
+      "DownCompletion": 1,
+      "ClientPassed": false,
+      "Shards": [
+        {
+          "ID": "client-a",
+          "Status": "failed",
+          "Success": 12600000,
+          "Down": 31500000,
+          "Response": {
+            "count": 12600000,
+            "p99Us": 108671,
+            "maxUs": 1190911
+          }
+        },
+        {
+          "ID": "client-b",
+          "Status": "failed",
+          "Success": 12600000,
+          "Down": 31500000,
+          "Response": {
+            "count": 12600000,
+            "p99Us": 83263,
+            "maxUs": 1185791
+          }
+        }
+      ],
+      "Problems": [
+        "client-a: 未达客户端阈值或异常退出",
+        "client-b: 未达客户端阈值或异常退出"
+      ],
+      "Scope": "client-only"
+    },
+    "cloud-result.json": {
+      "status": "failed",
+      "problems": [
+        "发生器失败",
+        "分片汇总未通过"
+      ],
+      "serverEvidence": {
+        "status": "passed",
+        "scope": "Ping/Notify→Pong 已发请求严格闭合及 SID 邮箱裁剪；非逐队列计数",
+        "settled": [
+          {
+            "AckSubmitted": true,
+            "RunID": "txbench-20261202T132215",
+            "ManifestSHA256": "945a297ee4baacd38f99c6d4dc5f974706e057e7092c756e87d5090eaece2a8d",
+            "ShardID": "client-a",
+            "Sent": 12600000,
+            "Completed": 12600000,
+            "ExpectedDown": 31500000,
+            "ReceivedDown": 31500000,
+            "Invalid": 0,
+            "Pending": 0
+          },
+          {
+            "AckSubmitted": true,
+            "RunID": "txbench-20261202T132215",
+            "ManifestSHA256": "945a297ee4baacd38f99c6d4dc5f974706e057e7092c756e87d5090eaece2a8d",
+            "ShardID": "client-b",
+            "Sent": 12600000,
+            "Completed": 12600000,
+            "ExpectedDown": 31500000,
+            "ReceivedDown": 31500000,
+            "Invalid": 0,
+            "Pending": 0
+          }
+        ]
+      },
+      "gateMailboxBaseline": {
+        "gate": {
+          "tx_msgq_backlog_bytes": 0,
+          "tx_msgq_backlog_messages": 0,
+          "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+          "tx_msgq_downlink_published_total{kind=\"session\"}": 17500,
+          "tx_msgq_replay_reclaimed_sessions_total": 0,
+          "tx_msgq_sessions": 3500
+        },
+        "gate-b": {
+          "tx_msgq_backlog_bytes": 0,
+          "tx_msgq_backlog_messages": 0,
+          "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+          "tx_msgq_downlink_published_total{kind=\"session\"}": 17500,
+          "tx_msgq_replay_reclaimed_sessions_total": 0,
+          "tx_msgq_sessions": 3500
+        }
+      },
+      "mailboxBaseline": {
+        "tx_msgq_sessions": 7000,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 35000,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_replay_reclaimed_sessions_total": 0
+      },
+      "gateMailboxFinal": {
+        "gate": {
+          "tx_msgq_backlog_bytes": 0,
+          "tx_msgq_backlog_messages": 0,
+          "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+          "tx_msgq_downlink_published_total{kind=\"session\"}": 31517500,
+          "tx_msgq_replay_reclaimed_sessions_total": 0,
+          "tx_msgq_sessions": 3500
+        },
+        "gate-b": {
+          "tx_msgq_backlog_bytes": 0,
+          "tx_msgq_backlog_messages": 0,
+          "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+          "tx_msgq_downlink_published_total{kind=\"session\"}": 31517500,
+          "tx_msgq_replay_reclaimed_sessions_total": 0,
+          "tx_msgq_sessions": 3500
+        }
+      },
+      "mailboxFinal": {
+        "tx_msgq_sessions": 7000,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 63035000,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_replay_reclaimed_sessions_total": 0
+      }
+    },
+    "cpu": {
+      "bot-a/client-a": {
+        "samples": 180,
+        "meanCores": 4.918078333333333,
+        "maxCores": 6.33,
+        "maxRSSMiB": 444.83203125,
+        "meanWaitPercent": 0.9666666666666667
+      },
+      "bot-b/client-b": {
+        "samples": 180,
+        "meanCores": 4.787130555555556,
+        "maxCores": 5.46,
+        "maxRSSMiB": 444.2890625,
+        "meanWaitPercent": 0.0
+      },
+      "gate/gate": {
+        "samples": 180,
+        "meanCores": 4.274901666666667,
+        "maxCores": 7.7573,
+        "maxRSSMiB": 415.5078125,
+        "meanWaitPercent": 1.827388888888889
+      },
+      "gate/login": {
+        "samples": 180,
+        "meanCores": 0.0008883333333333333,
+        "maxCores": 0.01,
+        "maxRSSMiB": 40.921875,
+        "meanWaitPercent": 0.0
+      },
+      "gate-b/gate": {
+        "samples": 179,
+        "meanCores": 4.567009497206704,
+        "maxCores": 7.28,
+        "maxRSSMiB": 416.83984375,
+        "meanWaitPercent": 1.6589385474860334
+      },
+      "game/game": {
+        "samples": 180,
+        "meanCores": 3.158037777777778,
+        "maxCores": 3.49,
+        "maxRSSMiB": 885.33984375,
+        "meanWaitPercent": 0.011111111111111112
+      }
+    },
+    "exits": {
+      "bot-a": {
+        "status": "failed",
+        "problems": [
+          "客户端非零退出"
+        ],
+        "forced": [],
+        "codes": {
+          "client-a": 1
+        }
+      },
+      "bot-b": {
+        "status": "failed",
+        "problems": [
+          "客户端非零退出"
+        ],
+        "forced": [],
+        "codes": {
+          "client-b": 1
+        }
+      },
+      "gate": {
+        "status": "passed",
+        "problems": [],
+        "forced": [],
+        "codes": {
+          "gate": 0,
+          "login": 0
+        }
+      },
+      "gate-b": {
+        "status": "passed",
+        "problems": [],
+        "forced": [],
+        "codes": {
+          "gate": 0
+        }
+      },
+      "game": {
+        "status": "passed",
+        "problems": [],
+        "forced": [],
+        "codes": {
+          "game": 0
+        }
+      },
+      "deps": {
+        "status": "passed",
+        "problems": [],
+        "forced": [],
+        "codes": {
+          "dependencies": 130
+        }
+      }
+    }
+  },
+  "hashes": {
+    "deployment.json": "2e4b568d6795d806d9e2e4d2e117acf9c41bcd5a4d22432c999f5341f59d9546",
+    "inventory.json": "de9c82468c45042bf10943d422d72e39786fc474ce6646a01ab2657719b8fb84",
+    "manifest-template.json": "240703d9aa5e0c6ede7868d5d826a73ef9809f70be7313fca1b05b852cfefa3f",
+    "run.json": "ebffbc329acd5bbc72cba76eaf917bf77c6649ca20be2e52180bb78d52e6ce2a",
+    "capture.json": "e10144c52bd7cbe93ba748f9c26080288054e5153b5bd2724e3bf2bfa4382e06",
+    "release.json": "c5ab1e8141dfb4f3132437203731b3f7b2d488b43fe472941a2471510e304476",
+    "client-a.observed.json": "eea0680e10576fa6d99ee17ee76f4d7f202b3e731a2ab7d1f4c091c3e6d80891",
+    "client-b.observed.json": "f0399b2aab05e11a5be5e6667eea803d4115e4d0ec14ba45b8e2e160231f0035",
+    "summary.json": "a86519f2a4dbc2f6e936e8f18b6df9d2b2e64923c47ab5a7f922b1ae65ed8250",
+    "cloud-result.json": "913e37f28797ec06741c1842c673f1f1df6c714ca590fe3c1e874658e9ca035d",
+    "bot-a/spec-template.json": "bc9a7a61087de606a51a7a51c32be0b5fc59571f4340088bdc2cc1a22e6fe392",
+    "bot-a/spec.json": "e6311f2017ec82f49bfbea6d1f5c632bd7756ad82f5713e112fd6eab457dc51d",
+    "bot-a/evidence/client-a.ready.json": "8e2f7d4c3b849c772c54eaf423825c54efbab3617bfb303c8a161317cb12224d",
+    "bot-a/evidence/client-a.result.json": "1121ec7b35fa5798aa2c844b19a8ae48af55b247b74313dcff703d683127bf94",
+    "bot-a/evidence/client-a.result.json.close.json": "63fbd627aa78b86108256e361b929c12f017703fe75989b72fe2f656c7067134",
+    "bot-a/evidence/client-a.result.json.settled.json": "9aadc8ffe3c74d6b14567b7a4519d6ebaec2e092acf58b4addfb547bbfe7cf52",
+    "bot-a/evidence/host-result.json": "0fd22814eabda9d4843acb58f9572789d89d1be5cbf48db10b38fd4afda62d6a",
+    "bot-a/evidence/release.json": "63fbd627aa78b86108256e361b929c12f017703fe75989b72fe2f656c7067134",
+    "bot-a/evidence/run.json": "ebffbc329acd5bbc72cba76eaf917bf77c6649ca20be2e52180bb78d52e6ce2a",
+    "bot-a/evidence/spec.json": "e6311f2017ec82f49bfbea6d1f5c632bd7756ad82f5713e112fd6eab457dc51d",
+    "bot-a/evidence/started.json": "cbcd25666ff1b1ad9d0c009e0a69b7ba72cc1c700084e85f595e00d006328b14",
+    "bot-a/evidence/client-a.log": "dc2c53db63c0adbc545ba491827de45939fa06d2a8136826bf32e33f3df6ce9f",
+    "bot-a/evidence/pidstat.log": "ec226355c5ce089b1b7ef4cf7891a57e378372f8d26663861cc573d11860f67a",
+    "bot-a/evidence/sar.log": "03d24ae9dc89b1eca3b6ac8fcca22ea8ca6c41d1988ed306f880c63db0bf7451",
+    "bot-a/evidence/supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bot-a/evidence/vmstat.log": "e53e271b9949d77481ccd49627b25a28a3ca50a7f20d21eb70ddac35fdfc05d7",
+    "bot-b/spec-template.json": "27c71dd780fac09c8dd05ddbcaadd5a0c17188e71827493345bc28df799e077c",
+    "bot-b/spec.json": "087d28d5d5d02255fb870bb2ae4d1fab93f5f5cdfed95f516cdfd8378fe2e482",
+    "bot-b/evidence/client-b.ready.json": "8fb5da99b443f1b84c5cc270d747aefb7fac82b0b44bfde5f100ef8f0a370cf8",
+    "bot-b/evidence/client-b.result.json": "b60796cd7aef07fffc56a113496d75b7f1c9f384188e8338e2566ee43d5f06d3",
+    "bot-b/evidence/client-b.result.json.close.json": "63fbd627aa78b86108256e361b929c12f017703fe75989b72fe2f656c7067134",
+    "bot-b/evidence/client-b.result.json.settled.json": "02d4f7f783a45a193647a2ce3a6fee9510689487d8ddf06952871b42931cc652",
+    "bot-b/evidence/host-result.json": "3ecbcf4a6c9a0a6d9924338a7323afb2ecba52c97484be3828b86de314ec28bf",
+    "bot-b/evidence/release.json": "63fbd627aa78b86108256e361b929c12f017703fe75989b72fe2f656c7067134",
+    "bot-b/evidence/run.json": "ebffbc329acd5bbc72cba76eaf917bf77c6649ca20be2e52180bb78d52e6ce2a",
+    "bot-b/evidence/spec.json": "087d28d5d5d02255fb870bb2ae4d1fab93f5f5cdfed95f516cdfd8378fe2e482",
+    "bot-b/evidence/started.json": "2f683e6e06f6ffbb6052716a573c641af12d97f32d94e6f7557ff828c134c924",
+    "bot-b/evidence/client-b.log": "634d01930bdfa020d4efd99a3fb47bdf5bf6a243ce16468cc8ec80c3a7be86f2",
+    "bot-b/evidence/pidstat.log": "9939534b890790512e522a3958fe210db804e96c028fc205a44a6d155fa36957",
+    "bot-b/evidence/sar.log": "562277349a073c6be8ba64732c2b78b8fa1cca295dfb4bfacf7f7d204b265b29",
+    "bot-b/evidence/supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bot-b/evidence/vmstat.log": "b02a49f2b70495fd19acfb39067c9e7a0b472d2f23ba4a1db7170c006e330dbf",
+    "deps/compose.json": "fc309a625082d0ffc38e2efaa139800224bd871786aacd2a931b2ea58028d739",
+    "deps/spec-template.json": "12f11ff05c9d666a9f6224043b1f9f91d58ed1fdd10b6d11acc7aebcb4e68dd1",
+    "deps/spec.json": "72c72ecbeb55bfbb7d4a1ab170f0411c901a075a0dfa57a9b0bda64c73040747",
+    "deps/evidence/host-result.json": "030fb753a8942a9b7fd311c8f6963bdf7e0508a0d20e98c967d0223bd11615df",
+    "deps/evidence/run.json": "ebffbc329acd5bbc72cba76eaf917bf77c6649ca20be2e52180bb78d52e6ce2a",
+    "deps/evidence/service-ready.json": "25d16e9f4b9c1254c3171646c95738076bbd1a89e09c24f5be83a528302c0b5a",
+    "deps/evidence/spec.json": "72c72ecbeb55bfbb7d4a1ab170f0411c901a075a0dfa57a9b0bda64c73040747",
+    "deps/evidence/started.json": "fe4f6499cf5ccf8abd2dece2d770360d1fa5fa99b47c441c4ce18aa077c90e78",
+    "deps/evidence/dependencies.log": "9b2fd491ee4e1c8f4b7fa0dd3e5845027a301c0945f946ade527920be36b1201",
+    "deps/evidence/docker-stats.log": "0522a14bce230ddbe4cdbde9f11cb16310ad9a946854fab1a7b52aef3551d4b0",
+    "deps/evidence/pidstat.log": "4b5dd645acaf0bb254e67258b10f87b2e90fbdf9c2f3002547b90e223e97d577",
+    "deps/evidence/sar.log": "68aaf8f39b4528c25f7bd00eb8b724e4fe45daa62be0becd30154c9c35f8d8a5",
+    "deps/evidence/supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "deps/evidence/vmstat.log": "808206a6f8dd10fd58d8a7a9662abcdb768eb4068cb160e0630b643fcd58a5d8",
+    "game/spec-template.json": "9d2092c9a9efab20bb0f92f2e1610270b1a31bc0157a0332f93424d1d4479a37",
+    "game/spec.json": "0c3d0d60f4e006b4dc313a789946c9307d5ae9693a45f5a3a52ea9c0bee0c0f7",
+    "game/evidence/host-result.json": "b8dc69f2dfb1e8fa5b0ff6784d6f17b5c74bac2c87a4bc3da9e81ca807583a80",
+    "game/evidence/run.json": "ebffbc329acd5bbc72cba76eaf917bf77c6649ca20be2e52180bb78d52e6ce2a",
+    "game/evidence/service-ready.json": "25d16e9f4b9c1254c3171646c95738076bbd1a89e09c24f5be83a528302c0b5a",
+    "game/evidence/spec.json": "0c3d0d60f4e006b4dc313a789946c9307d5ae9693a45f5a3a52ea9c0bee0c0f7",
+    "game/evidence/started.json": "aaee44046378677e6b911cf1ea55a73206396fa26ec73698a1bc290a97b61082",
+    "game/evidence/game.log": "e7f518e125b2125a4299298ba395b5e75cc1e735258ba9b6831ad895a760819c",
+    "game/evidence/metrics-0.log": "524cc564deb33e66dc147645f9719880a1bd7bdf7640697bbde24d434488b1be",
+    "game/evidence/pidstat.log": "02ea18ed2a246e3e9a482a91611cd046c887a361130a6d93115285a110781fd6",
+    "game/evidence/sar.log": "d8088e75a83106d94997db5ed88291b94045e24a1f84b2acecde307d93c1f835",
+    "game/evidence/supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "game/evidence/vmstat.log": "b31312a132f1285d4dfcee2787b00ec736a0336b04327e36461ac49ef1e528e3",
+    "gate/spec-template.json": "ba20fe14de10b62209e23db016a9c51cf9865193c78d776b7647fbe054b73879",
+    "gate/spec.json": "e714f5ddd8bde06418caa06f365bc16acaa828a0ff0d90b5de5dff77bd9f9602",
+    "gate/evidence/baseline.metrics.json": "985349f497989edf9b93e1e4e9568a2eea021d35657e887d17fc7daadc7088b2",
+    "gate/evidence/capture.json": "97d6a3aa23280a00bd4359b6b99f3bb5dabd7cc30bb2122965510838e949af5f",
+    "gate/evidence/final-0.metrics.json": "7a32b632b3af65582842d32c0b4ba1d7aeb83140322dd941980c0bc06b79f59f",
+    "gate/evidence/host-result.json": "31dd708ee983461a44676b85ad4c5f37ae83a8a66fd2822e40514d982eb144d5",
+    "gate/evidence/run.json": "ebffbc329acd5bbc72cba76eaf917bf77c6649ca20be2e52180bb78d52e6ce2a",
+    "gate/evidence/service-ready.json": "25d16e9f4b9c1254c3171646c95738076bbd1a89e09c24f5be83a528302c0b5a",
+    "gate/evidence/spec.json": "e714f5ddd8bde06418caa06f365bc16acaa828a0ff0d90b5de5dff77bd9f9602",
+    "gate/evidence/started.json": "a97d2daff27750e06e42110c846f49a528904c7901175f534a06e87ca787986d",
+    "gate/evidence/gate.log": "090f86fcd64d87df9049fe019612473ea8b94a59143e5f6391e07cb4095853ce",
+    "gate/evidence/login.log": "31797b061e97afe786e7b7b95cd424bb614746b95d88d0aa79648835f3c19cd9",
+    "gate/evidence/metrics-0.log": "2efa8bbb07ed6f6fb172812ed2272dbccec328bba772e782a46c4e905ad71f6e",
+    "gate/evidence/metrics-1.log": "566cca230553879a87a0d4b5ffa20a099310654570026ab03a9083bb9da47686",
+    "gate/evidence/pidstat.log": "269306b215056cb0166d0ca99c688382368b6875909e39a85979125f5ea90a9b",
+    "gate/evidence/sar.log": "8a06b21eba0caef8283f2c64589e2c3c5db40191c6e613a3f18f0a238ae49d3c",
+    "gate/evidence/supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gate/evidence/vmstat.log": "dd24a8b8873d10f1e9e4c28953908e5b80fad45ce2b2b6caf56e510c5865d226",
+    "gate-b/spec-template.json": "6922b398aa5967481ad54b54fcc75525ea8016b6d46a787466903a87684d0e2d",
+    "gate-b/spec.json": "a7ec5fc44e59152680bb21c4e216f76e6c52b7f8aae3cf85c91e6815d798d198",
+    "gate-b/evidence/baseline.metrics.json": "fde92bb42bfc32985b4362ad8dbd79b6c95a04ba4efecd6327d7a088e21d8431",
+    "gate-b/evidence/capture.json": "97d6a3aa23280a00bd4359b6b99f3bb5dabd7cc30bb2122965510838e949af5f",
+    "gate-b/evidence/final-0.metrics.json": "fc23d00e77675725ac3ab2af22e0696de64f483e48114a3ba5c703703d94c035",
+    "gate-b/evidence/host-result.json": "6266282e78868a34a0a49db5e533f173148222d53e9a59d3adcb6ecfebd4bdc9",
+    "gate-b/evidence/run.json": "ebffbc329acd5bbc72cba76eaf917bf77c6649ca20be2e52180bb78d52e6ce2a",
+    "gate-b/evidence/service-ready.json": "25d16e9f4b9c1254c3171646c95738076bbd1a89e09c24f5be83a528302c0b5a",
+    "gate-b/evidence/spec.json": "a7ec5fc44e59152680bb21c4e216f76e6c52b7f8aae3cf85c91e6815d798d198",
+    "gate-b/evidence/started.json": "a13faeb0ff0d48fd5dab3efc0afbf5513ef5691dad45d4a8d6398c5604b8d45c",
+    "gate-b/evidence/gate.log": "19d3fecd02ac0efb8840efbc694a970ce445ffdcfd1ea307600ccbd94aa80d0d",
+    "gate-b/evidence/metrics-0.log": "6153864f099b6b9c8cd6994cf6a56f7fca860dcf8c00d3af189726f7cff89280",
+    "gate-b/evidence/pidstat.log": "6a995f247d3140dedb6d8702cb750d8370b7a25b6dd080c4a17df89504261a84",
+    "gate-b/evidence/sar.log": "167aa029bc4654e738d08620dd6cad17f07403945c2e9eea10c68380629c2565",
+    "gate-b/evidence/supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gate-b/evidence/vmstat.log": "9e1e0e751413297312b35661e75295d589583a35bab949c1ca9ded53ca3a4dd2"
+  },
+  "package": {
+    "archive": "d3748e4d7ac1c178fca5fda4e93be801df04b38ce0b3aa905210512e78e7d498",
+    "files": {
+      "assets/debug/app.yml": "52884597e0f216c1449f32bb3346e766249ade91d3419d14aa825624013916dc",
+      "assets/debug/mongodb-alias.yml": "6ffcb72a1e326c659c64a9b7acb575864c70d4012be92c83bf7f556d08062141",
+      "assets/debug/mongodb.yml": "4eb8fee9382cf0b6b768bcefc734e8559a3242f29a6c5d7faacf90fec8519b4d",
+      "assets/debug/redis-alias.yml": "58b1ef5949c6a55b24fc330edb976b39dd71d9ab8555640a26a33174c9b6b983",
+      "assets/debug/redis.yml": "d3cbfdc71adb4e68f12ba2b52cd230406273e5bf4a254acd385d98b4b29a28bb",
+      "assets/debug/runtime.yml": "b7c6d1fc181e282168c5fdfde97300b8ff690a6171d2fd571c0875ca4b5e4ace",
+      "cloud_worker.py": "f7a17e1ade25674a1fe71698649e3e9acbd2e056949bdcd8b7c3b719f1730caa",
+      "gen/config/json/beijing/battle_tbrule.json": "4692ba43ab68bdb16de123002ff4e7311e985080f155899fed10ea31bba0ad3e",
+      "gen/config/json/beijing/item_tbbase.json": "3398d76b792c53af87e15b582f94d5a4c8757658b1e9828870ce14dd3c9ce694",
+      "gen/config/json/beijing/manifest.json": "fc3346f150750b5fa640f49a68a2b16de78ac62602e789d4bb1a9bba11d4dba0",
+      "gen/config/json/beijing/server_list.json": "a00fef24e87e7ccd5a6eb05b31cf0db23eb0b2a9dd4d8ea981e59ea565b5569b",
+      "gen/config/json/beijing/world_tbbinding.json": "72fc89c47fdc5d8af299e5713eae339ffbc179fae40e098e4f617eeb7f4d27ef",
+      "gen/config/json/pacific/battle_tbrule.json": "dbd519a0ccc69720a7f61634cc1ded2ad00ad3a7a01703f505baf029be919e6d",
+      "gen/config/json/pacific/item_tbbase.json": "3398d76b792c53af87e15b582f94d5a4c8757658b1e9828870ce14dd3c9ce694",
+      "gen/config/json/pacific/manifest.json": "0a86f936576a4fba281a61f150ff381425bf116d83b8065def10bf453b026776",
+      "gen/config/json/pacific/server_list.json": "3080ebe1c0824b1717b0a27f5550d1b17837be94725135548156bff04c318673",
+      "gen/config/json/pacific/world_tbbinding.json": "72fc89c47fdc5d8af299e5713eae339ffbc179fae40e098e4f617eeb7f4d27ef",
+      "gen/config/json/utc/battle_tbrule.json": "3e6501d8e7802159c3ae50c2ca66a783c77e4487d74286bcd4c713d3c8e934dc",
+      "gen/config/json/utc/item_tbbase.json": "3398d76b792c53af87e15b582f94d5a4c8757658b1e9828870ce14dd3c9ce694",
+      "gen/config/json/utc/manifest.json": "2c4c0fffabb760e590bf3e92ce96f2dd8265c80c6cb041bea1b237b5d5af2857",
+      "gen/config/json/utc/server_list.json": "7f8de0fdbbb194d3d422a07c663dfdef1bce6e9ee8ee8f9dbd88d25fe75c4ae7",
+      "gen/config/json/utc/world_tbbinding.json": "72fc89c47fdc5d8af299e5713eae339ffbc179fae40e098e4f617eeb7f4d27ef",
+      "server": "376c22d0afd4f9dbf6b5f05cbd43e1d030f81fa9cce4cdd0143dba5966986dea",
+      "txbench": "661e9998f014618f36c8672efa6df5de50249b66c87305e0acba047da0e59971"
+    }
+  },
+  "trace": {
+    "runID": "txbench-20261202T132215",
+    "pid": 110277,
+    "scope": "Game原生runtime trace，两个1秒窗口，非容量通过证据",
+    "events": [
+      {
+        "offset": 15,
+        "at": "2026-12-02T13:30:00.879937+00:00",
+        "status": "passed",
+        "file": "trace-15.out",
+        "bytes": 8352797,
+        "sha256": "65458c558e8cf78f015a061b278f5f63adb4520d90c91068fd645361ba574a46",
+        "seconds": 1.0243788650004717
+      },
+      {
+        "offset": 90,
+        "at": "2026-12-02T13:31:15.879943+00:00",
+        "status": "passed",
+        "file": "trace-90.out",
+        "bytes": 8539503,
+        "sha256": "abb8bca1290cf36623f1e6642e9e6991a8a09f46bb83bd2b4b0031b4d1a90da3",
+        "seconds": 1.0340677010026411
+      }
+    ]
+  },
+  "cleanup": [
+    {
+      "host": "bot-a",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "bot-b",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "gate",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "game",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "deps",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "gate-b",
+      "removed": 1,
+      "activeProcesses": ""
+    }
+  ],
+  "runtime": {
+    "15": {
+      "stateTransitions": {
+        "scope": "goroutine就绪至运行，不等于请求延迟；排除跨边界未闭合区间",
+        "runnableMS": {
+          "count": 324402,
+          "p50": 0.00512,
+          "p90": 0.64288,
+          "p95": 1.046208,
+          "p99": 12.682176,
+          "max": 33.603392,
+          "sumMS": 145595.622995,
+          "over10ms": 4020,
+          "over20ms": 1868
+        },
+        "origins": {
+          "NotExist/": {
+            "count": 5,
+            "p50": 0.007232,
+            "p90": 0.21088,
+            "p95": 0.21088,
+            "p99": 0.21088,
+            "max": 0.21088,
+            "sumMS": 0.435008,
+            "over10ms": 0,
+            "over20ms": 0
+          },
+          "Waiting/": {
+            "count": 320990,
+            "p50": 0.005248,
+            "p90": 0.64864,
+            "p95": 1.054144,
+            "p99": 12.764544,
+            "max": 33.603392,
+            "sumMS": 145565.279028,
+            "over10ms": 4020,
+            "over20ms": 1868
+          },
+          "Running/runtime.Gosched": {
+            "count": 3381,
+            "p50": 0.000256,
+            "p90": 0.000384,
+            "p95": 0.001152,
+            "p99": 0.0064,
+            "max": 4.413567,
+            "sumMS": 17.92547,
+            "over10ms": 0,
+            "over20ms": 0
+          },
+          "Syscall/": {
+            "count": 3,
+            "p50": 0.410752,
+            "p90": 0.425664,
+            "p95": 0.425664,
+            "p99": 0.425664,
+            "max": 0.425664,
+            "sumMS": 0.952768,
+            "over10ms": 0,
+            "over20ms": 0
+          },
+          "Running/preempted": {
+            "count": 23,
+            "p50": 0.221952,
+            "p90": 1.507968,
+            "p95": 1.511168,
+            "p99": 1.592128,
+            "max": 1.592128,
+            "sumMS": 11.030721,
+            "over10ms": 0,
+            "over20ms": 0
+          }
+        },
+        "stw": [
+          {
+            "name": "stop-the-world (start trace)",
+            "ms": 0.019392
+          },
+          {
+            "name": "stop-the-world (GC sweep termination)",
+            "ms": 0.140352
+          },
+          {
+            "name": "stop-the-world (GC mark termination)",
+            "ms": 0.112512
+          }
+        ],
+        "unfinishedRunnable": 216
+      },
+      "profiles": {
+        "sched": "Type: delay\nShowing nodes accounting for 142445.23ms, 98.60% of 144473.54ms total\nDropped 125 nodes (cum <= 722.37ms)\nShowing top 12 nodes out of 13\n      flat  flat%   sum%        cum   cum%\n142445.01ms 98.60% 98.60% 142445.01ms 98.60%  runtime.selectnbsend\n    0.22ms 0.00015% 98.60% 142986.32ms 98.97%  github.com/dobyte/due/v2/core/queue.(*Queue[...]).write\n         0     0% 98.60% 142444.79ms 98.60%  github.com/dobyte/due/v2/cluster/node.(*Actor).Next\n         0     0% 98.60% 142445.47ms 98.60%  github.com/dobyte/due/v2/cluster/node.(*Node).dispatch\n         0     0% 98.60% 142445.47ms 98.60%  github.com/dobyte/due/v2/cluster/node.(*Node).handleRequests\n         0     0% 98.60% 142445.47ms 98.60%  github.com/dobyte/due/v2/cluster/node.(*Router).handle\n         0     0% 98.60% 142444.79ms 98.60%  github.com/dobyte/due/v2/cluster/node.(*Scheduler).dispatch\n         0     0% 98.60% 142444.79ms 98.60%  github.com/dobyte/due/v2/cluster/node.(*Scheduler).dispatchRequest\n         0     0% 98.60% 142444.79ms 98.60%  github.com/dobyte/due/v2/cluster/node.(*request).Next\n         0     0% 98.60% 143115.68ms 99.06%  github.com/dobyte/due/v2/cluster/node.safeCallContextHandler\n         0     0% 98.60% 142986.32ms 98.97%  github.com/dobyte/due/v2/core/queue.(*Queue[...]).Write\n         0     0% 98.60% 142496.91ms 98.63%  sync.(*WaitGroup).Go.func1\n",
+        "sync": "Type: delay\nShowing nodes accounting for 1.83hrs, 99.95% of 1.83hrs total\nDropped 90 nodes (cum <= 0.01hrs)\n      flat  flat%   sum%        cum   cum%\n   1.83hrs 99.95% 99.95%    1.83hrs 99.95%  runtime.selectgo\n         0     0% 99.95%    1.83hrs 99.77%  github.com/dobyte/due/v2/cluster/node.(*Actor).dispatch\n         0     0% 99.95%    1.83hrs 99.77%  github.com/dobyte/due/v2/utils/xcall.Call[...]\n",
+        "net": "Type: delay\nShowing nodes accounting for 8.33s, 100% of 8.33s total\nDropped 48 nodes (cum <= 0.04s)\n      flat  flat%   sum%        cum   cum%\n     8.33s   100%   100%      8.33s   100%  internal/poll.(*FD).Read\n         0     0%   100%      8.33s   100%  bufio.(*Reader).Peek\n         0     0%   100%      8.33s   100%  bufio.(*Reader).fill\n         0     0%   100%      8.32s 99.89%  github.com/dobyte/due/v2/internal/transporter/internal/drpc.(*ServerConn).read\n         0     0%   100%      8.32s 99.89%  github.com/dobyte/due/v2/internal/transporter/internal/drpc.(*reader).read\n         0     0%   100%      8.32s 99.89%  github.com/dobyte/due/v2/internal/transporter/internal/drpc.newServerConn.func1\n         0     0%   100%      8.33s   100%  net.(*conn).Read\n         0     0%   100%      8.33s   100%  net.(*netFD).Read\n         0     0%   100%      8.32s 99.89%  sync.(*WaitGroup).Go.func1\n",
+        "syscall": "Type: delay\nShowing nodes accounting for 549.24ms, 100% of 549.27ms total\nDropped 71 nodes (cum <= 2.75ms)\nShowing top 12 nodes out of 30\n      flat  flat%   sum%        cum   cum%\n  386.42ms 70.35% 70.35%   386.42ms 70.35%  internal/poll.writev\n  159.79ms 29.09% 99.44%   159.79ms 29.09%  syscall.read\n    3.03ms  0.55%   100%     3.03ms  0.55%  syscall.write\n         0     0%   100%   159.77ms 29.09%  bufio.(*Reader).Peek\n         0     0%   100%   159.77ms 29.09%  bufio.(*Reader).fill\n         0     0%   100%     2.81ms  0.51%  bufio.(*Writer).Write\n         0     0%   100%   386.42ms 70.35%  github.com/dobyte/due/v2/internal/transporter/internal/drpc.(*ClientConn).doBatchWrite\n         0     0%   100%   386.42ms 70.35%  github.com/dobyte/due/v2/internal/transporter/internal/drpc.(*ClientConn).write\n         0     0%   100%   159.71ms 29.08%  github.com/dobyte/due/v2/internal/transporter/internal/drpc.(*ServerConn).read\n         0     0%   100%   159.71ms 29.08%  github.com/dobyte/due/v2/internal/transporter/internal/drpc.(*reader).read\n         0     0%   100%   159.71ms 29.08%  github.com/dobyte/due/v2/internal/transporter/internal/drpc.newServerConn.func1\n         0     0%   100%   159.79ms 29.09%  internal/poll.(*FD).Read\n"
+      }
+    },
+    "90": {
+      "stateTransitions": {
+        "scope": "goroutine就绪至运行，不等于请求延迟；排除跨边界未闭合区间",
+        "runnableMS": {
+          "count": 322452,
+          "p50": 0.005504,
+          "p90": 0.74336,
+          "p95": 1.242815,
+          "p99": 22.073728,
+          "max": 50.065856,
+          "sumMS": 196903.322505,
+          "over10ms": 6087,
+          "over20ms": 3703
+        },
+        "origins": {
+          "NotExist/": {
+            "count": 5,
+            "p50": 0.024384,
+            "p90": 0.187648,
+            "p95": 0.187648,
+            "p99": 0.187648,
+            "max": 0.187648,
+            "sumMS": 0.249088,
+            "over10ms": 0,
+            "over20ms": 0
+          },
+          "Waiting/": {
+            "count": 319240,
+            "p50": 0.005696,
+            "p90": 0.747776,
+            "p95": 1.253312,
+            "p99": 22.171904,
+            "max": 50.065856,
+            "sumMS": 196791.942008,
+            "over10ms": 6086,
+            "over20ms": 3702
+          },
+          "Running/preempted": {
+            "count": 20,
+            "p50": 2.787456,
+            "p90": 3.179648,
+            "p95": 3.219136,
+            "p99": 49.977984,
+            "max": 49.977984,
+            "sumMS": 87.670754,
+            "over10ms": 1,
+            "over20ms": 1
+          },
+          "Running/runtime.Gosched": {
+            "count": 3187,
+            "p50": 0.000256,
+            "p90": 0.000448,
+            "p95": 0.00128,
+            "p99": 0.008,
+            "max": 2.800256,
+            "sumMS": 23.460655,
+            "over10ms": 0,
+            "over20ms": 0
+          }
+        },
+        "stw": [
+          {
+            "name": "stop-the-world (start trace)",
+            "ms": 0.005824
+          },
+          {
+            "name": "stop-the-world (GC sweep termination)",
+            "ms": 0.146816
+          },
+          {
+            "name": "stop-the-world (GC mark termination)",
+            "ms": 0.087679
+          }
+        ],
+        "unfinishedRunnable": 5
+      },
+      "profiles": {
+        "sched": "Type: delay\nShowing nodes accounting for 191s, 98.78% of 193.37s total\nDropped 134 nodes (cum <= 0.97s)\nShowing top 12 nodes out of 13\n      flat  flat%   sum%        cum   cum%\n      191s 98.78% 98.78%       191s 98.78%  runtime.selectnbsend\n         0     0% 98.78%       191s 98.78%  github.com/dobyte/due/v2/cluster/node.(*Actor).Next\n         0     0% 98.78%       191s 98.78%  github.com/dobyte/due/v2/cluster/node.(*Node).dispatch\n         0     0% 98.78%       191s 98.78%  github.com/dobyte/due/v2/cluster/node.(*Node).handleRequests\n         0     0% 98.78%       191s 98.78%  github.com/dobyte/due/v2/cluster/node.(*Router).handle\n         0     0% 98.78%       191s 98.78%  github.com/dobyte/due/v2/cluster/node.(*Scheduler).dispatch\n         0     0% 98.78%       191s 98.78%  github.com/dobyte/due/v2/cluster/node.(*Scheduler).dispatchRequest\n         0     0% 98.78%       191s 98.78%  github.com/dobyte/due/v2/cluster/node.(*request).Next\n         0     0% 98.78%    191.61s 99.09%  github.com/dobyte/due/v2/cluster/node.safeCallContextHandler\n         0     0% 98.78%    191.55s 99.06%  github.com/dobyte/due/v2/core/queue.(*Queue[...]).Write\n         0     0% 98.78%    191.55s 99.06%  github.com/dobyte/due/v2/core/queue.(*Queue[...]).write\n         0     0% 98.78%    191.05s 98.80%  sync.(*WaitGroup).Go.func1\n",
+        "sync": "Type: delay\nShowing nodes accounting for 1.86hrs, 100% of 1.86hrs total\nDropped 98 nodes (cum <= 0.01hrs)\n      flat  flat%   sum%        cum   cum%\n   1.86hrs   100%   100%    1.86hrs   100%  runtime.selectgo\n         0     0%   100%    1.86hrs 99.76%  github.com/dobyte/due/v2/cluster/node.(*Actor).dispatch\n         0     0%   100%    1.86hrs 99.76%  github.com/dobyte/due/v2/utils/xcall.Call[...]\n",
+        "net": "Type: delay\nShowing nodes accounting for 8.22s, 100% of 8.22s total\nDropped 16 nodes (cum <= 0.04s)\nShowing top 12 nodes out of 33\n      flat  flat%   sum%        cum   cum%\n     8.22s   100%   100%      8.22s   100%  internal/poll.(*FD).Read\n         0     0%   100%      8.21s 99.89%  bufio.(*Reader).Peek\n         0     0%   100%      8.21s 99.89%  bufio.(*Reader).fill\n         0     0%   100%      8.17s 99.33%  github.com/dobyte/due/v2/internal/transporter/internal/drpc.(*ServerConn).read\n         0     0%   100%      8.17s 99.33%  github.com/dobyte/due/v2/internal/transporter/internal/drpc.(*reader).read\n         0     0%   100%      8.17s 99.33%  github.com/dobyte/due/v2/internal/transporter/internal/drpc.newServerConn.func1\n         0     0%   100%      0.06s  0.67%  github.com/ngnl47/tx/lifecycle.(*WaitGroupContext).Go.func1\n         0     0%   100%      0.06s  0.67%  github.com/ngnl47/tx/lifecycle.taskView.Go.func1\n         0     0%   100%      0.04s  0.54%  github.com/ngnl47/tx/storage/fusion.(*Scheduler).RunOnce\n         0     0%   100%      0.04s  0.54%  github.com/ngnl47/tx/storage/fusion.(*Scheduler).Start.func1\n         0     0%   100%      0.04s  0.54%  github.com/ngnl47/tx/storage/fusion.(*Scheduler).run\n         0     0%   100%      0.04s  0.54%  github.com/ngnl47/tx/storage/redis/goredis.Client.Eval\n",
+        "syscall": "Type: delay\nShowing nodes accounting for 549.89ms, 100% of 549.93ms total\nDropped 57 nodes (cum <= 2.75ms)\nShowing top 12 nodes out of 30\n      flat  flat%   sum%        cum   cum%\n  396.68ms 72.13% 72.13%   396.68ms 72.13%  internal/poll.writev\n  150.15ms 27.30% 99.44%   150.15ms 27.30%  syscall.read\n    3.06ms  0.56%   100%     3.06ms  0.56%  syscall.write\n         0     0%   100%   150.15ms 27.30%  bufio.(*Reader).Peek\n         0     0%   100%   150.15ms 27.30%  bufio.(*Reader).fill\n         0     0%   100%     2.86ms  0.52%  bufio.(*Writer).Write\n         0     0%   100%   396.68ms 72.13%  github.com/dobyte/due/v2/internal/transporter/internal/drpc.(*ClientConn).doBatchWrite\n         0     0%   100%   396.68ms 72.13%  github.com/dobyte/due/v2/internal/transporter/internal/drpc.(*ClientConn).write\n         0     0%   100%   150.06ms 27.29%  github.com/dobyte/due/v2/internal/transporter/internal/drpc.(*ServerConn).read\n         0     0%   100%   150.06ms 27.29%  github.com/dobyte/due/v2/internal/transporter/internal/drpc.(*reader).read\n         0     0%   100%   150.06ms 27.29%  github.com/dobyte/due/v2/internal/transporter/internal/drpc.newServerConn.func1\n         0     0%   100%   150.15ms 27.30%  internal/poll.(*FD).Read\n"
+      }
+    }
+  },
+  "latencyMS": {
+    "schedule": [
+      10.967,
+      26.415,
+      30.319,
+      44.831,
+      903.167
+    ],
+    "send": [
+      0.393,
+      2.109,
+      2.931,
+      10.495,
+      349.183
+    ],
+    "response": [
+      4.883,
+      20.159,
+      32.559,
+      96.127,
+      1190.911
+    ],
+    "plannedResponse": [
+      19.231,
+      38.591,
+      47.839,
+      166.015,
+      1203.199
+    ]
+  },
+  "latencyColumns": [
+    "p50",
+    "p90",
+    "p95",
+    "p99",
+    "max"
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "runID": "txbench-20261201T142345",
+  "status": "failed-before-window",
+  "archiveSHA256": "d583e510ca599eb0d95525be0c57f62a977407a94c69dd6af0b00323600b2e45",
+  "rootCause": "Due WS default maxConnNum=5000; server log: too many connection",
+  "formalWindowExecuted": false,
+  "hosts": {
+    "bot-a": {
+      "status": "failed",
+      "forcedPIDs": [],
+      "processes": [
+        {
+          "id": "client-a",
+          "exitCode": 1
+        }
+      ],
+      "error": "接入 2506: WS connection closed"
+    },
+    "bot-b": {
+      "status": "failed",
+      "forcedPIDs": [],
+      "processes": [
+        {
+          "id": "client-b",
+          "exitCode": 1
+        }
+      ],
+      "error": "接入 2494: WS connection closed"
+    },
+    "gate": {
+      "status": "passed",
+      "forcedPIDs": [],
+      "processes": [
+        {
+          "id": "gate",
+          "exitCode": 0
+        },
+        {
+          "id": "login",
+          "exitCode": 0
+        }
+      ]
+    },
+    "game": {
+      "status": "passed",
+      "forcedPIDs": [],
+      "processes": [
+        {
+          "id": "game",
+          "exitCode": 0
+        }
+      ]
+    },
+    "deps": {
+      "status": "passed",
+      "forcedPIDs": [],
+      "processes": [
+        {
+          "id": "dependencies",
+          "exitCode": 130
+        }
+      ]
+    }
+  },
+  "revocation": [
+    {
+      "host": "bot-a",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "bot-b",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "gate",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "game",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "deps",
+      "removed": 1,
+      "activeProcesses": ""
+    }
+  ]
+}

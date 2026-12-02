@@ -1,0 +1,70 @@
+{
+  "status": "passed",
+  "kind": "formal-source-entry",
+  "scenario": "replay",
+  "containers": {
+    "redis": {
+      "id": "9dd036bcc31abbcd585cad5f2b28ed3419e45b27a43552102f4d67b90a9b05fe",
+      "image": "redis:8.8",
+      "stopped": true
+    },
+    "mongo": {
+      "id": "e71ae9754c7d56fa610b1ecc5691af0a3b2cfbe442e81310696313fa9eac5c19",
+      "image": "mongo:8.0",
+      "stopped": true
+    },
+    "nats": {
+      "id": "7f00e1584fcb806c675d026ae958b1e10580cbdf0476e77b433537ed985456f2",
+      "image": "nats:2.14.6-alpine",
+      "stopped": true
+    },
+    "etcd": {
+      "id": "0fff4ac3387b005df0cba9b46d5ae679e9e70833a894e01091b67d421e79076e",
+      "image": "quay.io/coreos/etcd:v3.5.15",
+      "stopped": true
+    }
+  },
+  "processes": {
+    "game": {
+      "pid": 44383,
+      "exitCode": 0
+    },
+    "gate": {
+      "pid": 44384,
+      "exitCode": 0
+    },
+    "login": {
+      "pid": 44385,
+      "exitCode": 0
+    }
+  },
+  "serverSHA256": "4767451712c8de06a42e35140d1f5a55d6e9db0b47090a91a68d85efe3a1f45d",
+  "txbotSHA256": "8146b77eff485cf809a176db10f692a106c9f864ec514dc0e0fcc761a6b8a303",
+  "clients": {
+    "new-account": {
+      "exitCode": 0,
+      "result": {
+        "status": "passed",
+        "steps": [
+          "HTTP Login",
+          "AccountReady",
+          "CreateRole",
+          "Role Ready",
+          "Bag_Get",
+          "Rank_GetServerRank",
+          "System_SubscribeNotify",
+          "System_PublishNotify",
+          "System_Ping",
+          "Notify→Pong",
+          "Ack sent",
+          "physical disconnect",
+          "3 offline notifications accepted",
+          "same SID replay after last Ack",
+          "post-restore Pong",
+          "replay Ack sent"
+        ],
+        "durationNs": 156564883
+      }
+    }
+  }
+}

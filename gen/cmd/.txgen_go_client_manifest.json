@@ -1,0 +1,6 @@
+{
+	"files": [
+		"cmd_registry.go",
+		"types.go"
+	]
+}

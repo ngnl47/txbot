@@ -1,0 +1,317 @@
+{
+  "manifest": {
+    "Version": 1,
+    "RunID": "txbench-20261202T075756",
+    "AccountPrefix": "debug:txbench-20261202T075756",
+    "LoginURL": "http://172.21.16.3:9102",
+    "ServerID": 1001,
+    "Sessions": 6000,
+    "Seconds": 180,
+    "UpRate": 20,
+    "DownRate": 50,
+    "MaxPending": 8,
+    "TimeoutMS": 10000,
+    "CleanupMS": 10000,
+    "BufferBytes": 1048576,
+    "Build": {
+      "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+      "ServerSHA256": "622027b02f43faf1382b98fce5d881c67f34ea498b1c52ec7ced4c521eb0cf53",
+      "Scenario": "txbench-alternate-v1"
+    },
+    "Shards": [
+      {
+        "ID": "client-a",
+        "First": 0,
+        "Count": 3000
+      },
+      {
+        "ID": "client-b",
+        "First": 3000,
+        "Count": 3000
+      }
+    ],
+    "Start": "2026-12-02T08:05:16.843081+00:00"
+  },
+  "evidence": {
+    "summary.json": "3979153fe4ccc5101e76551fdda866c6866526cd16698d3de2486096287f80c4",
+    "cloud-result.json": "25a07ac852de7c5725719d0b93a1b0b8b3e1525b7d985bf3cc9094fad45d89bd"
+  },
+  "summary.json": {
+    "NetworkStarted": 21600000,
+    "ExpectedDown": 54000000,
+    "CapacityWaits": 40342,
+    "SupplyRate": 1,
+    "LoadSatisfied": true,
+    "Attempted": 21600000,
+    "SendAccepted": 21600000,
+    "NotSent": {
+      "aborted": 0
+    },
+    "Terminal": {
+      "success": 21600000
+    },
+    "Version": 2,
+    "RunID": "txbench-20261202T075756",
+    "PlannedUp": 21600000,
+    "PlannedDown": 54000000,
+    "CompletedUp": 21600000,
+    "CompletedDown": 54000000,
+    "UnknownUp": 0,
+    "UnknownDown": 0,
+    "InWindow": 21600000,
+    "InCleanup": 0,
+    "DownInWindow": 54000000,
+    "DownInCleanup": 0,
+    "UpCompletion": 1,
+    "DownCompletion": 1,
+    "ClientPassed": true,
+    "Shards": [
+      {
+        "ID": "client-a",
+        "Status": "passed",
+        "Success": 10800000,
+        "Down": 27000000,
+        "Response": {
+          "count": 10800000,
+          "p99Us": 54975,
+          "maxUs": 831999
+        }
+      },
+      {
+        "ID": "client-b",
+        "Status": "passed",
+        "Success": 10800000,
+        "Down": 27000000,
+        "Response": {
+          "count": 10800000,
+          "p99Us": 53503,
+          "maxUs": 843775
+        }
+      }
+    ],
+    "Problems": null,
+    "Scope": "client-only"
+  },
+  "cloud-result.json": {
+    "status": "passed",
+    "problems": [],
+    "serverEvidence": {
+      "status": "passed",
+      "scope": "Ping/Notify→Pong 已发请求严格闭合及 SID 邮箱裁剪；非逐队列计数",
+      "settled": [
+        {
+          "AckSubmitted": true,
+          "RunID": "txbench-20261202T075756",
+          "ManifestSHA256": "e1433a94385c05170baec6a137443d4ac2b9f256ce110f663a727641cd92f909",
+          "ShardID": "client-a",
+          "Sent": 10800000,
+          "Completed": 10800000,
+          "ExpectedDown": 27000000,
+          "ReceivedDown": 27000000,
+          "Invalid": 0,
+          "Pending": 0
+        },
+        {
+          "AckSubmitted": true,
+          "RunID": "txbench-20261202T075756",
+          "ManifestSHA256": "e1433a94385c05170baec6a137443d4ac2b9f256ce110f663a727641cd92f909",
+          "ShardID": "client-b",
+          "Sent": 10800000,
+          "Completed": 10800000,
+          "ExpectedDown": 27000000,
+          "ReceivedDown": 27000000,
+          "Invalid": 0,
+          "Pending": 0
+        }
+      ]
+    },
+    "gateMailboxBaseline": {
+      "gate": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 15000,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 3000
+      },
+      "gate-b": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 15000,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 3000
+      }
+    },
+    "mailboxBaseline": {
+      "tx_msgq_sessions": 6000,
+      "tx_msgq_backlog_messages": 0,
+      "tx_msgq_backlog_bytes": 0,
+      "tx_msgq_downlink_published_total{kind=\"session\"}": 30000,
+      "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+      "tx_msgq_replay_reclaimed_sessions_total": 0
+    },
+    "gateMailboxFinal": {
+      "gate": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 27015000,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 3000
+      },
+      "gate-b": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 27015000,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 3000
+      }
+    },
+    "mailboxFinal": {
+      "tx_msgq_sessions": 6000,
+      "tx_msgq_backlog_messages": 0,
+      "tx_msgq_backlog_bytes": 0,
+      "tx_msgq_downlink_published_total{kind=\"session\"}": 54030000,
+      "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+      "tx_msgq_replay_reclaimed_sessions_total": 0
+    }
+  },
+  "cpu": {
+    "bot-a/client-a": {
+      "samples": 180,
+      "meanCores": 4.248558333333333,
+      "maxCores": 5.36,
+      "maxRSSMiB": 407.453125,
+      "meanWaitPercent": 0.0
+    },
+    "bot-b/client-b": {
+      "samples": 180,
+      "meanCores": 4.0300561111111115,
+      "maxCores": 5.11,
+      "maxRSSMiB": 419.23046875,
+      "meanWaitPercent": 0.0
+    },
+    "gate/gate": {
+      "samples": 180,
+      "meanCores": 3.5905827777777777,
+      "maxCores": 6.69,
+      "maxRSSMiB": 367.39453125,
+      "meanWaitPercent": 1.466611111111111
+    },
+    "gate/login": {
+      "samples": 180,
+      "meanCores": 0.0008883333333333333,
+      "maxCores": 0.02,
+      "maxRSSMiB": 41.15234375,
+      "meanWaitPercent": 0.0
+    },
+    "gate-b/gate": {
+      "samples": 180,
+      "meanCores": 3.83211,
+      "maxCores": 6.41,
+      "maxRSSMiB": 366.828125,
+      "meanWaitPercent": 1.5165555555555557
+    },
+    "game/game": {
+      "samples": 180,
+      "meanCores": 2.678131666666667,
+      "maxCores": 2.94,
+      "maxRSSMiB": 760.8046875,
+      "meanWaitPercent": 0.016666666666666666
+    }
+  },
+  "exits": {
+    "bot-a": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "client-a": 0
+      }
+    },
+    "bot-b": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "client-b": 0
+      }
+    },
+    "gate": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "gate": 0,
+        "login": 0
+      }
+    },
+    "gate-b": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "gate": 0
+      }
+    },
+    "game": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "game": 0
+      }
+    },
+    "deps": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "dependencies": 130
+      }
+    }
+  },
+  "temporaryAccess": [
+    {
+      "host": "bot-a",
+      "removed": 0,
+      "activeProcesses": ""
+    },
+    {
+      "host": "bot-b",
+      "removed": 0,
+      "activeProcesses": ""
+    },
+    {
+      "host": "gate",
+      "removed": 0,
+      "activeProcesses": ""
+    },
+    {
+      "host": "game",
+      "removed": 0,
+      "activeProcesses": ""
+    },
+    {
+      "host": "deps",
+      "removed": 0,
+      "activeProcesses": ""
+    },
+    {
+      "host": "gate-b",
+      "removed": 1,
+      "activeProcesses": ""
+    }
+  ],
+  "cleanupNote": "首次公网撤销 Gate B 临时密钥时 SSH 返回255，业务验收和内网关闭已完成；单独再次执行幂等撤销成功，六机无验收进程。",
+  "rawEvidence": "/private/tmp/txbench-cloud-20261202/dual-botp8-6000-evidence/run",
+  "responseMS": {
+    "p50": 5.139,
+    "p90": 14.871,
+    "p95": 22.847,
+    "p99": 54.271,
+    "max": 843.775
+  }
+}

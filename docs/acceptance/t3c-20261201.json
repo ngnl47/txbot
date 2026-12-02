@@ -1,0 +1,240 @@
+{
+  "scope": "4 sessions, 20/50, 2s finite functional validation; not capacity evidence",
+  "runs": [
+    {
+      "status": "passed",
+      "kind": "formal-source-entry",
+      "scenario": "traffic",
+      "containers": {
+        "redis": {
+          "id": "2d3cd747a0821b901ea39c54d76b8b371c8f497daf5e25e5d0c6c662ca896b09",
+          "image": "redis:8.8",
+          "stopped": true
+        },
+        "mongo": {
+          "id": "d145b10a4d248912ed4850f2ca6163afadbf9afab9caf39787999cca5c955436",
+          "image": "mongo:8.0",
+          "stopped": true
+        },
+        "nats": {
+          "id": "e1f62885a6b01914400c161bd49d2a7062fa37e98b9d66dbf01066d45b500be1",
+          "image": "nats:2.14.6-alpine",
+          "stopped": true
+        },
+        "etcd": {
+          "id": "ce53106d0bd1133a18249492e2fb2d8762c8c8c207b86b53eedddce38c771154",
+          "image": "quay.io/coreos/etcd:v3.5.15",
+          "stopped": true
+        }
+      },
+      "processes": {
+        "game": {
+          "pid": 50029,
+          "exitCode": 0
+        },
+        "gate": {
+          "pid": 50034,
+          "exitCode": 0
+        },
+        "login": {
+          "pid": 50035,
+          "exitCode": 0
+        }
+      },
+      "buildTags": [
+        "txbench"
+      ],
+      "extraDownCount": "alternate",
+      "serverSHA256": "e46b603a8fe0a7f88800bb740462f9c758105d89cd5aff40f2b404822e8baea8",
+      "txbotSHA256": "799aadc8c3b06b688fd220faad31e21e4255f2b71cd0fed3d2040921750722c3",
+      "clients": {
+        "new-account": {
+          "exitCode": 0,
+          "result": {
+            "traffic": {
+              "PlannedUp": 160,
+              "PlannedDown": 400,
+              "Ready": 4,
+              "Gates": {
+                "ws://127.0.0.1:55662": 4
+              },
+              "Load": {
+                "runID": "2026-12-01T00:45:30.617185+08:00",
+                "First": 0,
+                "Sessions": 4,
+                "PerSession": 40,
+                "Planned": 160,
+                "Attempted": 160,
+                "SendAccepted": 160,
+                "Pending": 0,
+                "NotSent": {
+                  "aborted": 0
+                },
+                "Terminal": {
+                  "success": 160
+                },
+                "InWindow": 160,
+                "InCleanup": 0,
+                "DuplicateCompletion": 0,
+                "LateCompletion": 0,
+                "Finalized": true
+              },
+              "Latency": {
+                "Schedule": {
+                  "count": 160,
+                  "p99Us": 2169,
+                  "maxUs": 2199
+                },
+                "Send": {
+                  "count": 160,
+                  "p99Us": 185,
+                  "maxUs": 256
+                },
+                "Response": {
+                  "count": 160,
+                  "p99Us": 1274,
+                  "maxUs": 1466
+                },
+                "PlannedResponse": {
+                  "count": 160,
+                  "p99Us": 3089,
+                  "maxUs": 3205
+                },
+                "Invalid": 0
+              },
+              "Notifications": 240,
+              "Responses": 160,
+              "DownInWindow": 400,
+              "DownInCleanup": 0,
+              "Invalid": 0,
+              "BeyondDeadline": 0,
+              "UpCompletion": 1,
+              "DownCompletion": 1
+            },
+            "status": "passed",
+            "steps": null,
+            "durationNs": 2425323613
+          }
+        }
+      }
+    },
+    {
+      "status": "passed",
+      "kind": "formal-source-entry",
+      "scenario": "traffic",
+      "containers": {
+        "redis": {
+          "id": "e00d08f9084c165d32d5fa71395bccdeb3afbe4223d8ae246a175a177fda5da7",
+          "image": "redis:8.8",
+          "stopped": true
+        },
+        "mongo": {
+          "id": "9255bd62de6424c588f9c2069d29ca1b56eec7295da384e9f31a4743384926f7",
+          "image": "mongo:8.0",
+          "stopped": true
+        },
+        "nats": {
+          "id": "0b62fb0a7dd97d4876557d083598f3a00771f1f2d931870db322497ad2ad57cb",
+          "image": "nats:2.14.6-alpine",
+          "stopped": true
+        },
+        "etcd": {
+          "id": "367d4b8c2e3d4b1d21c20d6c130cfd935d1213b785c67892e80c090116ae11b2",
+          "image": "quay.io/coreos/etcd:v3.5.15",
+          "stopped": true
+        }
+      },
+      "processes": {
+        "game": {
+          "pid": 50399,
+          "exitCode": 0
+        },
+        "gate": {
+          "pid": 50400,
+          "exitCode": 0
+        },
+        "login": {
+          "pid": 50401,
+          "exitCode": 0
+        }
+      },
+      "buildTags": [
+        "txbench"
+      ],
+      "extraDownCount": "alternate",
+      "serverSHA256": "e46b603a8fe0a7f88800bb740462f9c758105d89cd5aff40f2b404822e8baea8",
+      "txbotSHA256": "eb45096a3586f848ab5e51520ccee2365a9247d3fb804daca44cfe6660bec0ed",
+      "clients": {
+        "new-account": {
+          "exitCode": 0,
+          "result": {
+            "traffic": {
+              "closeDurationNs": 200087,
+              "PlannedUp": 160,
+              "PlannedDown": 400,
+              "Ready": 4,
+              "Gates": {
+                "ws://127.0.0.1:55834": 4
+              },
+              "Load": {
+                "runID": "2026-12-01T00:47:51.177887+08:00",
+                "First": 0,
+                "Sessions": 4,
+                "PerSession": 40,
+                "Planned": 160,
+                "Attempted": 160,
+                "SendAccepted": 160,
+                "Pending": 0,
+                "NotSent": {
+                  "aborted": 0
+                },
+                "Terminal": {
+                  "success": 160
+                },
+                "InWindow": 160,
+                "InCleanup": 0,
+                "DuplicateCompletion": 0,
+                "LateCompletion": 0,
+                "Finalized": true
+              },
+              "Latency": {
+                "Schedule": {
+                  "count": 160,
+                  "p99Us": 2149,
+                  "maxUs": 2153
+                },
+                "Send": {
+                  "count": 160,
+                  "p99Us": 136,
+                  "maxUs": 162
+                },
+                "Response": {
+                  "count": 160,
+                  "p99Us": 1191,
+                  "maxUs": 1294
+                },
+                "PlannedResponse": {
+                  "count": 160,
+                  "p99Us": 3091,
+                  "maxUs": 3125
+                },
+                "Invalid": 0
+              },
+              "Notifications": 240,
+              "Responses": 160,
+              "DownInWindow": 400,
+              "DownInCleanup": 0,
+              "Invalid": 0,
+              "BeyondDeadline": 0,
+              "UpCompletion": 1,
+              "DownCompletion": 1
+            },
+            "status": "passed",
+            "steps": null,
+            "durationNs": 2425663266
+          }
+        }
+      }
+    }
+  ]
+}

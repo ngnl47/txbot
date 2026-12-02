@@ -1,0 +1,317 @@
+{
+  "manifest": {
+    "Version": 1,
+    "RunID": "txbench-20261202T073949",
+    "AccountPrefix": "debug:txbench-20261202T073949",
+    "LoginURL": "http://172.21.16.3:9102",
+    "ServerID": 1001,
+    "Sessions": 20,
+    "Seconds": 10,
+    "UpRate": 20,
+    "DownRate": 50,
+    "MaxPending": 8,
+    "TimeoutMS": 10000,
+    "CleanupMS": 10000,
+    "BufferBytes": 1048576,
+    "Build": {
+      "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+      "ServerSHA256": "622027b02f43faf1382b98fce5d881c67f34ea498b1c52ec7ced4c521eb0cf53",
+      "Scenario": "txbench-alternate-v1"
+    },
+    "Shards": [
+      {
+        "ID": "client-a",
+        "First": 0,
+        "Count": 10
+      },
+      {
+        "ID": "client-b",
+        "First": 10,
+        "Count": 10
+      }
+    ],
+    "Start": "2026-12-02T07:42:35.634758+00:00"
+  },
+  "evidence": {
+    "summary.json": "5fa60a7fcf1caba241fbfec714b5a74a5ed030b4e9c4787e129b523a2aaa1523",
+    "cloud-result.json": "193f753f645da0f24f6b921cfc47d3cf8c22b0b40cfe682735b2a8f82ea8fede"
+  },
+  "summary.json": {
+    "NetworkStarted": 4000,
+    "ExpectedDown": 10000,
+    "CapacityWaits": 0,
+    "SupplyRate": 1,
+    "LoadSatisfied": true,
+    "Attempted": 4000,
+    "SendAccepted": 4000,
+    "NotSent": {
+      "aborted": 0
+    },
+    "Terminal": {
+      "success": 4000
+    },
+    "Version": 2,
+    "RunID": "txbench-20261202T073949",
+    "PlannedUp": 4000,
+    "PlannedDown": 10000,
+    "CompletedUp": 4000,
+    "CompletedDown": 10000,
+    "UnknownUp": 0,
+    "UnknownDown": 0,
+    "InWindow": 4000,
+    "InCleanup": 0,
+    "DownInWindow": 10000,
+    "DownInCleanup": 0,
+    "UpCompletion": 1,
+    "DownCompletion": 1,
+    "ClientPassed": true,
+    "Shards": [
+      {
+        "ID": "client-a",
+        "Status": "passed",
+        "Success": 2000,
+        "Down": 5000,
+        "Response": {
+          "count": 2000,
+          "p99Us": 663,
+          "maxUs": 913
+        }
+      },
+      {
+        "ID": "client-b",
+        "Status": "passed",
+        "Success": 2000,
+        "Down": 5000,
+        "Response": {
+          "count": 2000,
+          "p99Us": 559,
+          "maxUs": 683
+        }
+      }
+    ],
+    "Problems": null,
+    "Scope": "client-only"
+  },
+  "cloud-result.json": {
+    "status": "passed",
+    "problems": [],
+    "serverEvidence": {
+      "status": "passed",
+      "scope": "Ping/Notify→Pong 已发请求严格闭合及 SID 邮箱裁剪；非逐队列计数",
+      "settled": [
+        {
+          "AckSubmitted": true,
+          "RunID": "txbench-20261202T073949",
+          "ManifestSHA256": "d98b391dc630996cc6f4f2d962fb2bfe81cedf0b3301285b2e278d7a75e41be0",
+          "ShardID": "client-a",
+          "Sent": 2000,
+          "Completed": 2000,
+          "ExpectedDown": 5000,
+          "ReceivedDown": 5000,
+          "Invalid": 0,
+          "Pending": 0
+        },
+        {
+          "AckSubmitted": true,
+          "RunID": "txbench-20261202T073949",
+          "ManifestSHA256": "d98b391dc630996cc6f4f2d962fb2bfe81cedf0b3301285b2e278d7a75e41be0",
+          "ShardID": "client-b",
+          "Sent": 2000,
+          "Completed": 2000,
+          "ExpectedDown": 5000,
+          "ReceivedDown": 5000,
+          "Invalid": 0,
+          "Pending": 0
+        }
+      ]
+    },
+    "gateMailboxBaseline": {
+      "gate": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 50,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 10
+      },
+      "gate-b": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 50,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 10
+      }
+    },
+    "mailboxBaseline": {
+      "tx_msgq_sessions": 20,
+      "tx_msgq_backlog_messages": 0,
+      "tx_msgq_backlog_bytes": 0,
+      "tx_msgq_downlink_published_total{kind=\"session\"}": 100,
+      "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+      "tx_msgq_replay_reclaimed_sessions_total": 0
+    },
+    "gateMailboxFinal": {
+      "gate": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 5050,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 10
+      },
+      "gate-b": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 5050,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 10
+      }
+    },
+    "mailboxFinal": {
+      "tx_msgq_sessions": 20,
+      "tx_msgq_backlog_messages": 0,
+      "tx_msgq_backlog_bytes": 0,
+      "tx_msgq_downlink_published_total{kind=\"session\"}": 10100,
+      "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+      "tx_msgq_replay_reclaimed_sessions_total": 0
+    }
+  },
+  "cpu": {
+    "bot-a/client-a": {
+      "samples": 10,
+      "meanCores": 0.015,
+      "maxCores": 0.02,
+      "maxRSSMiB": 19.2265625,
+      "meanWaitPercent": 0.0
+    },
+    "bot-b/client-b": {
+      "samples": 10,
+      "meanCores": 0.011,
+      "maxCores": 0.02,
+      "maxRSSMiB": 18.54296875,
+      "meanWaitPercent": 0.0
+    },
+    "gate/gate": {
+      "samples": 10,
+      "meanCores": 0.02,
+      "maxCores": 0.03,
+      "maxRSSMiB": 46.6484375,
+      "meanWaitPercent": 0.0
+    },
+    "gate/login": {
+      "samples": 10,
+      "meanCores": 0.001,
+      "maxCores": 0.01,
+      "maxRSSMiB": 38.140625,
+      "meanWaitPercent": 0.0
+    },
+    "gate-b/gate": {
+      "samples": 10,
+      "meanCores": 0.021,
+      "maxCores": 0.03,
+      "maxRSSMiB": 47.70703125,
+      "meanWaitPercent": 0.0
+    },
+    "game/game": {
+      "samples": 10,
+      "meanCores": 0.019,
+      "maxCores": 0.02,
+      "maxRSSMiB": 54.8671875,
+      "meanWaitPercent": 0.0
+    },
+    "deps/dependencies": {
+      "samples": 10,
+      "meanCores": 0.0,
+      "maxCores": 0.0,
+      "maxRSSMiB": 28.15234375,
+      "meanWaitPercent": 0.0
+    }
+  },
+  "exits": {
+    "bot-a": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "client-a": 0
+      }
+    },
+    "bot-b": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "client-b": 0
+      }
+    },
+    "gate": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "gate": 0,
+        "login": 0
+      }
+    },
+    "gate-b": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "gate": 0
+      }
+    },
+    "game": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "game": 0
+      }
+    },
+    "deps": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "dependencies": 130
+      }
+    }
+  },
+  "temporaryAccess": [
+    {
+      "host": "bot-a",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "bot-b",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "gate",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "game",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "deps",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "gate-b",
+      "removed": 1,
+      "activeProcesses": ""
+    }
+  ],
+  "rawEvidence": "/private/tmp/txbench-cloud-20261202/dual-smoke-20-evidence/run",
+  "transportArchiveSHA256": "de2ec76636555d83c3840f791bd56e9cfb2df9a07c705cff55073c3ffe4ad0ba"
+}

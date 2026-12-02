@@ -1,0 +1,11 @@
+{
+  "archiveSHA256": "9281ada86001f2b04d7e6033b8fab8161faceeb0dca364e56d1cfdb3425d0317",
+  "deploymentArchiveSHA256": "c643de9d7dce5615af649e298152b0f306f61b7131322b8ba12feda5454ec512",
+  "clientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+  "serverSHA256": "7b8565aa737f3990c8d4e984f5e10783afd5daf1b06d2a6031ed2570181d404a",
+  "workerSHA256": "a26ccc7cb225d23236b66b20fca875f831a223f889097f26699e0b60e996721b",
+  "controllerSHA256": "746dd37b66cc3ca67fe5f078690e7ae1282adc0accef38a8bccc0b24f7a20908",
+  "manifestSHA256": "61bf55e03a0727d2062b36daf57d141d7fa097b46bdd68e152949ee1af004daa",
+  "checkedFiles": 24,
+  "scope": "离线制包和配置核验；未执行 run"
+}

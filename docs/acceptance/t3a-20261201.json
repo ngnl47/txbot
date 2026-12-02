@@ -1,0 +1,26 @@
+{
+  "kind": "offline-virtual-time",
+  "sample": {
+    "runID": "t3a-offline",
+    "First": 0,
+    "Sessions": 4,
+    "PerSession": 40,
+    "Planned": 160,
+    "Attempted": 144,
+    "SendAccepted": 144,
+    "Pending": 0,
+    "NotSent": {
+      "aborted": 0,
+      "missed_slot": 12,
+      "pending_full": 4
+    },
+    "Terminal": {
+      "success": 144
+    },
+    "InWindow": 143,
+    "InCleanup": 1,
+    "DuplicateCompletion": 0,
+    "LateCompletion": 0,
+    "Finalized": true
+  }
+}

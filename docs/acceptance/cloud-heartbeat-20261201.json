@@ -1,0 +1,393 @@
+{
+  "packageSHA256": "c9f70819f6df56fd8323cb1729c5dad14fc2ac4d45ee87f7a0f08d742c71157f",
+  "runs": [
+    {
+      "directory": "/private/tmp/txbench-cloud-20261201/smoke-heartbeat",
+      "manifest": {
+        "Version": 1,
+        "RunID": "txbench-20261201T104013",
+        "AccountPrefix": "debug:txbench-20261201T104013",
+        "LoginURL": "http://172.21.16.14:9102",
+        "ServerID": 1001,
+        "Sessions": 20,
+        "Seconds": 30,
+        "UpRate": 20,
+        "DownRate": 50,
+        "MaxPending": 8,
+        "TimeoutMS": 10000,
+        "CleanupMS": 10000,
+        "BufferBytes": 1048576,
+        "Build": {
+          "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+          "ServerSHA256": "0521f94e5661898c58ba762b38e89b7bed2a53642c88b94c0ad0b7631d1e31ca",
+          "Scenario": "txbench-alternate-v1"
+        },
+        "Shards": [
+          {
+            "ID": "client-a",
+            "First": 0,
+            "Count": 20
+          }
+        ],
+        "Start": "2026-12-01T10:49:58.810442+00:00"
+      },
+      "status": "passed",
+      "problems": [],
+      "mailboxBaseline": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 100,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 20
+      },
+      "mailboxFinal": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 30100,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 20
+      },
+      "serverEvidence": {
+        "status": "passed",
+        "scope": "Ping/Notify→Pong 已发请求严格闭合及 SID 邮箱裁剪；非逐队列计数",
+        "settled": [
+          {
+            "AckSubmitted": true,
+            "RunID": "txbench-20261201T104013",
+            "ManifestSHA256": "dcb602e3dc16aca9763e304eefa2f8919d15f5863aa719dd5fa8fbe73fc13173",
+            "ShardID": "client-a",
+            "Sent": 12000,
+            "Completed": 12000,
+            "ExpectedDown": 30000,
+            "ReceivedDown": 30000,
+            "Invalid": 0,
+            "Pending": 0
+          }
+        ]
+      },
+      "summary": {
+        "NetworkStarted": 12000,
+        "ExpectedDown": 30000,
+        "CapacityWaits": 0,
+        "SupplyRate": 1,
+        "LoadSatisfied": true,
+        "Attempted": 12000,
+        "SendAccepted": 12000,
+        "NotSent": {
+          "aborted": 0
+        },
+        "Terminal": {
+          "success": 12000
+        },
+        "Version": 2,
+        "RunID": "txbench-20261201T104013",
+        "PlannedUp": 12000,
+        "PlannedDown": 30000,
+        "CompletedUp": 12000,
+        "CompletedDown": 30000,
+        "UnknownUp": 0,
+        "UnknownDown": 0,
+        "InWindow": 12000,
+        "InCleanup": 0,
+        "DownInWindow": 30000,
+        "DownInCleanup": 0,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "ClientPassed": true,
+        "Problems": null,
+        "Scope": "client-only"
+      },
+      "latency": {
+        "Schedule": {
+          "count": 12000,
+          "p99Us": 1813,
+          "maxUs": 2002
+        },
+        "Send": {
+          "count": 12000,
+          "p99Us": 53,
+          "maxUs": 518
+        },
+        "Response": {
+          "count": 12000,
+          "p99Us": 617,
+          "maxUs": 913
+        },
+        "PlannedResponse": {
+          "count": 12000,
+          "p99Us": 2229,
+          "maxUs": 2615
+        },
+        "Invalid": 0
+      },
+      "processes": {
+        "bot-a": {
+          "status": "passed",
+          "forcedPIDs": [],
+          "problems": [],
+          "exits": {
+            "client-a": 0
+          }
+        },
+        "gate": {
+          "status": "passed",
+          "forcedPIDs": [],
+          "problems": [],
+          "exits": {
+            "gate": 0,
+            "login": 0
+          }
+        },
+        "game": {
+          "status": "passed",
+          "forcedPIDs": [],
+          "problems": [],
+          "exits": {
+            "game": 0
+          }
+        },
+        "deps": {
+          "status": "passed",
+          "forcedPIDs": [],
+          "problems": [],
+          "exits": {
+            "dependencies": 130
+          }
+        }
+      },
+      "cpuWindow": {
+        "bot-a": {
+          "client-a": {
+            "samples": 30,
+            "meanCores": 0.0183,
+            "maxCores": 0.03
+          }
+        },
+        "gate": {
+          "gate": {
+            "samples": 30,
+            "meanCores": 0.0237,
+            "maxCores": 0.03
+          },
+          "login": {
+            "samples": 30,
+            "meanCores": 0.0007,
+            "maxCores": 0.01
+          }
+        },
+        "game": {
+          "game": {
+            "samples": 30,
+            "meanCores": 0.013,
+            "maxCores": 0.03
+          }
+        }
+      },
+      "evidenceSHA256": {
+        "run.json": "a1d24e699f29b4764dcadb95946ba4e8fbfce9b03384578bf0ca65335338a95c",
+        "summary.json": "39bfed6be4388be5ed0e59b049a69dafa94f19b34231c8d66ae70ecb001a5c77",
+        "cloud-result.json": "905ad6528943a103a62549fd5c958ad24a5cb92ca0f08a4aaa9a5c35f155a19f",
+        "game/evidence/pidstat.log": "141b1017c39d3a0a0be5cf00d77c2120e549c249c2f55f5ff8f91bb5030bd3c6",
+        "bot-a/evidence/pidstat.log": "20bf995af2f33cd8d2ae5186292c88392f8613c9e4cfb0b26d717bd21ff816b5",
+        "gate/evidence/pidstat.log": "dbf938237b470d45f7905ac79a9e6390dab9e192211cebadf3e1fd5a3e8c5802",
+        "deps/evidence/pidstat.log": "f5f9de4d2f2cc9850469d46227d7ed280eb65197ab2a6e79128ee648a7adbfcf"
+      }
+    },
+    {
+      "directory": "/private/tmp/txbench-cloud-20261201/calibration-heartbeat",
+      "manifest": {
+        "Version": 1,
+        "RunID": "txbench-20261201T104607",
+        "AccountPrefix": "debug:txbench-20261201T104607",
+        "LoginURL": "http://172.21.16.14:9102",
+        "ServerID": 1001,
+        "Sessions": 2000,
+        "Seconds": 180,
+        "UpRate": 20,
+        "DownRate": 50,
+        "MaxPending": 8,
+        "TimeoutMS": 10000,
+        "CleanupMS": 10000,
+        "BufferBytes": 1048576,
+        "Build": {
+          "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+          "ServerSHA256": "0521f94e5661898c58ba762b38e89b7bed2a53642c88b94c0ad0b7631d1e31ca",
+          "Scenario": "txbench-alternate-v1"
+        },
+        "Shards": [
+          {
+            "ID": "client-a",
+            "First": 0,
+            "Count": 2000
+          }
+        ],
+        "Start": "2026-12-01T11:03:04.269163+00:00"
+      },
+      "status": "passed",
+      "problems": [],
+      "mailboxBaseline": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 10000,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 2000
+      },
+      "mailboxFinal": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 18010000,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 2000
+      },
+      "serverEvidence": {
+        "status": "passed",
+        "scope": "Ping/Notify→Pong 已发请求严格闭合及 SID 邮箱裁剪；非逐队列计数",
+        "settled": [
+          {
+            "AckSubmitted": true,
+            "RunID": "txbench-20261201T104607",
+            "ManifestSHA256": "c0f386a7f0889382523c664f0b19cc3e3b01dcf762a7a8fc2ab7419f99468179",
+            "ShardID": "client-a",
+            "Sent": 7200000,
+            "Completed": 7200000,
+            "ExpectedDown": 18000000,
+            "ReceivedDown": 18000000,
+            "Invalid": 0,
+            "Pending": 0
+          }
+        ]
+      },
+      "summary": {
+        "NetworkStarted": 7200000,
+        "ExpectedDown": 18000000,
+        "CapacityWaits": 0,
+        "SupplyRate": 1,
+        "LoadSatisfied": true,
+        "Attempted": 7200000,
+        "SendAccepted": 7200000,
+        "NotSent": {
+          "aborted": 0
+        },
+        "Terminal": {
+          "success": 7200000
+        },
+        "Version": 2,
+        "RunID": "txbench-20261201T104607",
+        "PlannedUp": 7200000,
+        "PlannedDown": 18000000,
+        "CompletedUp": 7200000,
+        "CompletedDown": 18000000,
+        "UnknownUp": 0,
+        "UnknownDown": 0,
+        "InWindow": 7200000,
+        "InCleanup": 0,
+        "DownInWindow": 18000000,
+        "DownInCleanup": 0,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "ClientPassed": true,
+        "Problems": null,
+        "Scope": "client-only"
+      },
+      "latency": {
+        "Schedule": {
+          "count": 7200000,
+          "p99Us": 24655,
+          "maxUs": 39679
+        },
+        "Send": {
+          "count": 7200000,
+          "p99Us": 7771,
+          "maxUs": 32751
+        },
+        "Response": {
+          "count": 7200000,
+          "p99Us": 23103,
+          "maxUs": 135551
+        },
+        "PlannedResponse": {
+          "count": 7200000,
+          "p99Us": 35199,
+          "maxUs": 145791
+        },
+        "Invalid": 0
+      },
+      "processes": {
+        "bot-a": {
+          "status": "passed",
+          "forcedPIDs": [],
+          "problems": [],
+          "exits": {
+            "client-a": 0
+          }
+        },
+        "gate": {
+          "status": "passed",
+          "forcedPIDs": [],
+          "problems": [],
+          "exits": {
+            "gate": 0,
+            "login": 0
+          }
+        },
+        "game": {
+          "status": "passed",
+          "forcedPIDs": [],
+          "problems": [],
+          "exits": {
+            "game": 0
+          }
+        },
+        "deps": {
+          "status": "passed",
+          "forcedPIDs": [],
+          "problems": [],
+          "exits": {
+            "dependencies": 130
+          }
+        }
+      },
+      "cpuWindow": {
+        "bot-a": {
+          "client-a": {
+            "samples": 180,
+            "meanCores": 1.9023,
+            "maxCores": 2.0
+          }
+        },
+        "gate": {
+          "gate": {
+            "samples": 180,
+            "meanCores": 2.0191,
+            "maxCores": 2.58
+          },
+          "login": {
+            "samples": 180,
+            "meanCores": 0.0009,
+            "maxCores": 0.01
+          }
+        },
+        "game": {
+          "game": {
+            "samples": 180,
+            "meanCores": 0.9116,
+            "maxCores": 1.02
+          }
+        }
+      },
+      "evidenceSHA256": {
+        "run.json": "c8460c851a4b0ff61b26c44e984978814d5e7aef49f59fc1c9515d7311323fad",
+        "summary.json": "886ae4560ac6e13aac3660d7f09d9ea2e256d6ca4a3fff9db6f4c089327314b9",
+        "cloud-result.json": "0bde6341147f28e81b47ba5d36a2014a624c74ce6db5e7c7965b18f2cc6ecebd",
+        "game/evidence/pidstat.log": "512a82b7306d22857c3d0fb6c794a5a5ef2a6c7711c253356002374f38c8774f",
+        "bot-a/evidence/pidstat.log": "a915fa19dc85656ecbe9a4305b4ab72c1d9e8ddf9f0b7ab1ed0cae6a895527e4",
+        "gate/evidence/pidstat.log": "3f10951445f1bf245c8477531fccc41c78e6464e237341f6b4244300d344566d",
+        "deps/evidence/pidstat.log": "66435cf187820f93926ef56b235cff494928418d1963b87a887ed86656506996"
+      }
+    }
+  ]
+}

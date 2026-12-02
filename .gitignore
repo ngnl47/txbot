@@ -1,2 +1,6 @@
 # 本地实施工作快照
 /.superpowers/sdd/
+
+# Python 编排工具的本地缓存
+__pycache__/
+*.pyc

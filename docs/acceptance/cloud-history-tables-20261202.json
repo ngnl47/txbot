@@ -1,0 +1,1224 @@
+{
+  "note": "按原证据归并，非新增实测；5000无正式负载结果",
+  "runs": [
+    {
+      "stage": "A",
+      "label": "2000，bot P4",
+      "source": "cloud-ceiling-20261201",
+      "sourceSHA256": "aa563d7ed02be3e119b2c957ed43bb62938ab7be844e19818cbe2f8008e4e700",
+      "runID": "txbench-20261201T104607",
+      "sessions": 2000,
+      "seconds": 180,
+      "upRate": 20,
+      "downRate": 50,
+      "build": {
+        "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+        "ServerSHA256": "0521f94e5661898c58ba762b38e89b7bed2a53642c88b94c0ad0b7631d1e31ca",
+        "Scenario": "txbench-alternate-v1"
+      },
+      "responseMS": {
+        "p50": 6.767,
+        "p90": 11.335,
+        "p95": 13.847,
+        "p99": 23.103,
+        "max": 135.551
+      },
+      "cpu": {
+        "bot-a/client-a": {
+          "samples": 180,
+          "meanCores": 1.9022777777777777,
+          "maxCores": 2.0,
+          "maxRSSMiB": 232.96875,
+          "meanWaitPercent": 0.0
+        },
+        "gate/gate": {
+          "samples": 180,
+          "meanCores": 2.019055,
+          "maxCores": 2.58,
+          "maxRSSMiB": 254.37890625,
+          "meanWaitPercent": 0.09994444444444445
+        },
+        "gate/login": {
+          "samples": 180,
+          "meanCores": 0.0008888888888888889,
+          "maxCores": 0.01,
+          "maxRSSMiB": 40.1171875,
+          "meanWaitPercent": 0.0
+        },
+        "game/game": {
+          "samples": 180,
+          "meanCores": 0.9116111111111111,
+          "maxCores": 1.02,
+          "maxRSSMiB": 291.3359375,
+          "meanWaitPercent": 0.0
+        }
+      },
+      "counts": {
+        "PlannedUp": 7200000,
+        "PlannedDown": 18000000,
+        "NetworkStarted": 7200000,
+        "CompletedUp": 7200000,
+        "CompletedDown": 18000000,
+        "SupplyRate": 1,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "InCleanup": 0,
+        "DownInCleanup": 0
+      },
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "stage": "A",
+      "label": "4000，bot P4",
+      "source": "cloud-ceiling-20261201",
+      "sourceSHA256": "aa563d7ed02be3e119b2c957ed43bb62938ab7be844e19818cbe2f8008e4e700",
+      "runID": "txbench-20261201T112222",
+      "sessions": 4000,
+      "seconds": 180,
+      "upRate": 20,
+      "downRate": 50,
+      "build": {
+        "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+        "ServerSHA256": "0521f94e5661898c58ba762b38e89b7bed2a53642c88b94c0ad0b7631d1e31ca",
+        "Scenario": "txbench-alternate-v1"
+      },
+      "responseMS": {
+        "p50": 20.799,
+        "p90": 62.815,
+        "p95": 80.511,
+        "p99": 144.511,
+        "max": 664.063
+      },
+      "cpu": {
+        "bot-a/client-a": {
+          "samples": 180,
+          "meanCores": 3.943888888888889,
+          "maxCores": 4.0,
+          "maxRSSMiB": 542.0546875,
+          "meanWaitPercent": 0.0
+        },
+        "gate/gate": {
+          "samples": 180,
+          "meanCores": 4.075097777777778,
+          "maxCores": 5.15,
+          "maxRSSMiB": 460.4609375,
+          "meanWaitPercent": 0.26666666666666666
+        },
+        "gate/login": {
+          "samples": 180,
+          "meanCores": 0.0010555555555555557,
+          "maxCores": 0.01,
+          "maxRSSMiB": 40.23828125,
+          "meanWaitPercent": 0.0
+        },
+        "game/game": {
+          "samples": 180,
+          "meanCores": 1.7916666666666667,
+          "maxCores": 2.0,
+          "maxRSSMiB": 526.84765625,
+          "meanWaitPercent": 0.011111111111111112
+        }
+      },
+      "counts": {
+        "PlannedUp": 14400000,
+        "PlannedDown": 36000000,
+        "NetworkStarted": 14399980,
+        "CompletedUp": 14399980,
+        "CompletedDown": 35999960,
+        "SupplyRate": 0.9999986111111111,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "InCleanup": 2136,
+        "DownInCleanup": 4345
+      },
+      "status": "failed",
+      "note": "欠发20；已发全部完成"
+    },
+    {
+      "stage": "A",
+      "label": "4000，bot P8",
+      "source": "cloud-ceiling-20261201",
+      "sourceSHA256": "aa563d7ed02be3e119b2c957ed43bb62938ab7be844e19818cbe2f8008e4e700",
+      "runID": "txbench-20261201T113638",
+      "sessions": 4000,
+      "seconds": 180,
+      "upRate": 20,
+      "downRate": 50,
+      "build": {
+        "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+        "ServerSHA256": "0521f94e5661898c58ba762b38e89b7bed2a53642c88b94c0ad0b7631d1e31ca",
+        "Scenario": "txbench-alternate-v1"
+      },
+      "responseMS": {
+        "p50": 6.459,
+        "p90": 17.519,
+        "p95": 23.135,
+        "p99": 37.119,
+        "max": 331.263
+      },
+      "cpu": {
+        "bot-a/client-a": {
+          "samples": 180,
+          "meanCores": 5.689671111111111,
+          "maxCores": 6.31,
+          "maxRSSMiB": 507.46875,
+          "meanWaitPercent": 0.0
+        },
+        "gate/gate": {
+          "samples": 180,
+          "meanCores": 4.102051111111111,
+          "maxCores": 4.81,
+          "maxRSSMiB": 459.30859375,
+          "meanWaitPercent": 0.1555
+        },
+        "gate/login": {
+          "samples": 180,
+          "meanCores": 0.0011666666666666668,
+          "maxCores": 0.02,
+          "maxRSSMiB": 39.62109375,
+          "meanWaitPercent": 0.0
+        },
+        "game/game": {
+          "samples": 180,
+          "meanCores": 1.8061111111111112,
+          "maxCores": 2.01,
+          "maxRSSMiB": 534.60546875,
+          "meanWaitPercent": 0.016666666666666666
+        }
+      },
+      "counts": {
+        "PlannedUp": 14400000,
+        "PlannedDown": 36000000,
+        "NetworkStarted": 14400000,
+        "CompletedUp": 14400000,
+        "CompletedDown": 36000000,
+        "SupplyRate": 1,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "InCleanup": 0,
+        "DownInCleanup": 0
+      },
+      "status": "failed",
+      "note": "延迟达标但结束编排失败"
+    },
+    {
+      "stage": "A",
+      "label": "4000，bot P8 补验",
+      "source": "cloud-ceiling-20261201",
+      "sourceSHA256": "aa563d7ed02be3e119b2c957ed43bb62938ab7be844e19818cbe2f8008e4e700",
+      "runID": "txbench-20261201T120111",
+      "sessions": 4000,
+      "seconds": 180,
+      "upRate": 20,
+      "downRate": 50,
+      "build": {
+        "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+        "ServerSHA256": "0521f94e5661898c58ba762b38e89b7bed2a53642c88b94c0ad0b7631d1e31ca",
+        "Scenario": "txbench-alternate-v1"
+      },
+      "responseMS": {
+        "p50": 4.811,
+        "p90": 16.975,
+        "p95": 24.047,
+        "p99": 63.743,
+        "max": 692.223
+      },
+      "cpu": {
+        "bot-a/client-a": {
+          "samples": 180,
+          "meanCores": 5.686997222222222,
+          "maxCores": 6.49,
+          "maxRSSMiB": 529.5078125,
+          "meanWaitPercent": 0.0
+        },
+        "gate/gate": {
+          "samples": 180,
+          "meanCores": 4.131107222222222,
+          "maxCores": 5.77,
+          "maxRSSMiB": 460.00390625,
+          "meanWaitPercent": 0.19444444444444445
+        },
+        "gate/login": {
+          "samples": 180,
+          "meanCores": 0.0009444444444444445,
+          "maxCores": 0.02,
+          "maxRSSMiB": 40.6015625,
+          "meanWaitPercent": 0.0
+        },
+        "game/game": {
+          "samples": 180,
+          "meanCores": 1.8117883333333333,
+          "maxCores": 1.99,
+          "maxRSSMiB": 521.58203125,
+          "meanWaitPercent": 0.011111111111111112
+        }
+      },
+      "counts": {
+        "PlannedUp": 14400000,
+        "PlannedDown": 36000000,
+        "NetworkStarted": 14400000,
+        "CompletedUp": 14400000,
+        "CompletedDown": 36000000,
+        "SupplyRate": 1,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "InCleanup": 0,
+        "DownInCleanup": 0
+      },
+      "status": "failed",
+      "note": "延迟未达标"
+    },
+    {
+      "stage": "A",
+      "label": "3000，bot P8",
+      "source": "cloud-ceiling-20261201",
+      "sourceSHA256": "aa563d7ed02be3e119b2c957ed43bb62938ab7be844e19818cbe2f8008e4e700",
+      "runID": "txbench-20261201T121226",
+      "sessions": 3000,
+      "seconds": 180,
+      "upRate": 20,
+      "downRate": 50,
+      "build": {
+        "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+        "ServerSHA256": "0521f94e5661898c58ba762b38e89b7bed2a53642c88b94c0ad0b7631d1e31ca",
+        "Scenario": "txbench-alternate-v1"
+      },
+      "responseMS": {
+        "p50": 5.079,
+        "p90": 10.887,
+        "p95": 14.775,
+        "p99": 23.855,
+        "max": 75.455
+      },
+      "cpu": {
+        "bot-a/client-a": {
+          "samples": 180,
+          "meanCores": 4.028106666666667,
+          "maxCores": 4.59,
+          "maxRSSMiB": 339.7578125,
+          "meanWaitPercent": 0.0
+        },
+        "gate/gate": {
+          "samples": 180,
+          "meanCores": 2.907782222222222,
+          "maxCores": 3.28,
+          "maxRSSMiB": 356.23828125,
+          "meanWaitPercent": 0.0
+        },
+        "gate/login": {
+          "samples": 180,
+          "meanCores": 0.001,
+          "maxCores": 0.02,
+          "maxRSSMiB": 40.0390625,
+          "meanWaitPercent": 0.0
+        },
+        "game/game": {
+          "samples": 180,
+          "meanCores": 1.32587,
+          "maxCores": 1.48,
+          "maxRSSMiB": 414.828125,
+          "meanWaitPercent": 0.005555555555555556
+        }
+      },
+      "counts": {
+        "PlannedUp": 10800000,
+        "PlannedDown": 27000000,
+        "NetworkStarted": 10800000,
+        "CompletedUp": 10800000,
+        "CompletedDown": 27000000,
+        "SupplyRate": 1,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "InCleanup": 0,
+        "DownInCleanup": 0
+      },
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "stage": "B",
+      "label": "4000，双 bot P4",
+      "source": "cloud-private-control-20261201",
+      "sourceSHA256": "3ef11f25a8128c86d4909247a408b10d7e1d521b991b4dba79c0b68ff38b5438",
+      "runID": "txbench-20261201T135750",
+      "sessions": 4000,
+      "seconds": 180,
+      "upRate": 20,
+      "downRate": 50,
+      "build": {
+        "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+        "ServerSHA256": "0521f94e5661898c58ba762b38e89b7bed2a53642c88b94c0ad0b7631d1e31ca",
+        "Scenario": "txbench-alternate-v1"
+      },
+      "responseMS": {
+        "p50": 12.655,
+        "p90": 20.879,
+        "p95": 25.983,
+        "p99": 36.351,
+        "max": 79.103
+      },
+      "cpu": {
+        "bot-a/client-a": {
+          "samples": 180,
+          "meanCores": 2.058606111111111,
+          "maxCores": 2.18,
+          "maxRSSMiB": 229.171875,
+          "meanWaitPercent": 0.0
+        },
+        "bot-b/client-b": {
+          "samples": 180,
+          "meanCores": 2.4236416666666667,
+          "maxCores": 2.72,
+          "maxRSSMiB": 234.00390625,
+          "meanWaitPercent": 0.0
+        },
+        "gate/gate": {
+          "samples": 180,
+          "meanCores": 3.954790555555556,
+          "maxCores": 4.24,
+          "maxRSSMiB": 461.27734375,
+          "meanWaitPercent": 0.0
+        },
+        "gate/login": {
+          "samples": 180,
+          "meanCores": 0.0012216666666666667,
+          "maxCores": 0.02,
+          "maxRSSMiB": 40.65625,
+          "meanWaitPercent": 0.0
+        },
+        "game/game": {
+          "samples": 180,
+          "meanCores": 1.668111111111111,
+          "maxCores": 1.88,
+          "maxRSSMiB": 515.27734375,
+          "meanWaitPercent": 0.005555555555555556
+        }
+      },
+      "counts": {
+        "PlannedUp": 14400000,
+        "PlannedDown": 36000000,
+        "NetworkStarted": 14400000,
+        "CompletedUp": 14400000,
+        "CompletedDown": 36000000,
+        "SupplyRate": 1,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "InCleanup": 0,
+        "DownInCleanup": 0
+      },
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "stage": "C",
+      "label": "6000，Gate P6",
+      "source": "cloud-6000-20261202",
+      "sourceSHA256": "2340b5886d042dabd9b3f46baf3b28529f924fa67628bfd3812fe126dac7dd54",
+      "runID": "txbench-20261202T063228",
+      "sessions": 6000,
+      "seconds": 180,
+      "upRate": 20,
+      "downRate": 50,
+      "build": {
+        "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+        "ServerSHA256": "622027b02f43faf1382b98fce5d881c67f34ea498b1c52ec7ced4c521eb0cf53",
+        "Scenario": "txbench-alternate-v1"
+      },
+      "responseMS": {
+        "p50": 38.175,
+        "p90": 70.591,
+        "p95": 79.487,
+        "p99": 110.207,
+        "max": 264.447
+      },
+      "cpu": {
+        "bot-a/client-a": {
+          "samples": 180,
+          "meanCores": 3.4895555555555555,
+          "maxCores": 3.63,
+          "maxRSSMiB": 370.3125,
+          "meanWaitPercent": 0.0
+        },
+        "bot-b/client-b": {
+          "samples": 180,
+          "meanCores": 3.2351666666666667,
+          "maxCores": 3.43,
+          "maxRSSMiB": 366.8125,
+          "meanWaitPercent": 0.0
+        },
+        "gate/gate": {
+          "samples": 180,
+          "meanCores": 5.952181111111111,
+          "maxCores": 6.01,
+          "maxRSSMiB": 658.14453125,
+          "meanWaitPercent": 0.0555
+        },
+        "gate/login": {
+          "samples": 180,
+          "meanCores": 0.0015,
+          "maxCores": 0.02,
+          "maxRSSMiB": 40.11328125,
+          "meanWaitPercent": 0.0
+        },
+        "game/game": {
+          "samples": 180,
+          "meanCores": 2.457306111111111,
+          "maxCores": 2.77,
+          "maxRSSMiB": 761.98046875,
+          "meanWaitPercent": 0.016666666666666666
+        }
+      },
+      "counts": {
+        "PlannedUp": 21600000,
+        "PlannedDown": 54000000,
+        "NetworkStarted": 21600000,
+        "CompletedUp": 21600000,
+        "CompletedDown": 54000000,
+        "SupplyRate": 1,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "InCleanup": 1489,
+        "DownInCleanup": 2973
+      },
+      "status": "failed",
+      "note": "收尾期完成1489上行/2973下行"
+    },
+    {
+      "stage": "C",
+      "label": "6000，Gate P8",
+      "source": "cloud-gate-p8-20261202",
+      "sourceSHA256": "b57ac3a017d5209b7a6fc65bcbc49b29dbdb6a3d1ffd3711b575b29aec665c50",
+      "runID": "txbench-20261202T064757",
+      "sessions": 6000,
+      "seconds": 180,
+      "upRate": 20,
+      "downRate": 50,
+      "build": {
+        "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+        "ServerSHA256": "622027b02f43faf1382b98fce5d881c67f34ea498b1c52ec7ced4c521eb0cf53",
+        "Scenario": "txbench-alternate-v1"
+      },
+      "responseMS": {
+        "p50": 22.079,
+        "p90": 53.695,
+        "p95": 64.927,
+        "p99": 93.439,
+        "max": 402.943
+      },
+      "cpu": {
+        "bot-a/client-a": {
+          "samples": 180,
+          "meanCores": 3.5289155555555554,
+          "maxCores": 3.68,
+          "maxRSSMiB": 382.84375,
+          "meanWaitPercent": 0.0
+        },
+        "bot-b/client-b": {
+          "samples": 180,
+          "meanCores": 3.2078333333333333,
+          "maxCores": 3.56,
+          "maxRSSMiB": 367.09765625,
+          "meanWaitPercent": 0.0
+        },
+        "gate/gate": {
+          "samples": 180,
+          "meanCores": 7.3171816666666665,
+          "maxCores": 7.79,
+          "maxRSSMiB": 669.015625,
+          "meanWaitPercent": 1.8926666666666667
+        },
+        "gate/login": {
+          "samples": 180,
+          "meanCores": 0.0011666666666666668,
+          "maxCores": 0.01,
+          "maxRSSMiB": 40.44921875,
+          "meanWaitPercent": 0.0
+        },
+        "game/game": {
+          "samples": 180,
+          "meanCores": 2.654963888888889,
+          "maxCores": 2.97,
+          "maxRSSMiB": 720.5234375,
+          "meanWaitPercent": 0.016666666666666666
+        }
+      },
+      "counts": {
+        "PlannedUp": 21600000,
+        "PlannedDown": 54000000,
+        "NetworkStarted": 21600000,
+        "CompletedUp": 21600000,
+        "CompletedDown": 54000000,
+        "SupplyRate": 1,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "InCleanup": 0,
+        "DownInCleanup": 0
+      },
+      "status": "failed",
+      "note": "延迟失败且bot B结束许可SSH失败"
+    },
+    {
+      "stage": "D",
+      "label": "6000，双 bot P4",
+      "source": "cloud-dual-6000-20261202",
+      "sourceSHA256": "aafab337d434371d529c4b08194c6c7008f9cbe40ea388b1d29e51d6792c45c8",
+      "runID": "txbench-20261202T074418",
+      "sessions": 6000,
+      "seconds": 180,
+      "upRate": 20,
+      "downRate": 50,
+      "build": {
+        "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+        "ServerSHA256": "622027b02f43faf1382b98fce5d881c67f34ea498b1c52ec7ced4c521eb0cf53",
+        "Scenario": "txbench-alternate-v1"
+      },
+      "responseMS": {
+        "p50": 14.895,
+        "p90": 25.151,
+        "p95": 33.919,
+        "p99": 108.607,
+        "max": 1089.535
+      },
+      "cpu": {
+        "bot-a/client-a": {
+          "samples": 180,
+          "meanCores": 3.2689311111111112,
+          "maxCores": 3.46,
+          "maxRSSMiB": 407.22265625,
+          "meanWaitPercent": 0.0
+        },
+        "bot-b/client-b": {
+          "samples": 180,
+          "meanCores": 3.0254444444444446,
+          "maxCores": 3.47,
+          "maxRSSMiB": 439.30859375,
+          "meanWaitPercent": 0.0
+        },
+        "gate/gate": {
+          "samples": 179,
+          "meanCores": 3.8519061452513967,
+          "maxCores": 6.27,
+          "maxRSSMiB": 362.1015625,
+          "meanWaitPercent": 0.0
+        },
+        "gate/login": {
+          "samples": 179,
+          "meanCores": 0.0009497206703910615,
+          "maxCores": 0.01,
+          "maxRSSMiB": 41.265625,
+          "meanWaitPercent": 0.0
+        },
+        "gate-b/gate": {
+          "samples": 180,
+          "meanCores": 4.163622222222222,
+          "maxCores": 7.43,
+          "maxRSSMiB": 367.29296875,
+          "meanWaitPercent": 1.6773888888888888
+        },
+        "game/game": {
+          "samples": 180,
+          "meanCores": 2.7410188888888887,
+          "maxCores": 3.01,
+          "maxRSSMiB": 745.9765625,
+          "meanWaitPercent": 0.0
+        }
+      },
+      "counts": {
+        "PlannedUp": 21600000,
+        "PlannedDown": 54000000,
+        "NetworkStarted": 21600000,
+        "CompletedUp": 21600000,
+        "CompletedDown": 54000000,
+        "SupplyRate": 1,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "InCleanup": 0,
+        "DownInCleanup": 0
+      },
+      "status": "failed",
+      "note": ""
+    },
+    {
+      "stage": "D",
+      "label": "6000，双 bot P8",
+      "source": "cloud-dual-botp8-6000-20261202",
+      "sourceSHA256": "8190ae90e3131c6196df7008654eebcc7563e45d6797cbd2dcb678a5a6dfd79d",
+      "runID": "txbench-20261202T075756",
+      "sessions": 6000,
+      "seconds": 180,
+      "upRate": 20,
+      "downRate": 50,
+      "build": {
+        "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+        "ServerSHA256": "622027b02f43faf1382b98fce5d881c67f34ea498b1c52ec7ced4c521eb0cf53",
+        "Scenario": "txbench-alternate-v1"
+      },
+      "responseMS": {
+        "p50": 5.139,
+        "p90": 14.871,
+        "p95": 22.847,
+        "p99": 54.271,
+        "max": 843.775
+      },
+      "cpu": {
+        "bot-a/client-a": {
+          "samples": 180,
+          "meanCores": 4.248558333333333,
+          "maxCores": 5.36,
+          "maxRSSMiB": 407.453125,
+          "meanWaitPercent": 0.0
+        },
+        "bot-b/client-b": {
+          "samples": 180,
+          "meanCores": 4.0300561111111115,
+          "maxCores": 5.11,
+          "maxRSSMiB": 419.23046875,
+          "meanWaitPercent": 0.0
+        },
+        "gate/gate": {
+          "samples": 180,
+          "meanCores": 3.5905827777777777,
+          "maxCores": 6.69,
+          "maxRSSMiB": 367.39453125,
+          "meanWaitPercent": 1.466611111111111
+        },
+        "gate/login": {
+          "samples": 180,
+          "meanCores": 0.0008883333333333333,
+          "maxCores": 0.02,
+          "maxRSSMiB": 41.15234375,
+          "meanWaitPercent": 0.0
+        },
+        "gate-b/gate": {
+          "samples": 180,
+          "meanCores": 3.83211,
+          "maxCores": 6.41,
+          "maxRSSMiB": 366.828125,
+          "meanWaitPercent": 1.5165555555555557
+        },
+        "game/game": {
+          "samples": 180,
+          "meanCores": 2.678131666666667,
+          "maxCores": 2.94,
+          "maxRSSMiB": 760.8046875,
+          "meanWaitPercent": 0.016666666666666666
+        }
+      },
+      "counts": {
+        "PlannedUp": 21600000,
+        "PlannedDown": 54000000,
+        "NetworkStarted": 21600000,
+        "CompletedUp": 21600000,
+        "CompletedDown": 54000000,
+        "SupplyRate": 1,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "InCleanup": 0,
+        "DownInCleanup": 0
+      },
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "stage": "D",
+      "label": "8000，双 bot P8",
+      "source": "cloud-dual-botp8-8000-20261202",
+      "sourceSHA256": "84b58a63510535e5556f4cfa76c11bf9838552ccbf68bccbb720407e8536f58a",
+      "runID": "txbench-20261202T081005",
+      "sessions": 8000,
+      "seconds": 180,
+      "upRate": 20,
+      "downRate": 50,
+      "build": {
+        "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+        "ServerSHA256": "622027b02f43faf1382b98fce5d881c67f34ea498b1c52ec7ced4c521eb0cf53",
+        "Scenario": "txbench-alternate-v1"
+      },
+      "responseMS": {
+        "p50": 5.535,
+        "p90": 31.327,
+        "p95": 50.687,
+        "p99": 131.327,
+        "max": 1248.255
+      },
+      "cpu": {
+        "bot-a/client-a": {
+          "samples": 180,
+          "meanCores": 5.746926111111111,
+          "maxCores": 6.74,
+          "maxRSSMiB": 526.84375,
+          "meanWaitPercent": 0.0
+        },
+        "bot-b/client-b": {
+          "samples": 180,
+          "meanCores": 5.480028333333333,
+          "maxCores": 7.47,
+          "maxRSSMiB": 601.0546875,
+          "meanWaitPercent": 0.0
+        },
+        "gate/gate": {
+          "samples": 180,
+          "meanCores": 4.87244,
+          "maxCores": 7.56,
+          "maxRSSMiB": 469.26953125,
+          "meanWaitPercent": 1.9328333333333334
+        },
+        "gate/login": {
+          "samples": 180,
+          "meanCores": 0.0009444444444444445,
+          "maxCores": 0.01,
+          "maxRSSMiB": 40.79296875,
+          "meanWaitPercent": 0.0
+        },
+        "gate-b/gate": {
+          "samples": 180,
+          "meanCores": 5.184780555555555,
+          "maxCores": 6.48,
+          "maxRSSMiB": 471.39453125,
+          "meanWaitPercent": 1.4272222222222222
+        },
+        "game/game": {
+          "samples": 180,
+          "meanCores": 3.5710555555555556,
+          "maxCores": 3.91,
+          "maxRSSMiB": 1005.0078125,
+          "meanWaitPercent": 0.016666666666666666
+        }
+      },
+      "counts": {
+        "PlannedUp": 28800000,
+        "PlannedDown": 72000000,
+        "NetworkStarted": 28800000,
+        "CompletedUp": 28800000,
+        "CompletedDown": 72000000,
+        "SupplyRate": 1,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "InCleanup": 0,
+        "DownInCleanup": 0
+      },
+      "status": "failed",
+      "note": ""
+    },
+    {
+      "stage": "D",
+      "label": "7000，双 bot P8",
+      "source": "cloud-dual-botp8-7000-20261202",
+      "sourceSHA256": "c6c0495641883f0668b043476a6a82e102c27b93be56c844294675dd330d15f1",
+      "runID": "txbench-20261202T082214",
+      "sessions": 7000,
+      "seconds": 180,
+      "upRate": 20,
+      "downRate": 50,
+      "build": {
+        "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+        "ServerSHA256": "622027b02f43faf1382b98fce5d881c67f34ea498b1c52ec7ced4c521eb0cf53",
+        "Scenario": "txbench-alternate-v1"
+      },
+      "responseMS": {
+        "p50": 5.211,
+        "p90": 19.551,
+        "p95": 30.831,
+        "p99": 110.271,
+        "max": 1428.479
+      },
+      "cpu": {
+        "bot-a/client-a": {
+          "samples": 180,
+          "meanCores": 4.993400555555556,
+          "maxCores": 6.16,
+          "maxRSSMiB": 471.92578125,
+          "meanWaitPercent": 0.0
+        },
+        "bot-b/client-b": {
+          "samples": 180,
+          "meanCores": 4.794438333333333,
+          "maxCores": 5.84,
+          "maxRSSMiB": 487.21875,
+          "meanWaitPercent": 0.0
+        },
+        "gate/gate": {
+          "samples": 180,
+          "meanCores": 4.237033888888889,
+          "maxCores": 5.77,
+          "maxRSSMiB": 414.3203125,
+          "meanWaitPercent": 1.5995555555555556
+        },
+        "gate/login": {
+          "samples": 180,
+          "meanCores": 0.0008333333333333334,
+          "maxCores": 0.01,
+          "maxRSSMiB": 41.484375,
+          "meanWaitPercent": 0.0
+        },
+        "gate-b/gate": {
+          "samples": 180,
+          "meanCores": 4.573628333333334,
+          "maxCores": 7.94,
+          "maxRSSMiB": 423.54296875,
+          "meanWaitPercent": 1.6550555555555555
+        },
+        "game/game": {
+          "samples": 180,
+          "meanCores": 3.1342777777777777,
+          "maxCores": 3.61,
+          "maxRSSMiB": 888.265625,
+          "meanWaitPercent": 0.027777777777777776
+        }
+      },
+      "counts": {
+        "PlannedUp": 25200000,
+        "PlannedDown": 63000000,
+        "NetworkStarted": 25200000,
+        "CompletedUp": 25200000,
+        "CompletedDown": 63000000,
+        "SupplyRate": 1,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "InCleanup": 0,
+        "DownInCleanup": 0
+      },
+      "status": "failed",
+      "note": ""
+    },
+    {
+      "stage": "D",
+      "label": "7000，每宿主2×P4",
+      "source": "cloud-dual-bot4proc-7000-20261202",
+      "sourceSHA256": "f36f6fa9e1bac25ea8c6016379d8be989df236341e6b2ffe53acf13bec402bed",
+      "runID": "txbench-20261202T084808",
+      "sessions": 7000,
+      "seconds": 180,
+      "upRate": 20,
+      "downRate": 50,
+      "build": {
+        "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+        "ServerSHA256": "622027b02f43faf1382b98fce5d881c67f34ea498b1c52ec7ced4c521eb0cf53",
+        "Scenario": "txbench-alternate-v1"
+      },
+      "responseMS": {
+        "p50": 12.807,
+        "p90": 25.615,
+        "p95": 36.031,
+        "p99": 241.919,
+        "max": 1634.303
+      },
+      "cpu": {
+        "bot-a/bot-a-1": {
+          "samples": 180,
+          "meanCores": 2.4850866666666667,
+          "maxCores": 3.01,
+          "maxRSSMiB": 239.55078125,
+          "meanWaitPercent": 0.0
+        },
+        "bot-a/bot-a-2": {
+          "samples": 180,
+          "meanCores": 2.4860883333333335,
+          "maxCores": 2.9406,
+          "maxRSSMiB": 235.55078125,
+          "meanWaitPercent": 0.0
+        },
+        "bot-b/bot-b-1": {
+          "samples": 180,
+          "meanCores": 2.322015,
+          "maxCores": 2.89,
+          "maxRSSMiB": 237.98046875,
+          "meanWaitPercent": 0.0
+        },
+        "bot-b/bot-b-2": {
+          "samples": 180,
+          "meanCores": 2.3262455555555555,
+          "maxCores": 2.91,
+          "maxRSSMiB": 237.72265625,
+          "meanWaitPercent": 0.0
+        },
+        "gate/gate": {
+          "samples": 180,
+          "meanCores": 4.244105,
+          "maxCores": 7.8,
+          "maxRSSMiB": 424.375,
+          "meanWaitPercent": 1.4662777777777778
+        },
+        "gate/login": {
+          "samples": 180,
+          "meanCores": 0.0009444444444444445,
+          "maxCores": 0.01,
+          "maxRSSMiB": 41.4296875,
+          "meanWaitPercent": 0.0
+        },
+        "gate-b/gate": {
+          "samples": 179,
+          "meanCores": 4.708120111731843,
+          "maxCores": 7.6337,
+          "maxRSSMiB": 420.32421875,
+          "meanWaitPercent": 0.0
+        },
+        "game/game": {
+          "samples": 180,
+          "meanCores": 2.9086672222222223,
+          "maxCores": 3.25,
+          "maxRSSMiB": 883.87109375,
+          "meanWaitPercent": 0.005555555555555556
+        }
+      },
+      "counts": {
+        "PlannedUp": 25200000,
+        "PlannedDown": 63000000,
+        "NetworkStarted": 25200000,
+        "CompletedUp": 25200000,
+        "CompletedDown": 63000000,
+        "SupplyRate": 1,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "InCleanup": 0,
+        "DownInCleanup": 0
+      },
+      "status": "failed",
+      "note": ""
+    },
+    {
+      "stage": "D",
+      "label": "8000，20/20",
+      "source": "cloud-pong-8000-20261202",
+      "sourceSHA256": "c2e6474dd23a4ae3457a948322e301ad4dc875f4c91dec2e3b8d803e80ca83f8",
+      "runID": "txbench-20261202T092841",
+      "sessions": 8000,
+      "seconds": 180,
+      "upRate": 20,
+      "downRate": 20,
+      "build": {
+        "ClientSHA256": "661e9998f014618f36c8672efa6df5de50249b66c87305e0acba047da0e59971",
+        "ServerSHA256": "622027b02f43faf1382b98fce5d881c67f34ea498b1c52ec7ced4c521eb0cf53",
+        "Scenario": "txbench-pong-v1"
+      },
+      "responseMS": {
+        "p50": 4.479,
+        "p90": 13.599,
+        "p95": 20.111,
+        "p99": 43.743,
+        "max": 124.607
+      },
+      "cpu": {
+        "bot-a/client-a": {
+          "samples": 180,
+          "meanCores": 4.765031111111111,
+          "maxCores": 5.05,
+          "maxRSSMiB": 407.30078125,
+          "meanWaitPercent": 0.0
+        },
+        "bot-b/client-b": {
+          "samples": 180,
+          "meanCores": 4.5268894444444445,
+          "maxCores": 4.69,
+          "maxRSSMiB": 401.94921875,
+          "meanWaitPercent": 0.0
+        },
+        "gate/gate": {
+          "samples": 180,
+          "meanCores": 3.755526111111111,
+          "maxCores": 4.23,
+          "maxRSSMiB": 416.8203125,
+          "meanWaitPercent": 1.7222222222222223
+        },
+        "gate/login": {
+          "samples": 180,
+          "meanCores": 0.0008333333333333334,
+          "maxCores": 0.01,
+          "maxRSSMiB": 40.765625,
+          "meanWaitPercent": 0.0
+        },
+        "gate-b/gate": {
+          "samples": 180,
+          "meanCores": 3.945611111111111,
+          "maxCores": 5.11,
+          "maxRSSMiB": 417.40625,
+          "meanWaitPercent": 0.0
+        },
+        "game/game": {
+          "samples": 180,
+          "meanCores": 3.0162727777777776,
+          "maxCores": 3.31,
+          "maxRSSMiB": 997.77734375,
+          "meanWaitPercent": 0.0
+        }
+      },
+      "counts": {
+        "PlannedUp": 28800000,
+        "PlannedDown": 28800000,
+        "NetworkStarted": 28800000,
+        "CompletedUp": 28800000,
+        "CompletedDown": 28800000,
+        "SupplyRate": 1,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "InCleanup": 0,
+        "DownInCleanup": 0
+      },
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "stage": "D",
+      "label": "7000，Game P6最终对照",
+      "source": "cloud-game-procs-7000-20261202",
+      "sourceSHA256": "e4f1715148f9e0f1ecfe6b05ab87d9b86b4c4cf47a70ad4539cd8ccc83466844",
+      "runID": "txbench-20261202T143601",
+      "sessions": 7000,
+      "seconds": 180,
+      "upRate": 20,
+      "downRate": 50,
+      "build": {
+        "ClientSHA256": "661e9998f014618f36c8672efa6df5de50249b66c87305e0acba047da0e59971",
+        "ServerSHA256": "622027b02f43faf1382b98fce5d881c67f34ea498b1c52ec7ced4c521eb0cf53",
+        "Scenario": "txbench-alternate-v1"
+      },
+      "responseMS": {
+        "p50": 5.371,
+        "p90": 19.183,
+        "p95": 29.967,
+        "p99": 121.215,
+        "max": 1224.703
+      },
+      "cpu": {
+        "bot-a/client-a": {
+          "samples": 180,
+          "meanCores": 5.004607777777778,
+          "maxCores": 6.64,
+          "maxRSSMiB": 462.9921875,
+          "meanWaitPercent": 0.0
+        },
+        "bot-b/client-b": {
+          "samples": 180,
+          "meanCores": 4.764396666666666,
+          "maxCores": 6.18,
+          "maxRSSMiB": 490.06640625,
+          "meanWaitPercent": 0.0
+        },
+        "gate/gate": {
+          "samples": 179,
+          "meanCores": 4.193659776536313,
+          "maxCores": 6.04,
+          "maxRSSMiB": 417.0703125,
+          "meanWaitPercent": 0.0
+        },
+        "gate/login": {
+          "samples": 179,
+          "meanCores": 0.0008932960893854748,
+          "maxCores": 0.01,
+          "maxRSSMiB": 40.765625,
+          "meanWaitPercent": 0.0
+        },
+        "gate-b/gate": {
+          "samples": 180,
+          "meanCores": 4.615879444444444,
+          "maxCores": 7.81,
+          "maxRSSMiB": 429.0390625,
+          "meanWaitPercent": 2.0383333333333336
+        },
+        "game/game": {
+          "samples": 180,
+          "meanCores": 3.1180555555555554,
+          "maxCores": 3.67,
+          "maxRSSMiB": 886.38671875,
+          "meanWaitPercent": 0.0
+        }
+      },
+      "counts": {
+        "PlannedUp": 25200000,
+        "PlannedDown": 63000000,
+        "NetworkStarted": 25200000,
+        "CompletedUp": 25200000,
+        "CompletedDown": 63000000,
+        "SupplyRate": 1,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "InCleanup": 0,
+        "DownInCleanup": 0
+      },
+      "status": "failed",
+      "note": ""
+    },
+    {
+      "stage": "D",
+      "label": "7000，Game P8最终对照",
+      "source": "cloud-game-procs-7000-20261202",
+      "sourceSHA256": "e4f1715148f9e0f1ecfe6b05ab87d9b86b4c4cf47a70ad4539cd8ccc83466844",
+      "runID": "txbench-20261202T144900",
+      "sessions": 7000,
+      "seconds": 180,
+      "upRate": 20,
+      "downRate": 50,
+      "build": {
+        "ClientSHA256": "661e9998f014618f36c8672efa6df5de50249b66c87305e0acba047da0e59971",
+        "ServerSHA256": "622027b02f43faf1382b98fce5d881c67f34ea498b1c52ec7ced4c521eb0cf53",
+        "Scenario": "txbench-alternate-v1"
+      },
+      "responseMS": {
+        "p50": 4.895,
+        "p90": 16.687,
+        "p95": 25.007,
+        "p99": 76.671,
+        "max": 1148.927
+      },
+      "cpu": {
+        "bot-a/client-a": {
+          "samples": 180,
+          "meanCores": 4.926917222222222,
+          "maxCores": 6.18,
+          "maxRSSMiB": 498.2578125,
+          "meanWaitPercent": 0.0
+        },
+        "bot-b/client-b": {
+          "samples": 180,
+          "meanCores": 4.734895555555555,
+          "maxCores": 5.49,
+          "maxRSSMiB": 429.12890625,
+          "meanWaitPercent": 0.0
+        },
+        "gate/gate": {
+          "samples": 179,
+          "meanCores": 4.328625139664805,
+          "maxCores": 7.39,
+          "maxRSSMiB": 437.265625,
+          "meanWaitPercent": 1.837653631284916
+        },
+        "gate/login": {
+          "samples": 179,
+          "meanCores": 0.000893854748603352,
+          "maxCores": 0.01,
+          "maxRSSMiB": 41.1796875,
+          "meanWaitPercent": 0.0
+        },
+        "gate-b/gate": {
+          "samples": 180,
+          "meanCores": 4.5436322222222225,
+          "maxCores": 6.41,
+          "maxRSSMiB": 415.515625,
+          "meanWaitPercent": 0.0
+        },
+        "game/game": {
+          "samples": 180,
+          "meanCores": 3.4883505555555554,
+          "maxCores": 3.83,
+          "maxRSSMiB": 881.51953125,
+          "meanWaitPercent": 0.0
+        }
+      },
+      "counts": {
+        "PlannedUp": 25200000,
+        "PlannedDown": 63000000,
+        "NetworkStarted": 25200000,
+        "CompletedUp": 25200000,
+        "CompletedDown": 63000000,
+        "SupplyRate": 1,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "InCleanup": 0,
+        "DownInCleanup": 0
+      },
+      "status": "failed",
+      "note": ""
+    }
+  ]
+}

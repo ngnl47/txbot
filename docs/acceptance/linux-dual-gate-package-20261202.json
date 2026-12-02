@@ -1,0 +1,35 @@
+{
+  "archiveSHA256": "ce8cf7453508ee2f51962b6e8f3b61b7f7fcab3c12a0d61136ded7451ef9bbdf",
+  "changedFiles": [
+    "cloud_worker.py"
+  ],
+  "files": {
+    "assets/debug/app.yml": "52884597e0f216c1449f32bb3346e766249ade91d3419d14aa825624013916dc",
+    "assets/debug/mongodb-alias.yml": "6ffcb72a1e326c659c64a9b7acb575864c70d4012be92c83bf7f556d08062141",
+    "assets/debug/mongodb.yml": "4eb8fee9382cf0b6b768bcefc734e8559a3242f29a6c5d7faacf90fec8519b4d",
+    "assets/debug/redis-alias.yml": "58b1ef5949c6a55b24fc330edb976b39dd71d9ab8555640a26a33174c9b6b983",
+    "assets/debug/redis.yml": "d3cbfdc71adb4e68f12ba2b52cd230406273e5bf4a254acd385d98b4b29a28bb",
+    "assets/debug/runtime.yml": "b7c6d1fc181e282168c5fdfde97300b8ff690a6171d2fd571c0875ca4b5e4ace",
+    "cloud_worker.py": "f7a17e1ade25674a1fe71698649e3e9acbd2e056949bdcd8b7c3b719f1730caa",
+    "gen/config/json/beijing/battle_tbrule.json": "4692ba43ab68bdb16de123002ff4e7311e985080f155899fed10ea31bba0ad3e",
+    "gen/config/json/beijing/item_tbbase.json": "3398d76b792c53af87e15b582f94d5a4c8757658b1e9828870ce14dd3c9ce694",
+    "gen/config/json/beijing/manifest.json": "fc3346f150750b5fa640f49a68a2b16de78ac62602e789d4bb1a9bba11d4dba0",
+    "gen/config/json/beijing/server_list.json": "a00fef24e87e7ccd5a6eb05b31cf0db23eb0b2a9dd4d8ea981e59ea565b5569b",
+    "gen/config/json/beijing/world_tbbinding.json": "72fc89c47fdc5d8af299e5713eae339ffbc179fae40e098e4f617eeb7f4d27ef",
+    "gen/config/json/pacific/battle_tbrule.json": "dbd519a0ccc69720a7f61634cc1ded2ad00ad3a7a01703f505baf029be919e6d",
+    "gen/config/json/pacific/item_tbbase.json": "3398d76b792c53af87e15b582f94d5a4c8757658b1e9828870ce14dd3c9ce694",
+    "gen/config/json/pacific/manifest.json": "0a86f936576a4fba281a61f150ff381425bf116d83b8065def10bf453b026776",
+    "gen/config/json/pacific/server_list.json": "3080ebe1c0824b1717b0a27f5550d1b17837be94725135548156bff04c318673",
+    "gen/config/json/pacific/world_tbbinding.json": "72fc89c47fdc5d8af299e5713eae339ffbc179fae40e098e4f617eeb7f4d27ef",
+    "gen/config/json/utc/battle_tbrule.json": "3e6501d8e7802159c3ae50c2ca66a783c77e4487d74286bcd4c713d3c8e934dc",
+    "gen/config/json/utc/item_tbbase.json": "3398d76b792c53af87e15b582f94d5a4c8757658b1e9828870ce14dd3c9ce694",
+    "gen/config/json/utc/manifest.json": "2c4c0fffabb760e590bf3e92ce96f2dd8265c80c6cb041bea1b237b5d5af2857",
+    "gen/config/json/utc/server_list.json": "7f8de0fdbbb194d3d422a07c663dfdef1bce6e9ee8ee8f9dbd88d25fe75c4ae7",
+    "gen/config/json/utc/world_tbbinding.json": "72fc89c47fdc5d8af299e5713eae339ffbc179fae40e098e4f617eeb7f4d27ef",
+    "server": "622027b02f43faf1382b98fce5d881c67f34ea498b1c52ec7ced4c521eb0cf53",
+    "txbench": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054"
+  },
+  "controllerSHA256": "d07be97595fbe44091cb9194b1530b26d2edc3e8c7999ec0634c37a3305e98ca",
+  "rendering": "passed-offline",
+  "cloudAcceptance": "not-run"
+}

@@ -1,0 +1,528 @@
+{
+  "manifest": {
+    "Version": 1,
+    "RunID": "txbench-20261201T123430",
+    "AccountPrefix": "debug:txbench-20261201T123430",
+    "LoginURL": "http://172.21.16.14:9102",
+    "ServerID": 1001,
+    "Sessions": 4000,
+    "Seconds": 180,
+    "UpRate": 20,
+    "DownRate": 50,
+    "MaxPending": 8,
+    "TimeoutMS": 10000,
+    "CleanupMS": 10000,
+    "BufferBytes": 1048576,
+    "Build": {
+      "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+      "ServerSHA256": "0521f94e5661898c58ba762b38e89b7bed2a53642c88b94c0ad0b7631d1e31ca",
+      "Scenario": "txbench-alternate-v1"
+    },
+    "Shards": [
+      {
+        "ID": "client-a",
+        "First": 0,
+        "Count": 4000
+      }
+    ],
+    "Start": "2026-12-01T12:43:15.422915+00:00"
+  },
+  "evidence": {
+    "summary.json": "902f7d3ff1c9c66c36815b0507d3202c8102844b06224efb59888db2062efaac",
+    "cloud-result.json": "4a89162c5a0821fdc3e3a48fcbaf39761345d058a7de937acb9637448167bfa0",
+    "bot-a/diagnostics/perf-callers.txt": "340c1edeb609d6533f55bd07799b68904a89d76cc9431e5ec26c75253cee97b4",
+    "bot-a/diagnostics/perf-top.txt": "2c08f3433dacac58f888e07b8a9e7d0a29b2d834eec9295a3b06680ac2ac57b8",
+    "bot-a/diagnostics/cpu.perf": "ce77a73533ceeb908321d6f8858a2a90b48afc68c7610a52de2949dfcc76e72a",
+    "bot-a/diagnostics/perf-record.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bot-a/diagnostics/profile.json": "7a82baf78dfc4fc36d2a93860d2bf1f42e9abfc3747a118f767461b0a316c806",
+    "bot-a/diagnostics-start.json": "94c0cf8cd2edb168ca01a254d24ca71fe0ab8bf159ebc766e3a173f1f2af9918",
+    "bot-a/evidence/host-result.json": "bca2c9972df287c525a6a49e62f6daff05f859ba7fda3b0f5cb408bf31d7a42e",
+    "bot-a/evidence/pidstat.log": "898e94d7c2edf89a4fbb6b087c1252b6a6449cf53be7cc64bb56e8baa72f9ced",
+    "bot-a/evidence/vmstat.log": "a8c6a1910f16bdd7c55ee14c08a8589854095798ceec170e87935bb128966f3c",
+    "bot-a/evidence/client-a.log": "e97417bdcfdc141ede904cb93887f26dbb576f4d2aa369056c108abaa041ba03",
+    "gate/diagnostics/cpu.pb.gz": "6c98b9fe3ea4ea8c3d413ccba7c4457dfd75bece3a6e10fd72c2b2a2d8598aa9",
+    "gate/diagnostics/goroutine-before.txt": "1c34fa0cb46d06762160c570ae11683e2af9e2b9bae910e903eb95ed7a75b3b1",
+    "gate/diagnostics/goroutine-after.txt": "be8c91664e21866d9dd818c7178f4000b7088c977b1df6f7a66aa08346663aa0",
+    "gate/diagnostics/heap-after.pb.gz": "d970d654a1df91ffa9eeec9869435e1b1576231b09914e95a2feb735fe7ec99f",
+    "gate/diagnostics/cpu-top.txt": "ddda2532a4d457182a3a252f8fb6b774ef905310fbbd2fa45873b0415cef9135",
+    "gate/diagnostics/allocation-delta.txt": "c39b72a7ecfc7ad94028b3e905682c371c61f10399659b995c73187e3eadca05",
+    "gate/diagnostics/profile.json": "4e40c18699f4e756712eddc158b881ed30dc883e9c521b9708714ff5815c0098",
+    "gate/diagnostics/heap-before.pb.gz": "9d5e54fe9cbddb34255dc5c5b4b33f202daa61ff66a3f762f9c97d4090c24a94",
+    "gate/diagnostics/cpu-cumulative.txt": "32a84cf96dedb3b7a0c8f02eab5a4fe895e49fd4ab35000e470635ca8d4ce8e1",
+    "gate/diagnostics-start.json": "be89f0297cdfd9a87d51b1acb69d1bfe5ad3b6d3ffa101e0f76d028828faad6f",
+    "gate/evidence/host-result.json": "de8b60ebab7d5c28a2db8626988df6f35b80314558fda980bed93969cfb89a38",
+    "gate/evidence/pidstat.log": "d5884d0c551d25f95033573c2595a663b46f2770b11f2e872084d7876b324de8",
+    "gate/evidence/vmstat.log": "c9e4fb363ccc4076c27e78899a9bb85ec52babe8d1f11a3529c0d4998f8d1b91",
+    "gate/evidence/gate.log": "0514d62806f595b76cd562e9a10fb334c4fc3d7271f9f1c7bf6d8b62f2c18412",
+    "game/diagnostics/cpu.pb.gz": "5444b5648d3ee0c1f757cd8d09bc8cc3e5183f2963ffa8d34952eede7c39bf04",
+    "game/diagnostics/goroutine-before.txt": "2bc24663b611ce7e15d9b9d0dcd88fd543a130bda0a452e3f38552d2efc02edf",
+    "game/diagnostics/goroutine-after.txt": "52de92720c36c325bbcd426414bef3f7cf7c71831c2490493339a30e44bed118",
+    "game/diagnostics/heap-after.pb.gz": "0c9246b64153919ec8439114db1d5f7b38ca0b95563134efa615d1d9fccaac37",
+    "game/diagnostics/cpu-top.txt": "242df02bb24098d02ff9961c2466d89ac1c176dc61b73efe7208d94c23d8ad74",
+    "game/diagnostics/allocation-delta.txt": "4a30ed00cd33d95b4da9da4d7968255e88a3e399c9ed12d58a0c8066c19bce03",
+    "game/diagnostics/profile.json": "33d71ee916de1d0b12372f2ab3fd5eb0555685466aebddfcc0973cd60f92acf5",
+    "game/diagnostics/heap-before.pb.gz": "008fb71632f6d81707f8d84d89bf019f700ae67c5cb17dff0f325faee1fefd11",
+    "game/diagnostics/cpu-cumulative.txt": "8348aff66e57c921e5e7a7f58ec2a3702488ee48ba489d18824e316beb5c2fc9",
+    "game/diagnostics-start.json": "7d25346ea1b705b3a0e15aec1739dda398a6846488da2be3d4537b812cb79bdb",
+    "game/evidence/host-result.json": "af5b69e64618b0366b4f987cd315403de39bda82b8b17f7fec00ebc58868ab68",
+    "game/evidence/pidstat.log": "ab92fdfa7a2d8ef0bc3c0f4b4b41c4f0cf9ef570ca5be718d6adee141c7da809",
+    "game/evidence/vmstat.log": "40ecc7297d7da408d1f0c3e06046be4687e45abda9537b9b000dfbd8a5a9803a",
+    "game/evidence/game.log": "d0aa5784bde00669185b4dac0f41ea2e5530d69d9efd26fdf3843678e654e484"
+  },
+  "summary.json": {
+    "NetworkStarted": 14400000,
+    "ExpectedDown": 36000000,
+    "CapacityWaits": 262,
+    "SupplyRate": 1,
+    "LoadSatisfied": true,
+    "Attempted": 14400000,
+    "SendAccepted": 14400000,
+    "NotSent": {
+      "aborted": 0
+    },
+    "Terminal": {
+      "success": 14400000
+    },
+    "Version": 2,
+    "RunID": "txbench-20261201T123430",
+    "PlannedUp": 14400000,
+    "PlannedDown": 36000000,
+    "CompletedUp": 14400000,
+    "CompletedDown": 36000000,
+    "UnknownUp": 0,
+    "UnknownDown": 0,
+    "InWindow": 14400000,
+    "InCleanup": 0,
+    "DownInWindow": 36000000,
+    "DownInCleanup": 0,
+    "UpCompletion": 1,
+    "DownCompletion": 1,
+    "ClientPassed": true,
+    "Shards": [
+      {
+        "ID": "client-a",
+        "Status": "passed",
+        "Success": 14400000,
+        "Down": 36000000,
+        "Response": {
+          "count": 14400000,
+          "p99Us": 41823,
+          "maxUs": 448511
+        }
+      }
+    ],
+    "Problems": null,
+    "Scope": "client-only"
+  },
+  "cloud-result.json": {
+    "status": "passed",
+    "problems": [],
+    "serverEvidence": {
+      "status": "passed",
+      "scope": "Ping/Notify→Pong 已发请求严格闭合及 SID 邮箱裁剪；非逐队列计数",
+      "settled": [
+        {
+          "AckSubmitted": true,
+          "RunID": "txbench-20261201T123430",
+          "ManifestSHA256": "0c4a17e942d31ee88bcfd3cc8b647a7b1ae4d7db1aac48332b9f339fe67db115",
+          "ShardID": "client-a",
+          "Sent": 14400000,
+          "Completed": 14400000,
+          "ExpectedDown": 36000000,
+          "ReceivedDown": 36000000,
+          "Invalid": 0,
+          "Pending": 0
+        }
+      ]
+    },
+    "mailboxBaseline": {
+      "tx_msgq_backlog_bytes": 0,
+      "tx_msgq_backlog_messages": 0,
+      "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+      "tx_msgq_downlink_published_total{kind=\"session\"}": 20000,
+      "tx_msgq_replay_reclaimed_sessions_total": 0,
+      "tx_msgq_sessions": 4000
+    },
+    "mailboxFinal": {
+      "tx_msgq_backlog_bytes": 0,
+      "tx_msgq_backlog_messages": 0,
+      "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+      "tx_msgq_downlink_published_total{kind=\"session\"}": 36020000,
+      "tx_msgq_replay_reclaimed_sessions_total": 0,
+      "tx_msgq_sessions": 4000
+    }
+  },
+  "cpu": {
+    "bot-a/client-a": {
+      "samples": 180,
+      "meanCores": 5.580437222222222,
+      "maxCores": 6.56,
+      "maxRSSMiB": 485.3125,
+      "meanWaitPercent": 0.0
+    },
+    "gate/gate": {
+      "samples": 180,
+      "meanCores": 4.089767222222222,
+      "maxCores": 4.66,
+      "maxRSSMiB": 458.05078125,
+      "meanWaitPercent": 0.1
+    },
+    "gate/login": {
+      "samples": 180,
+      "meanCores": 0.0011111111111111111,
+      "maxCores": 0.01,
+      "maxRSSMiB": 39.73828125,
+      "meanWaitPercent": 0.0
+    },
+    "game/game": {
+      "samples": 180,
+      "meanCores": 1.7751244444444445,
+      "maxCores": 2.0,
+      "maxRSSMiB": 522.8125,
+      "meanWaitPercent": 0.005555555555555556
+    }
+  },
+  "exits": {
+    "bot-a": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "client-a": 0
+      }
+    },
+    "gate": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "gate": 0,
+        "login": 0
+      }
+    },
+    "game": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "game": 0
+      }
+    },
+    "deps": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "dependencies": 130
+      }
+    }
+  },
+  "runtime": {
+    "bot-a": {
+      "gcCount": 348,
+      "gcMaxSingleSTWms": 9.4,
+      "gcMaxCombinedSTWms": 9.434000000000001,
+      "gcSumSTWms": 459.93,
+      "gcMaxConcurrentMarkMs": 32.0,
+      "liveHeapMBRange": [
+        143,
+        170
+      ],
+      "schedSamples": 179,
+      "noIdlePSamples": 113,
+      "maxRunnable": 2358,
+      "meanRunnable": 369.6145251396648,
+      "runnableAbove100": 96,
+      "maxQueueSamples": [
+        {
+          "at": 1796129008.638476,
+          "idleP": 0,
+          "global": 710,
+          "local": 1648
+        },
+        {
+          "at": 1796129115.182476,
+          "idleP": 0,
+          "global": 355,
+          "local": 1209
+        },
+        {
+          "at": 1796129151.3854759,
+          "idleP": 0,
+          "global": 408,
+          "local": 1120
+        }
+      ]
+    },
+    "gate": {
+      "gcCount": 173,
+      "gcMaxSingleSTWms": 7.1,
+      "gcMaxCombinedSTWms": 7.138999999999999,
+      "gcSumSTWms": 44.038,
+      "gcMaxConcurrentMarkMs": 31.0,
+      "liveHeapMBRange": [
+        146,
+        149
+      ],
+      "schedSamples": 179,
+      "noIdlePSamples": 122,
+      "maxRunnable": 772,
+      "meanRunnable": 155.02793296089385,
+      "runnableAbove100": 66,
+      "maxQueueSamples": [
+        {
+          "at": 1796129088.24569,
+          "idleP": 0,
+          "global": 128,
+          "local": 644
+        },
+        {
+          "at": 1796129141.5476902,
+          "idleP": 0,
+          "global": 257,
+          "local": 513
+        },
+        {
+          "at": 1796129020.8336902,
+          "idleP": 0,
+          "global": 126,
+          "local": 589
+        }
+      ]
+    },
+    "game": {
+      "gcCount": 187,
+      "gcMaxSingleSTWms": 0.18,
+      "gcMaxCombinedSTWms": 0.20500000000000002,
+      "gcSumSTWms": 22.065,
+      "gcMaxConcurrentMarkMs": 47.0,
+      "liveHeapMBRange": [
+        251,
+        266
+      ],
+      "schedSamples": 179,
+      "noIdlePSamples": 35,
+      "maxRunnable": 1094,
+      "meanRunnable": 22.502793296089386,
+      "runnableAbove100": 5,
+      "maxQueueSamples": [
+        {
+          "at": 1796129057.190884,
+          "idleP": 0,
+          "global": 612,
+          "local": 482
+        },
+        {
+          "at": 1796129003.8878841,
+          "idleP": 0,
+          "global": 497,
+          "local": 425
+        },
+        {
+          "at": 1796129112.5348842,
+          "idleP": 0,
+          "global": 449,
+          "local": 431
+        }
+      ]
+    }
+  },
+  "traffic": {
+    "closeDurationNs": 16718445,
+    "PlannedUp": 14400000,
+    "PlannedDown": 36000000,
+    "Ready": 4000,
+    "Gates": {
+      "ws://172.21.16.14:9000": 4000
+    },
+    "Load": {
+      "NetworkStarted": 14400000,
+      "ExpectedDown": 36000000,
+      "CapacityWaits": 262,
+      "runID": "txbench-20261201T123430",
+      "First": 0,
+      "Sessions": 4000,
+      "PerSession": 3600,
+      "Planned": 14400000,
+      "Attempted": 14400000,
+      "SendAccepted": 14400000,
+      "Pending": 0,
+      "NotSent": {
+        "aborted": 0
+      },
+      "Terminal": {
+        "success": 14400000
+      },
+      "InWindow": 14400000,
+      "InCleanup": 0,
+      "DuplicateCompletion": 0,
+      "LateCompletion": 0,
+      "Finalized": true
+    },
+    "Notifications": 21600000,
+    "Responses": 14400000,
+    "DownInWindow": 36000000,
+    "DownInCleanup": 0,
+    "Invalid": 0,
+    "BeyondDeadline": 0,
+    "SupplyRate": 1,
+    "LoadSatisfied": true,
+    "UpCompletion": 1,
+    "DownCompletion": 1
+  },
+  "quantiles": [
+    "Schedule count=14400000 P50=13.143ms P90=31.055ms P95=35.231ms P99=48.255ms max=440.575ms",
+    "Send count=14400000 P50=0.343ms P90=2.157ms P95=3.011ms P99=12.543ms max=426.239ms",
+    "Response count=14400000 P50=4.895ms P90=15.319ms P95=22.671ms P99=41.823ms max=448.511ms",
+    "PlannedResponse count=14400000 P50=22.127ms P90=37.663ms P95=45.855ms P99=71.743ms max=507.391ms"
+  ],
+  "sourceDirectory": "/private/tmp/txbench-cloud-20261201/diagnostic-4000-p8",
+  "archiveSHA256": "c9f70819f6df56fd8323cb1729c5dad14fc2ac4d45ee87f7a0f08d742c71157f",
+  "diagnosticEnv": {
+    "allBusinessExceptLogin": {
+      "GODEBUG": "gctrace=1,schedtrace=1000"
+    },
+    "gateAndGame": {
+      "TXGAME_PROFILE_DIR": "profiles"
+    }
+  },
+  "controlEvents": [
+    {
+      "host": "gate",
+      "file": "/tmp/txbench-20261201T123430/gate/capture.json",
+      "start": "2026-12-01T12:42:15.609215+00:00",
+      "status": "passed",
+      "seconds": 6.484514226205647
+    },
+    {
+      "host": "bot-a",
+      "file": "/tmp/txbench-20261201T123430/bot-a/release.json",
+      "start": "2026-12-01T12:42:22.096828+00:00",
+      "status": "passed",
+      "seconds": 4.847174061462283
+    },
+    {
+      "host": "gate",
+      "file": "/tmp/txbench-20261201T123430/gate/capture.json",
+      "start": "2026-12-01T12:46:21.948891+00:00",
+      "status": "passed",
+      "seconds": 5.891604605130851
+    },
+    {
+      "host": "bot-a",
+      "file": "/tmp/txbench-20261201T123430/bot-a/client-a.result.json.close.json",
+      "start": "2026-12-01T12:46:27.841910+00:00",
+      "status": "passed",
+      "seconds": 5.7394574685022235
+    }
+  ],
+  "profiles": {
+    "bot-a": {
+      "runID": "txbench-20261201T123430",
+      "role": "bot-a",
+      "pid": 56471,
+      "events": [
+        {
+          "name": "cpu-perf-30s",
+          "at": "2026-12-01T12:44:00.423006+00:00",
+          "status": "passed",
+          "seconds": 31.39016530799927
+        },
+        {
+          "name": "perf-top.txt",
+          "at": "2026-12-01T12:46:25.423000+00:00",
+          "status": "passed",
+          "seconds": 0.015796364999914658
+        },
+        {
+          "name": "perf-callers.txt",
+          "at": "2026-12-01T12:46:25.439041+00:00",
+          "status": "passed",
+          "seconds": 0.06373707899911096
+        }
+      ]
+    },
+    "gate": {
+      "runID": "txbench-20261201T123430",
+      "role": "gate",
+      "pid": 50755,
+      "events": [
+        {
+          "name": "heap-before",
+          "at": "2026-12-01T12:44:00.423153+00:00",
+          "status": "passed",
+          "seconds": 0.006502516000182368
+        },
+        {
+          "name": "goroutine-before",
+          "at": "2026-12-01T12:44:00.429935+00:00",
+          "status": "passed",
+          "seconds": 0.044462510999437654
+        },
+        {
+          "name": "cpu-pprof-30s",
+          "at": "2026-12-01T12:44:00.474992+00:00",
+          "status": "passed",
+          "seconds": 30.014275112000178
+        },
+        {
+          "name": "heap-after",
+          "at": "2026-12-01T12:44:30.489726+00:00",
+          "status": "passed",
+          "seconds": 0.00748489800025709
+        },
+        {
+          "name": "goroutine-after",
+          "at": "2026-12-01T12:44:30.497551+00:00",
+          "status": "passed",
+          "seconds": 0.04803721700045571
+        }
+      ]
+    },
+    "game": {
+      "runID": "txbench-20261201T123430",
+      "role": "game",
+      "pid": 50057,
+      "events": [
+        {
+          "name": "heap-before",
+          "at": "2026-12-01T12:44:00.423160+00:00",
+          "status": "passed",
+          "seconds": 0.009776310000233934
+        },
+        {
+          "name": "goroutine-before",
+          "at": "2026-12-01T12:44:00.433096+00:00",
+          "status": "passed",
+          "seconds": 0.013766264000878436
+        },
+        {
+          "name": "cpu-pprof-30s",
+          "at": "2026-12-01T12:44:00.447830+00:00",
+          "status": "passed",
+          "seconds": 30.01029851599924
+        },
+        {
+          "name": "heap-after",
+          "at": "2026-12-01T12:44:30.458440+00:00",
+          "status": "passed",
+          "seconds": 0.010639815000104136
+        },
+        {
+          "name": "goroutine-after",
+          "at": "2026-12-01T12:44:30.470008+00:00",
+          "status": "passed",
+          "seconds": 0.014643956999861985
+        }
+      ]
+    }
+  },
+  "collectorSHA256": "3a578f6e7f8fee553576b569bafecc102285a84ab53399a9fbf4cdb45488547d",
+  "limitations": [
+    "仅一轮，未复现前轮P99超60ms",
+    "诊断有开销，不替代无采样容量基线",
+    "perf仅采用户态且调用图可能漏展开，不与pprof百分比直接相加比较",
+    "调度队列为一秒快照，不是逐请求等待时长",
+    "未采集逐请求全链路时序，不能证明唯一瓶颈"
+  ]
+}

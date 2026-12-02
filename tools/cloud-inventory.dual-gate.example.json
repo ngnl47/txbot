@@ -1,0 +1,53 @@
+{
+  "identityFile": "/absolute/path/to/ssh-key",
+  "loginHost": "gate-a",
+  "hosts": [
+    {
+      "id": "bot-a",
+      "role": "bot",
+      "ssh": "root@BOT_A_PUBLIC_IP",
+      "privateIP": "BOT_A_PRIVATE_IP",
+      "procs": 4,
+      "shards": [
+        "client-a"
+      ]
+    },
+    {
+      "id": "bot-b",
+      "role": "bot",
+      "ssh": "root@BOT_B_PUBLIC_IP",
+      "privateIP": "BOT_B_PRIVATE_IP",
+      "procs": 4,
+      "shards": [
+        "client-b"
+      ]
+    },
+    {
+      "id": "gate-a",
+      "role": "gate",
+      "ssh": "root@GATE_A_PUBLIC_IP",
+      "privateIP": "GATE_A_PRIVATE_IP",
+      "procs": 8
+    },
+    {
+      "id": "gate-b",
+      "role": "gate",
+      "ssh": "root@GATE_B_PUBLIC_IP",
+      "privateIP": "GATE_B_PRIVATE_IP",
+      "procs": 8
+    },
+    {
+      "id": "game",
+      "role": "game",
+      "ssh": "root@GAME_PUBLIC_IP",
+      "privateIP": "GAME_PRIVATE_IP",
+      "procs": 6
+    },
+    {
+      "id": "deps",
+      "role": "deps",
+      "ssh": "root@DEPS_PUBLIC_IP",
+      "privateIP": "DEPS_PRIVATE_IP"
+    }
+  ]
+}

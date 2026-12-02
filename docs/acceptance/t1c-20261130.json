@@ -1,0 +1,53 @@
+{
+  "status": "passed",
+  "kind": "formal-source-entry",
+  "scenario": "restart",
+  "containers": {
+    "redis": {
+      "id": "07db09009064d895d3ba11f6eb8e4bd2bfcd8b459f6bbeafb3bb2c3d71c6ca59",
+      "image": "redis:8.8",
+      "stopped": true
+    },
+    "mongo": {
+      "id": "895e3efc1574fcc9034f60d3a79c9082aa0da3e26dc2de9bcb6afc035cc4c50d",
+      "image": "mongo:8.0",
+      "stopped": true
+    },
+    "nats": {
+      "id": "15f31178c1e6712f81f6e34824d1e8f05e2f846d2cb6087916c8e2d4fa2f9323",
+      "image": "nats:2.14.6-alpine",
+      "stopped": true
+    },
+    "etcd": {
+      "id": "d0fd4b1c2b96058f08eaccbef738939362f0b224582ac68864528483e5c12bec",
+      "image": "quay.io/coreos/etcd:v3.5.15",
+      "stopped": true
+    }
+  },
+  "processes": {
+    "game": {
+      "pid": 45354,
+      "exitCode": 0
+    },
+    "gate": {
+      "pid": 45355,
+      "exitCode": 0
+    },
+    "login": {
+      "pid": 45359,
+      "exitCode": 0
+    },
+    "gate-restarted": {
+      "pid": 45361,
+      "exitCode": 0
+    }
+  },
+  "serverSHA256": "4767451712c8de06a42e35140d1f5a55d6e9db0b47090a91a68d85efe3a1f45d",
+  "txbotSHA256": "50e1ef4d18cb5f96a96e6b91dc039ccaf974cf219dc491818b41fa2bc13d7a0d",
+  "restartTestSHA256": "c2802a2492f6b478d076b2552cfb2835c36eb4a185ba1a11bfac08aefb6e6758",
+  "clients": {
+    "restart": {
+      "exitCode": 0
+    }
+  }
+}

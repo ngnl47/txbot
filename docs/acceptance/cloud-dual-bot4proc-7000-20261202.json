@@ -1,0 +1,400 @@
+{
+  "manifest": {
+    "Version": 1,
+    "RunID": "txbench-20261202T084808",
+    "AccountPrefix": "debug:txbench-20261202T084808",
+    "LoginURL": "http://172.21.16.3:9102",
+    "ServerID": 1001,
+    "Sessions": 7000,
+    "Seconds": 180,
+    "UpRate": 20,
+    "DownRate": 50,
+    "MaxPending": 8,
+    "TimeoutMS": 10000,
+    "CleanupMS": 10000,
+    "BufferBytes": 1048576,
+    "Build": {
+      "ClientSHA256": "dd1725844dff6795e70a29e6362b4a8b73dc8aabff4cbaeda2eb0841f949b054",
+      "ServerSHA256": "622027b02f43faf1382b98fce5d881c67f34ea498b1c52ec7ced4c521eb0cf53",
+      "Scenario": "txbench-alternate-v1"
+    },
+    "Shards": [
+      {
+        "ID": "bot-a-1",
+        "First": 0,
+        "Count": 1750
+      },
+      {
+        "ID": "bot-a-2",
+        "First": 1750,
+        "Count": 1750
+      },
+      {
+        "ID": "bot-b-1",
+        "First": 3500,
+        "Count": 1750
+      },
+      {
+        "ID": "bot-b-2",
+        "First": 5250,
+        "Count": 1750
+      }
+    ],
+    "Start": "2026-12-02T08:55:30.873816+00:00"
+  },
+  "evidence": {
+    "summary.json": "7cbd582411db150ebee87eb681de09c1f7a50d6464721bf6b655b3606c85c70c",
+    "cloud-result.json": "2bf1b51c32d94e0e9537a1e312c6ba3de39f0c303c91d8f074330e5203b8f229"
+  },
+  "summary.json": {
+    "NetworkStarted": 25200000,
+    "ExpectedDown": 63000000,
+    "CapacityWaits": 354943,
+    "SupplyRate": 1,
+    "LoadSatisfied": true,
+    "Attempted": 25200000,
+    "SendAccepted": 25200000,
+    "NotSent": {
+      "aborted": 0
+    },
+    "Terminal": {
+      "success": 25200000
+    },
+    "Version": 2,
+    "RunID": "txbench-20261202T084808",
+    "PlannedUp": 25200000,
+    "PlannedDown": 63000000,
+    "CompletedUp": 25200000,
+    "CompletedDown": 63000000,
+    "UnknownUp": 0,
+    "UnknownDown": 0,
+    "InWindow": 25200000,
+    "InCleanup": 0,
+    "DownInWindow": 63000000,
+    "DownInCleanup": 0,
+    "UpCompletion": 1,
+    "DownCompletion": 1,
+    "ClientPassed": false,
+    "Shards": [
+      {
+        "ID": "bot-a-1",
+        "Status": "failed",
+        "Success": 6300000,
+        "Down": 15750000,
+        "Response": {
+          "count": 6300000,
+          "p99Us": 255743,
+          "maxUs": 1628159
+        }
+      },
+      {
+        "ID": "bot-a-2",
+        "Status": "failed",
+        "Success": 6300000,
+        "Down": 15750000,
+        "Response": {
+          "count": 6300000,
+          "p99Us": 224383,
+          "maxUs": 1629183
+        }
+      },
+      {
+        "ID": "bot-b-1",
+        "Status": "failed",
+        "Success": 6300000,
+        "Down": 15750000,
+        "Response": {
+          "count": 6300000,
+          "p99Us": 271359,
+          "maxUs": 1625087
+        }
+      },
+      {
+        "ID": "bot-b-2",
+        "Status": "failed",
+        "Success": 6300000,
+        "Down": 15750000,
+        "Response": {
+          "count": 6300000,
+          "p99Us": 225919,
+          "maxUs": 1634303
+        }
+      }
+    ],
+    "Problems": [
+      "bot-a-1: 未达客户端阈值或异常退出",
+      "bot-a-2: 未达客户端阈值或异常退出",
+      "bot-b-1: 未达客户端阈值或异常退出",
+      "bot-b-2: 未达客户端阈值或异常退出"
+    ],
+    "Scope": "client-only"
+  },
+  "cloud-result.json": {
+    "status": "failed",
+    "problems": [
+      "发生器失败",
+      "分片汇总未通过"
+    ],
+    "serverEvidence": {
+      "status": "passed",
+      "scope": "Ping/Notify→Pong 已发请求严格闭合及 SID 邮箱裁剪；非逐队列计数",
+      "settled": [
+        {
+          "AckSubmitted": true,
+          "RunID": "txbench-20261202T084808",
+          "ManifestSHA256": "39591c880389be2e9360783b4d52b0167b8380d22bbb7fe29c6ec3a60bc0a698",
+          "ShardID": "bot-a-1",
+          "Sent": 6300000,
+          "Completed": 6300000,
+          "ExpectedDown": 15750000,
+          "ReceivedDown": 15750000,
+          "Invalid": 0,
+          "Pending": 0
+        },
+        {
+          "AckSubmitted": true,
+          "RunID": "txbench-20261202T084808",
+          "ManifestSHA256": "39591c880389be2e9360783b4d52b0167b8380d22bbb7fe29c6ec3a60bc0a698",
+          "ShardID": "bot-a-2",
+          "Sent": 6300000,
+          "Completed": 6300000,
+          "ExpectedDown": 15750000,
+          "ReceivedDown": 15750000,
+          "Invalid": 0,
+          "Pending": 0
+        },
+        {
+          "AckSubmitted": true,
+          "RunID": "txbench-20261202T084808",
+          "ManifestSHA256": "39591c880389be2e9360783b4d52b0167b8380d22bbb7fe29c6ec3a60bc0a698",
+          "ShardID": "bot-b-1",
+          "Sent": 6300000,
+          "Completed": 6300000,
+          "ExpectedDown": 15750000,
+          "ReceivedDown": 15750000,
+          "Invalid": 0,
+          "Pending": 0
+        },
+        {
+          "AckSubmitted": true,
+          "RunID": "txbench-20261202T084808",
+          "ManifestSHA256": "39591c880389be2e9360783b4d52b0167b8380d22bbb7fe29c6ec3a60bc0a698",
+          "ShardID": "bot-b-2",
+          "Sent": 6300000,
+          "Completed": 6300000,
+          "ExpectedDown": 15750000,
+          "ReceivedDown": 15750000,
+          "Invalid": 0,
+          "Pending": 0
+        }
+      ]
+    },
+    "gateMailboxBaseline": {
+      "gate": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 17500,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 3500
+      },
+      "gate-b": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 17500,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 3500
+      }
+    },
+    "mailboxBaseline": {
+      "tx_msgq_sessions": 7000,
+      "tx_msgq_backlog_messages": 0,
+      "tx_msgq_backlog_bytes": 0,
+      "tx_msgq_downlink_published_total{kind=\"session\"}": 35000,
+      "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+      "tx_msgq_replay_reclaimed_sessions_total": 0
+    },
+    "gateMailboxFinal": {
+      "gate": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 31517500,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 3500
+      },
+      "gate-b": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 31517500,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 3500
+      }
+    },
+    "mailboxFinal": {
+      "tx_msgq_sessions": 7000,
+      "tx_msgq_backlog_messages": 0,
+      "tx_msgq_backlog_bytes": 0,
+      "tx_msgq_downlink_published_total{kind=\"session\"}": 63035000,
+      "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+      "tx_msgq_replay_reclaimed_sessions_total": 0
+    }
+  },
+  "cpu": {
+    "bot-a/bot-a-1": {
+      "samples": 180,
+      "meanCores": 2.4850866666666667,
+      "maxCores": 3.01,
+      "maxRSSMiB": 239.55078125,
+      "meanWaitPercent": 0.0
+    },
+    "bot-a/bot-a-2": {
+      "samples": 180,
+      "meanCores": 2.4860883333333335,
+      "maxCores": 2.9406,
+      "maxRSSMiB": 235.55078125,
+      "meanWaitPercent": 0.0
+    },
+    "bot-b/bot-b-1": {
+      "samples": 180,
+      "meanCores": 2.322015,
+      "maxCores": 2.89,
+      "maxRSSMiB": 237.98046875,
+      "meanWaitPercent": 0.0
+    },
+    "bot-b/bot-b-2": {
+      "samples": 180,
+      "meanCores": 2.3262455555555555,
+      "maxCores": 2.91,
+      "maxRSSMiB": 237.72265625,
+      "meanWaitPercent": 0.0
+    },
+    "gate/gate": {
+      "samples": 180,
+      "meanCores": 4.244105,
+      "maxCores": 7.8,
+      "maxRSSMiB": 424.375,
+      "meanWaitPercent": 1.4662777777777778
+    },
+    "gate/login": {
+      "samples": 180,
+      "meanCores": 0.0009444444444444445,
+      "maxCores": 0.01,
+      "maxRSSMiB": 41.4296875,
+      "meanWaitPercent": 0.0
+    },
+    "gate-b/gate": {
+      "samples": 179,
+      "meanCores": 4.708120111731843,
+      "maxCores": 7.6337,
+      "maxRSSMiB": 420.32421875,
+      "meanWaitPercent": 0.0
+    },
+    "game/game": {
+      "samples": 180,
+      "meanCores": 2.9086672222222223,
+      "maxCores": 3.25,
+      "maxRSSMiB": 883.87109375,
+      "meanWaitPercent": 0.005555555555555556
+    }
+  },
+  "exits": {
+    "bot-a": {
+      "status": "failed",
+      "problems": [
+        "客户端非零退出"
+      ],
+      "forced": [],
+      "codes": {
+        "bot-a-1": 1,
+        "bot-a-2": 1
+      }
+    },
+    "bot-b": {
+      "status": "failed",
+      "problems": [
+        "客户端非零退出"
+      ],
+      "forced": [],
+      "codes": {
+        "bot-b-1": 1,
+        "bot-b-2": 1
+      }
+    },
+    "gate": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "gate": 0,
+        "login": 0
+      }
+    },
+    "gate-b": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "gate": 0
+      }
+    },
+    "game": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "game": 0
+      }
+    },
+    "deps": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "dependencies": 130
+      }
+    }
+  },
+  "temporaryAccess": [
+    {
+      "host": "bot-a",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "bot-b",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "gate",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "game",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "deps",
+      "removed": 1,
+      "activeProcesses": ""
+    },
+    {
+      "host": "gate-b",
+      "removed": 1,
+      "activeProcesses": ""
+    }
+  ],
+  "rawEvidence": "/private/tmp/txbench-cloud-20261202/dual-bot4proc-7000-evidence/run",
+  "responseMS": {
+    "p50": 12.807,
+    "p90": 25.615,
+    "p95": 36.031,
+    "p99": 241.919,
+    "max": 1634.303
+  }
+}

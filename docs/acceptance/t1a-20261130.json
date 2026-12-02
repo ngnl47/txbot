@@ -1,0 +1,83 @@
+{
+  "status": "passed",
+  "kind": "formal-source-entry",
+  "containers": {
+    "redis": {
+      "id": "2b13bfec7c3e27477e67cb9874ca5144bf108c8c912d6b226aaaf8282bb05634",
+      "image": "redis:8.8",
+      "stopped": true
+    },
+    "mongo": {
+      "id": "3f42c8972e1559ff9ae32a5b93a9abe4d2d32ab014ca350fcdac0ed4ce4796e2",
+      "image": "mongo:8.0",
+      "stopped": true
+    },
+    "nats": {
+      "id": "88bd5c8f8072e93395d55efdccb27009198907241305d1efffe1a2aafc7615a5",
+      "image": "nats:2.14.6-alpine",
+      "stopped": true
+    },
+    "etcd": {
+      "id": "3121430bd2221cd251c4c1f1c68a1c94839664afb858999b42e9e3de687afbf8",
+      "image": "quay.io/coreos/etcd:v3.5.15",
+      "stopped": true
+    }
+  },
+  "processes": {
+    "game": {
+      "pid": 42912,
+      "exitCode": 0
+    },
+    "gate": {
+      "pid": 42913,
+      "exitCode": 0
+    },
+    "login": {
+      "pid": 42914,
+      "exitCode": 0
+    }
+  },
+  "serverSHA256": "4767451712c8de06a42e35140d1f5a55d6e9db0b47090a91a68d85efe3a1f45d",
+  "txbotSHA256": "7105bfe59588a6e449d1b6ad3e9df45951e27270d8c933bbe1175f78f752345c",
+  "clients": {
+    "new-account": {
+      "exitCode": 0,
+      "result": {
+        "status": "passed",
+        "steps": [
+          "HTTP Login",
+          "AccountReady",
+          "CreateRole",
+          "Role Ready",
+          "Bag_Get",
+          "Rank_GetServerRank",
+          "System_SubscribeNotify",
+          "System_PublishNotify",
+          "System_Ping",
+          "Notify→Pong",
+          "Ack sent"
+        ],
+        "durationNs": 85145188
+      }
+    },
+    "existing-account": {
+      "exitCode": 0,
+      "result": {
+        "status": "passed",
+        "steps": [
+          "HTTP Login",
+          "AccountReady",
+          "Role Ready",
+          "Bag_Get",
+          "Rank_GetServerRank",
+          "System_SubscribeNotify",
+          "System_PublishNotify",
+          "System_Ping",
+          "Notify→Pong",
+          "Ack sent"
+        ],
+        "durationNs": 24374128
+      }
+    }
+  }
+}

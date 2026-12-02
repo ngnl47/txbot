@@ -1,0 +1,1778 @@
+{
+  "date": "2026-12-02",
+  "scope": "双Gate各P8、Game P6、两个bot各P8；7000会话20/50/180秒；隔离构建overlay，不修改生产源码或Due",
+  "runs": {
+    "stages-smoke": {
+      "manifest": {
+        "Version": 1,
+        "RunID": "txbench-20261202T110422",
+        "AccountPrefix": "debug:txbench-20261202T110422",
+        "LoginURL": "http://172.21.16.3:9102",
+        "ServerID": 1001,
+        "Sessions": 256,
+        "Seconds": 10,
+        "UpRate": 20,
+        "DownRate": 50,
+        "MaxPending": 8,
+        "TimeoutMS": 10000,
+        "CleanupMS": 10000,
+        "BufferBytes": 1048576,
+        "Build": {
+          "ClientSHA256": "82ef8f08f281a19da79ec13d7b6e11ea427f294175fcf55ee68694f5d5ad05f4",
+          "ServerSHA256": "38b3486693ef3dd87892c731eb6a90d2a115862f5f82421ff47451f74673550d",
+          "Scenario": "txbench-alternate-v1"
+        },
+        "Shards": [
+          {
+            "ID": "client-a",
+            "First": 0,
+            "Count": 128
+          },
+          {
+            "ID": "client-b",
+            "First": 128,
+            "Count": 128
+          }
+        ],
+        "Start": "2026-12-02T11:07:49.297425+00:00"
+      },
+      "summary": {
+        "NetworkStarted": 51200,
+        "ExpectedDown": 128000,
+        "CapacityWaits": 0,
+        "SupplyRate": 1,
+        "LoadSatisfied": true,
+        "Attempted": 51200,
+        "SendAccepted": 51200,
+        "NotSent": {
+          "aborted": 0
+        },
+        "Terminal": {
+          "success": 51200
+        },
+        "Version": 2,
+        "RunID": "txbench-20261202T110422",
+        "PlannedUp": 51200,
+        "PlannedDown": 128000,
+        "CompletedUp": 51200,
+        "CompletedDown": 128000,
+        "UnknownUp": 0,
+        "UnknownDown": 0,
+        "InWindow": 51200,
+        "InCleanup": 0,
+        "DownInWindow": 128000,
+        "DownInCleanup": 0,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "ClientPassed": true,
+        "Shards": [
+          {
+            "ID": "client-a",
+            "Status": "passed",
+            "Success": 25600,
+            "Down": 64000,
+            "Response": {
+              "count": 25600,
+              "p99Us": 2301,
+              "maxUs": 3195
+            }
+          },
+          {
+            "ID": "client-b",
+            "Status": "passed",
+            "Success": 25600,
+            "Down": 64000,
+            "Response": {
+              "count": 25600,
+              "p99Us": 2177,
+              "maxUs": 9815
+            }
+          }
+        ],
+        "Problems": null,
+        "Scope": "client-only"
+      },
+      "cloud": {
+        "status": "passed",
+        "problems": [],
+        "serverEvidence": {
+          "status": "passed",
+          "scope": "Ping/Notify→Pong 已发请求严格闭合及 SID 邮箱裁剪；非逐队列计数",
+          "settled": [
+            {
+              "AckSubmitted": true,
+              "RunID": "txbench-20261202T110422",
+              "ManifestSHA256": "1e4cf598f133c2937daa3447ce53bbe189a35df1e36571da33ddb041d4fa2e2b",
+              "ShardID": "client-a",
+              "Sent": 25600,
+              "Completed": 25600,
+              "ExpectedDown": 64000,
+              "ReceivedDown": 64000,
+              "Invalid": 0,
+              "Pending": 0
+            },
+            {
+              "AckSubmitted": true,
+              "RunID": "txbench-20261202T110422",
+              "ManifestSHA256": "1e4cf598f133c2937daa3447ce53bbe189a35df1e36571da33ddb041d4fa2e2b",
+              "ShardID": "client-b",
+              "Sent": 25600,
+              "Completed": 25600,
+              "ExpectedDown": 64000,
+              "ReceivedDown": 64000,
+              "Invalid": 0,
+              "Pending": 0
+            }
+          ]
+        },
+        "gateMailboxBaseline": {
+          "gate": {
+            "tx_msgq_backlog_bytes": 0,
+            "tx_msgq_backlog_messages": 0,
+            "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+            "tx_msgq_downlink_published_total{kind=\"session\"}": 640,
+            "tx_msgq_replay_reclaimed_sessions_total": 0,
+            "tx_msgq_sessions": 128
+          },
+          "gate-b": {
+            "tx_msgq_backlog_bytes": 0,
+            "tx_msgq_backlog_messages": 0,
+            "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+            "tx_msgq_downlink_published_total{kind=\"session\"}": 640,
+            "tx_msgq_replay_reclaimed_sessions_total": 0,
+            "tx_msgq_sessions": 128
+          }
+        },
+        "mailboxBaseline": {
+          "tx_msgq_sessions": 256,
+          "tx_msgq_backlog_messages": 0,
+          "tx_msgq_backlog_bytes": 0,
+          "tx_msgq_downlink_published_total{kind=\"session\"}": 1280,
+          "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+          "tx_msgq_replay_reclaimed_sessions_total": 0
+        },
+        "gateMailboxFinal": {
+          "gate": {
+            "tx_msgq_backlog_bytes": 0,
+            "tx_msgq_backlog_messages": 0,
+            "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+            "tx_msgq_downlink_published_total{kind=\"session\"}": 64640,
+            "tx_msgq_replay_reclaimed_sessions_total": 0,
+            "tx_msgq_sessions": 128
+          },
+          "gate-b": {
+            "tx_msgq_backlog_bytes": 0,
+            "tx_msgq_backlog_messages": 0,
+            "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+            "tx_msgq_downlink_published_total{kind=\"session\"}": 64640,
+            "tx_msgq_replay_reclaimed_sessions_total": 0,
+            "tx_msgq_sessions": 128
+          }
+        },
+        "mailboxFinal": {
+          "tx_msgq_sessions": 256,
+          "tx_msgq_backlog_messages": 0,
+          "tx_msgq_backlog_bytes": 0,
+          "tx_msgq_downlink_published_total{kind=\"session\"}": 129280,
+          "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+          "tx_msgq_replay_reclaimed_sessions_total": 0
+        }
+      },
+      "responseMilliseconds": null,
+      "revocation": [
+        {
+          "host": "bot-a",
+          "removed": 1,
+          "activeProcesses": ""
+        },
+        {
+          "host": "bot-b",
+          "removed": 1,
+          "activeProcesses": ""
+        },
+        {
+          "host": "gate",
+          "removed": 1,
+          "activeProcesses": ""
+        },
+        {
+          "host": "game",
+          "removed": 1,
+          "activeProcesses": ""
+        },
+        {
+          "host": "deps",
+          "removed": 1,
+          "activeProcesses": ""
+        },
+        {
+          "host": "gate-b",
+          "removed": 1,
+          "activeProcesses": ""
+        }
+      ],
+      "evidenceSHA256": {
+        "bot-a/evidence/client-a.stages.log": "715f3830edf2049d7301d930ed88a522cf9ce037c7130e2684f9f7ae82c55eb2",
+        "bot-a/evidence/host-result.json": "c85bb0e8ce2807cb1a76d9d41bfd5f7e3e2689e9c8bbc2516a5e5730a9d84890",
+        "bot-a/evidence/pidstat.log": "6048a0a6ed7cca979e56afe9cc3541820dcc0d22e2823784192bc259ab3f97f4",
+        "bot-a/evidence/run.json": "31858835c40406c03f31f6205f0eae482ccd1399c8037d2a0bb2b9e227723a74",
+        "bot-a/evidence/spec.json": "72299af16bf8a989f62a0b6f1300b1a372520ae11af1415ad375d02c8c22dbe5",
+        "bot-a/spec.json": "72299af16bf8a989f62a0b6f1300b1a372520ae11af1415ad375d02c8c22dbe5",
+        "bot-b/evidence/client-b.stages.log": "c8469eb5beaedfa45e47537fefb9417fc4afaaa3b8a55e5245a21c18e9839025",
+        "bot-b/evidence/host-result.json": "086419d4f8ec4833f489f3bef5a566f3f7638171c537cc6132e2c4d3970d99ac",
+        "bot-b/evidence/pidstat.log": "6ac8262fa4b43e7c41e93526c7ea05b8651e403724cf8834fb726694d82b27e1",
+        "bot-b/evidence/run.json": "31858835c40406c03f31f6205f0eae482ccd1399c8037d2a0bb2b9e227723a74",
+        "bot-b/evidence/spec.json": "bfd213667fcf0df6c30f967421a9e8d93169dbeb408bf7859bc9ad233099f800",
+        "bot-b/spec.json": "bfd213667fcf0df6c30f967421a9e8d93169dbeb408bf7859bc9ad233099f800",
+        "cloud-result.json": "0edf1752897afbd2a582c4bee3d4415a80078b7d847cd5a7f54a0682467a89ae",
+        "deps/evidence/host-result.json": "acae80b2a1f8e0ee239ea71f661d543ff4b15b31d7ce83073b20c45610017dd0",
+        "deps/evidence/pidstat.log": "f7008b4379909f3d1e71e96c083a6fef7ecc5d3f38bcc4563fd15a894d814b93",
+        "deps/evidence/run.json": "31858835c40406c03f31f6205f0eae482ccd1399c8037d2a0bb2b9e227723a74",
+        "deps/evidence/spec.json": "771d48c3984910a721bf074a1a29dd98b3f71e97bdea897dcec89f8657e1b924",
+        "deps/spec.json": "771d48c3984910a721bf074a1a29dd98b3f71e97bdea897dcec89f8657e1b924",
+        "game/evidence/game.stages.log": "62ec07eb6c871c5b4fbc36921d6b15905776f41bfc5195279ec3608ae10e5e59",
+        "game/evidence/host-result.json": "8ac52d90da88a2b3cbbd457d7894386ec25e7042fb690ca1334ce8fb7c87c9fe",
+        "game/evidence/pidstat.log": "d2ca2efb3e2f82a83bda338b616be36d36ee1f79b4c000ed15509a3f8c1da4fb",
+        "game/evidence/run.json": "31858835c40406c03f31f6205f0eae482ccd1399c8037d2a0bb2b9e227723a74",
+        "game/evidence/spec.json": "484a115ce26db6637b14f5039535f6e00e7fb59bd510201f6eaf7a8890d3fbf1",
+        "game/spec.json": "484a115ce26db6637b14f5039535f6e00e7fb59bd510201f6eaf7a8890d3fbf1",
+        "gate/evidence/gate.stages.log": "79a19121749024610ef478cf990977e9b31224d94a753703ae0764759d0766b8",
+        "gate/evidence/host-result.json": "75d159b25f2b37f28c259e1835cd7d2413c433d309f3f6c4a24b654b54acf08d",
+        "gate/evidence/pidstat.log": "d09dc4a161915a1debedd08ddbafce1986ecf2b3ddce11d1a52201c218d62aed",
+        "gate/evidence/run.json": "31858835c40406c03f31f6205f0eae482ccd1399c8037d2a0bb2b9e227723a74",
+        "gate/evidence/spec.json": "dc439e463ffc3d34bbc7302b7d5161624fc5052ae75aa477d29688ee70059171",
+        "gate/spec.json": "dc439e463ffc3d34bbc7302b7d5161624fc5052ae75aa477d29688ee70059171",
+        "gate-b/evidence/gate.stages.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gate-b/evidence/host-result.json": "16a982d359aba9821a2def58cf028d94e39b55a2d1beb5e0492b6ec38a721fe8",
+        "gate-b/evidence/pidstat.log": "da94ac5bd1803009a20c1a2da151a73222a9c2ab57afc3924933447034419490",
+        "gate-b/evidence/run.json": "31858835c40406c03f31f6205f0eae482ccd1399c8037d2a0bb2b9e227723a74",
+        "gate-b/evidence/spec.json": "9bf3e693d13559b08b26361557d159c186a51de822c51064bbeb363dfbca4f98",
+        "gate-b/spec.json": "9bf3e693d13559b08b26361557d159c186a51de822c51064bbeb363dfbca4f98",
+        "run.json": "31858835c40406c03f31f6205f0eae482ccd1399c8037d2a0bb2b9e227723a74",
+        "summary.json": "44012176c3abac24d73e10bd54f5179bea031f7c5b76458fba61462e4e5be3ea"
+      }
+    },
+    "stages-7000": {
+      "manifest": {
+        "Version": 1,
+        "RunID": "txbench-20261202T110936",
+        "AccountPrefix": "debug:txbench-20261202T110936",
+        "LoginURL": "http://172.21.16.3:9102",
+        "ServerID": 1001,
+        "Sessions": 7000,
+        "Seconds": 180,
+        "UpRate": 20,
+        "DownRate": 50,
+        "MaxPending": 8,
+        "TimeoutMS": 10000,
+        "CleanupMS": 10000,
+        "BufferBytes": 1048576,
+        "Build": {
+          "ClientSHA256": "82ef8f08f281a19da79ec13d7b6e11ea427f294175fcf55ee68694f5d5ad05f4",
+          "ServerSHA256": "38b3486693ef3dd87892c731eb6a90d2a115862f5f82421ff47451f74673550d",
+          "Scenario": "txbench-alternate-v1"
+        },
+        "Shards": [
+          {
+            "ID": "client-a",
+            "First": 0,
+            "Count": 3500
+          },
+          {
+            "ID": "client-b",
+            "First": 3500,
+            "Count": 3500
+          }
+        ],
+        "Start": "2026-12-02T11:16:59.647736+00:00"
+      },
+      "summary": {
+        "NetworkStarted": 25200000,
+        "ExpectedDown": 63000000,
+        "CapacityWaits": 545155,
+        "SupplyRate": 1,
+        "LoadSatisfied": true,
+        "Attempted": 25200000,
+        "SendAccepted": 25200000,
+        "NotSent": {
+          "aborted": 0
+        },
+        "Terminal": {
+          "success": 25200000
+        },
+        "Version": 2,
+        "RunID": "txbench-20261202T110936",
+        "PlannedUp": 25200000,
+        "PlannedDown": 63000000,
+        "CompletedUp": 25200000,
+        "CompletedDown": 63000000,
+        "UnknownUp": 0,
+        "UnknownDown": 0,
+        "InWindow": 25200000,
+        "InCleanup": 0,
+        "DownInWindow": 63000000,
+        "DownInCleanup": 0,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "ClientPassed": false,
+        "Shards": [
+          {
+            "ID": "client-a",
+            "Status": "failed",
+            "Success": 12600000,
+            "Down": 31500000,
+            "Response": {
+              "count": 12600000,
+              "p99Us": 392703,
+              "maxUs": 2036735
+            }
+          },
+          {
+            "ID": "client-b",
+            "Status": "failed",
+            "Success": 12600000,
+            "Down": 31500000,
+            "Response": {
+              "count": 12600000,
+              "p99Us": 387071,
+              "maxUs": 1953791
+            }
+          }
+        ],
+        "Problems": [
+          "client-a: 未达客户端阈值或异常退出",
+          "client-b: 未达客户端阈值或异常退出"
+        ],
+        "Scope": "client-only"
+      },
+      "cloud": {
+        "status": "failed",
+        "problems": [
+          "发生器失败",
+          "分片汇总未通过"
+        ],
+        "serverEvidence": {
+          "status": "passed",
+          "scope": "Ping/Notify→Pong 已发请求严格闭合及 SID 邮箱裁剪；非逐队列计数",
+          "settled": [
+            {
+              "AckSubmitted": true,
+              "RunID": "txbench-20261202T110936",
+              "ManifestSHA256": "0c49a067cbf9e2539e802c7b5c137d3a6095bcfe858c7470c79c21fb540c1c77",
+              "ShardID": "client-a",
+              "Sent": 12600000,
+              "Completed": 12600000,
+              "ExpectedDown": 31500000,
+              "ReceivedDown": 31500000,
+              "Invalid": 0,
+              "Pending": 0
+            },
+            {
+              "AckSubmitted": true,
+              "RunID": "txbench-20261202T110936",
+              "ManifestSHA256": "0c49a067cbf9e2539e802c7b5c137d3a6095bcfe858c7470c79c21fb540c1c77",
+              "ShardID": "client-b",
+              "Sent": 12600000,
+              "Completed": 12600000,
+              "ExpectedDown": 31500000,
+              "ReceivedDown": 31500000,
+              "Invalid": 0,
+              "Pending": 0
+            }
+          ]
+        },
+        "gateMailboxBaseline": {
+          "gate": {
+            "tx_msgq_backlog_bytes": 0,
+            "tx_msgq_backlog_messages": 0,
+            "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+            "tx_msgq_downlink_published_total{kind=\"session\"}": 17500,
+            "tx_msgq_replay_reclaimed_sessions_total": 0,
+            "tx_msgq_sessions": 3500
+          },
+          "gate-b": {
+            "tx_msgq_backlog_bytes": 0,
+            "tx_msgq_backlog_messages": 0,
+            "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+            "tx_msgq_downlink_published_total{kind=\"session\"}": 17500,
+            "tx_msgq_replay_reclaimed_sessions_total": 0,
+            "tx_msgq_sessions": 3500
+          }
+        },
+        "mailboxBaseline": {
+          "tx_msgq_sessions": 7000,
+          "tx_msgq_backlog_messages": 0,
+          "tx_msgq_backlog_bytes": 0,
+          "tx_msgq_downlink_published_total{kind=\"session\"}": 35000,
+          "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+          "tx_msgq_replay_reclaimed_sessions_total": 0
+        },
+        "gateMailboxFinal": {
+          "gate": {
+            "tx_msgq_backlog_bytes": 0,
+            "tx_msgq_backlog_messages": 0,
+            "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+            "tx_msgq_downlink_published_total{kind=\"session\"}": 31517500,
+            "tx_msgq_replay_reclaimed_sessions_total": 0,
+            "tx_msgq_sessions": 3500
+          },
+          "gate-b": {
+            "tx_msgq_backlog_bytes": 0,
+            "tx_msgq_backlog_messages": 0,
+            "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+            "tx_msgq_downlink_published_total{kind=\"session\"}": 31517500,
+            "tx_msgq_replay_reclaimed_sessions_total": 0,
+            "tx_msgq_sessions": 3500
+          }
+        },
+        "mailboxFinal": {
+          "tx_msgq_sessions": 7000,
+          "tx_msgq_backlog_messages": 0,
+          "tx_msgq_backlog_bytes": 0,
+          "tx_msgq_downlink_published_total{kind=\"session\"}": 63035000,
+          "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+          "tx_msgq_replay_reclaimed_sessions_total": 0
+        }
+      },
+      "responseMilliseconds": {
+        "p50": 5.939,
+        "p90": 25.423,
+        "p95": 46.495,
+        "p99": 389.887,
+        "max": 2036.735
+      },
+      "revocation": [
+        {
+          "host": "bot-a",
+          "removed": 1,
+          "activeProcesses": ""
+        },
+        {
+          "host": "bot-b",
+          "removed": 1,
+          "activeProcesses": ""
+        },
+        {
+          "host": "gate",
+          "removed": 1,
+          "activeProcesses": ""
+        },
+        {
+          "host": "game",
+          "removed": 1,
+          "activeProcesses": ""
+        },
+        {
+          "host": "deps",
+          "removed": 1,
+          "activeProcesses": ""
+        },
+        {
+          "host": "gate-b",
+          "removed": 1,
+          "activeProcesses": ""
+        }
+      ],
+      "evidenceSHA256": {
+        "bot-a/evidence/client-a.stages.log": "0b4a4c740d39bca6941d693908569dd7ab16aecb199760cbabac4e4a2db35e31",
+        "bot-a/evidence/host-result.json": "e066fce23b32ce6a652ced5ef5921041b077ba6a691bb1e45bf34a753781018a",
+        "bot-a/evidence/pidstat.log": "03f2727c8099b4c2c3c6f93591847759121bbab80a239aa13c86f89676508a2e",
+        "bot-a/evidence/run.json": "f99c0820a50d0231cabd00bc2c00a82afd0247c8e7b337a1e1498b4e94abdb81",
+        "bot-a/evidence/spec.json": "602ee8a6934ffefc7f17b31309784c7431da60be5397cc04baebe144a3795369",
+        "bot-a/spec.json": "602ee8a6934ffefc7f17b31309784c7431da60be5397cc04baebe144a3795369",
+        "bot-b/evidence/client-b.stages.log": "a366d15070c86113e4fb8206f3feb059211fd634635647db4aedbb0342b13d48",
+        "bot-b/evidence/host-result.json": "9d4a9b178c50e33feb9e4aa84ab78d31a1a33170713f38f3cba9e7966dd44583",
+        "bot-b/evidence/pidstat.log": "4bc294825ca69fe6ec91812fc6f9dea4e58437916941fa27fed57cc57c65f930",
+        "bot-b/evidence/run.json": "f99c0820a50d0231cabd00bc2c00a82afd0247c8e7b337a1e1498b4e94abdb81",
+        "bot-b/evidence/spec.json": "2be673a2e3a723bd534f39384438d02e1d08ac590ff29394b856feaf495552fa",
+        "bot-b/spec.json": "2be673a2e3a723bd534f39384438d02e1d08ac590ff29394b856feaf495552fa",
+        "cloud-result.json": "090728c6c869fe2d4a52f5441ddd120cc8a7242a1983015a51f5bd5c7acee2ce",
+        "deps/evidence/host-result.json": "22a7e2adf701322f33624cb10c5694f01a44739f4efba0e9d8349e8077a7c1d0",
+        "deps/evidence/pidstat.log": "0bc179fcc9a651a8987c2eee535a4b7e9edec45da5a78e3ec18faed1cfc76d0b",
+        "deps/evidence/run.json": "f99c0820a50d0231cabd00bc2c00a82afd0247c8e7b337a1e1498b4e94abdb81",
+        "deps/evidence/spec.json": "e71570d861ccdd7a37184dc8f01f0fa05f92359ae7e9efe887aecca2e23916f9",
+        "deps/spec.json": "e71570d861ccdd7a37184dc8f01f0fa05f92359ae7e9efe887aecca2e23916f9",
+        "game/evidence/game.stages.log": "083fdeb7d2c64e867ecfb3eaf220995404cf7957ca51922951fdb1a0c4078f15",
+        "game/evidence/host-result.json": "faf1008a53534653add3c6a486415e0fda909585cd42ca3637d96f6948a1fe37",
+        "game/evidence/pidstat.log": "de480c5cbf2093f4aa60c98a188f0512dd57bc98e07586ed8272cb4b98d845a9",
+        "game/evidence/run.json": "f99c0820a50d0231cabd00bc2c00a82afd0247c8e7b337a1e1498b4e94abdb81",
+        "game/evidence/spec.json": "770c02d76889ca449698caa05b5ba695bfb141359ad2933b98bff235211c3439",
+        "game/spec.json": "770c02d76889ca449698caa05b5ba695bfb141359ad2933b98bff235211c3439",
+        "gate/evidence/gate.stages.log": "b9fbb0d37091c1cfa15997433a432eb3becd5a56ed81c32e9c6a668fa30f32f2",
+        "gate/evidence/host-result.json": "e390275b636b24a532e7c3064141f60862cd9a9d242703d2a875e59062f75366",
+        "gate/evidence/pidstat.log": "794807dcfde2afd856b35fcd89c81c807e086c4d676bb471ad32ae25086beeb7",
+        "gate/evidence/run.json": "f99c0820a50d0231cabd00bc2c00a82afd0247c8e7b337a1e1498b4e94abdb81",
+        "gate/evidence/spec.json": "56b0bf3468beb0e9a8ee33c286f160eb41e359cbb49f8d0b7d9e32ef06f3012f",
+        "gate/spec.json": "56b0bf3468beb0e9a8ee33c286f160eb41e359cbb49f8d0b7d9e32ef06f3012f",
+        "gate-b/evidence/gate.stages.log": "15ae78ac504ddac0fb57624684fe87113f79046de41661a0ac5860abc8cf3de5",
+        "gate-b/evidence/host-result.json": "e703e625667181e5cb5acc27bc995cb2937eb37c69da5e69ed73d98f7dfa8c35",
+        "gate-b/evidence/pidstat.log": "cc7df899a5793ccd0a3450fcaee371c8bbfeccc70562f5f7add2525463daecbd",
+        "gate-b/evidence/run.json": "f99c0820a50d0231cabd00bc2c00a82afd0247c8e7b337a1e1498b4e94abdb81",
+        "gate-b/evidence/spec.json": "b1564b9459cc02db6a51df8a82bcf45b8761805b2d69bdf86a3f6a630440097a",
+        "gate-b/spec.json": "b1564b9459cc02db6a51df8a82bcf45b8761805b2d69bdf86a3f6a630440097a",
+        "run.json": "f99c0820a50d0231cabd00bc2c00a82afd0247c8e7b337a1e1498b4e94abdb81",
+        "summary.json": "7829e9071a7c4d172b18c069f7c700e60afb4480be6ccb3e6a311b479c1a3096"
+      },
+      "cpu": {
+        "bot-a/client-a": {
+          "samples": 180,
+          "meanCores": 5.0880672222222225,
+          "maxCores": 7.3,
+          "maxRSSMiB": 539.7265625,
+          "meanWaitPercent": 0.0
+        },
+        "bot-b/client-b": {
+          "samples": 180,
+          "meanCores": 4.829185555555555,
+          "maxCores": 6.2574000000000005,
+          "maxRSSMiB": 507.78125,
+          "meanWaitPercent": 0.0
+        },
+        "gate/gate": {
+          "samples": 180,
+          "meanCores": 4.328401111111111,
+          "maxCores": 7.92,
+          "maxRSSMiB": 431.01171875,
+          "meanWaitPercent": 1.4105555555555556
+        },
+        "gate/login": {
+          "samples": 180,
+          "meanCores": 0.0008888888888888889,
+          "maxCores": 0.01,
+          "maxRSSMiB": 40.515625,
+          "meanWaitPercent": 0.0
+        },
+        "gate-b/gate": {
+          "samples": 180,
+          "meanCores": 4.762132222222222,
+          "maxCores": 7.8614,
+          "maxRSSMiB": 427.03515625,
+          "meanWaitPercent": 1.7327222222222223
+        },
+        "game/game": {
+          "samples": 180,
+          "meanCores": 3.1919311111111113,
+          "maxCores": 3.45,
+          "maxRSSMiB": 964.5234375,
+          "meanWaitPercent": 0.0
+        }
+      },
+      "exits": {
+        "bot-a": {
+          "status": "failed",
+          "problems": [
+            "客户端非零退出"
+          ],
+          "forced": [],
+          "codes": {
+            "client-a": 1
+          }
+        },
+        "bot-b": {
+          "status": "failed",
+          "problems": [
+            "客户端非零退出"
+          ],
+          "forced": [],
+          "codes": {
+            "client-b": 1
+          }
+        },
+        "gate": {
+          "status": "passed",
+          "problems": [],
+          "forced": [],
+          "codes": {
+            "gate": 0,
+            "login": 0
+          }
+        },
+        "gate-b": {
+          "status": "passed",
+          "problems": [],
+          "forced": [],
+          "codes": {
+            "gate": 0
+          }
+        },
+        "game": {
+          "status": "passed",
+          "problems": [],
+          "forced": [],
+          "codes": {
+            "game": 0
+          }
+        },
+        "deps": {
+          "status": "passed",
+          "problems": [],
+          "forced": [],
+          "codes": {
+            "dependencies": 130
+          }
+        }
+      }
+    },
+    "stages-control": {
+      "manifest": {
+        "Version": 1,
+        "RunID": "txbench-20261202T112231",
+        "AccountPrefix": "debug:txbench-20261202T112231",
+        "LoginURL": "http://172.21.16.3:9102",
+        "ServerID": 1001,
+        "Sessions": 7000,
+        "Seconds": 180,
+        "UpRate": 20,
+        "DownRate": 50,
+        "MaxPending": 8,
+        "TimeoutMS": 10000,
+        "CleanupMS": 10000,
+        "BufferBytes": 1048576,
+        "Build": {
+          "ClientSHA256": "82ef8f08f281a19da79ec13d7b6e11ea427f294175fcf55ee68694f5d5ad05f4",
+          "ServerSHA256": "38b3486693ef3dd87892c731eb6a90d2a115862f5f82421ff47451f74673550d",
+          "Scenario": "txbench-alternate-v1"
+        },
+        "Shards": [
+          {
+            "ID": "client-a",
+            "First": 0,
+            "Count": 3500
+          },
+          {
+            "ID": "client-b",
+            "First": 3500,
+            "Count": 3500
+          }
+        ],
+        "Start": "2026-12-02T11:29:52.843325+00:00"
+      },
+      "summary": {
+        "NetworkStarted": 25200000,
+        "ExpectedDown": 63000000,
+        "CapacityWaits": 7749,
+        "SupplyRate": 1,
+        "LoadSatisfied": true,
+        "Attempted": 25200000,
+        "SendAccepted": 25200000,
+        "NotSent": {
+          "aborted": 0
+        },
+        "Terminal": {
+          "success": 25200000
+        },
+        "Version": 2,
+        "RunID": "txbench-20261202T112231",
+        "PlannedUp": 25200000,
+        "PlannedDown": 63000000,
+        "CompletedUp": 25200000,
+        "CompletedDown": 63000000,
+        "UnknownUp": 0,
+        "UnknownDown": 0,
+        "InWindow": 25200000,
+        "InCleanup": 0,
+        "DownInWindow": 63000000,
+        "DownInCleanup": 0,
+        "UpCompletion": 1,
+        "DownCompletion": 1,
+        "ClientPassed": false,
+        "Shards": [
+          {
+            "ID": "client-a",
+            "Status": "failed",
+            "Success": 12600000,
+            "Down": 31500000,
+            "Response": {
+              "count": 12600000,
+              "p99Us": 67583,
+              "maxUs": 559103
+            }
+          },
+          {
+            "ID": "client-b",
+            "Status": "passed",
+            "Success": 12600000,
+            "Down": 31500000,
+            "Response": {
+              "count": 12600000,
+              "p99Us": 59775,
+              "maxUs": 557567
+            }
+          }
+        ],
+        "Problems": [
+          "client-a: 未达客户端阈值或异常退出"
+        ],
+        "Scope": "client-only"
+      },
+      "cloud": {
+        "status": "failed",
+        "problems": [
+          "发生器失败",
+          "分片汇总未通过"
+        ],
+        "serverEvidence": {
+          "status": "passed",
+          "scope": "Ping/Notify→Pong 已发请求严格闭合及 SID 邮箱裁剪；非逐队列计数",
+          "settled": [
+            {
+              "AckSubmitted": true,
+              "RunID": "txbench-20261202T112231",
+              "ManifestSHA256": "01ee3068678118e624c8b05aa4d5e446f53edc1b7e1456bea4cc3e4dedcb9bcc",
+              "ShardID": "client-a",
+              "Sent": 12600000,
+              "Completed": 12600000,
+              "ExpectedDown": 31500000,
+              "ReceivedDown": 31500000,
+              "Invalid": 0,
+              "Pending": 0
+            },
+            {
+              "AckSubmitted": true,
+              "RunID": "txbench-20261202T112231",
+              "ManifestSHA256": "01ee3068678118e624c8b05aa4d5e446f53edc1b7e1456bea4cc3e4dedcb9bcc",
+              "ShardID": "client-b",
+              "Sent": 12600000,
+              "Completed": 12600000,
+              "ExpectedDown": 31500000,
+              "ReceivedDown": 31500000,
+              "Invalid": 0,
+              "Pending": 0
+            }
+          ]
+        },
+        "gateMailboxBaseline": {
+          "gate": {
+            "tx_msgq_backlog_bytes": 0,
+            "tx_msgq_backlog_messages": 0,
+            "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+            "tx_msgq_downlink_published_total{kind=\"session\"}": 17500,
+            "tx_msgq_replay_reclaimed_sessions_total": 0,
+            "tx_msgq_sessions": 3500
+          },
+          "gate-b": {
+            "tx_msgq_backlog_bytes": 0,
+            "tx_msgq_backlog_messages": 0,
+            "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+            "tx_msgq_downlink_published_total{kind=\"session\"}": 17500,
+            "tx_msgq_replay_reclaimed_sessions_total": 0,
+            "tx_msgq_sessions": 3500
+          }
+        },
+        "mailboxBaseline": {
+          "tx_msgq_sessions": 7000,
+          "tx_msgq_backlog_messages": 0,
+          "tx_msgq_backlog_bytes": 0,
+          "tx_msgq_downlink_published_total{kind=\"session\"}": 35000,
+          "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+          "tx_msgq_replay_reclaimed_sessions_total": 0
+        },
+        "gateMailboxFinal": {
+          "gate": {
+            "tx_msgq_backlog_bytes": 0,
+            "tx_msgq_backlog_messages": 0,
+            "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+            "tx_msgq_downlink_published_total{kind=\"session\"}": 31517500,
+            "tx_msgq_replay_reclaimed_sessions_total": 0,
+            "tx_msgq_sessions": 3500
+          },
+          "gate-b": {
+            "tx_msgq_backlog_bytes": 0,
+            "tx_msgq_backlog_messages": 0,
+            "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+            "tx_msgq_downlink_published_total{kind=\"session\"}": 31517500,
+            "tx_msgq_replay_reclaimed_sessions_total": 0,
+            "tx_msgq_sessions": 3500
+          }
+        },
+        "mailboxFinal": {
+          "tx_msgq_sessions": 7000,
+          "tx_msgq_backlog_messages": 0,
+          "tx_msgq_backlog_bytes": 0,
+          "tx_msgq_downlink_published_total{kind=\"session\"}": 63035000,
+          "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+          "tx_msgq_replay_reclaimed_sessions_total": 0
+        }
+      },
+      "responseMilliseconds": {
+        "p50": 5.795,
+        "p90": 20.271,
+        "p95": 30.303,
+        "p99": 63.423,
+        "max": 559.103
+      },
+      "revocation": [
+        {
+          "host": "bot-a",
+          "removed": 1,
+          "activeProcesses": ""
+        },
+        {
+          "host": "bot-b",
+          "removed": 1,
+          "activeProcesses": ""
+        },
+        {
+          "host": "gate",
+          "removed": 1,
+          "activeProcesses": ""
+        },
+        {
+          "host": "game",
+          "removed": 1,
+          "activeProcesses": ""
+        },
+        {
+          "host": "deps",
+          "removed": 1,
+          "activeProcesses": ""
+        },
+        {
+          "host": "gate-b",
+          "removed": 1,
+          "activeProcesses": ""
+        }
+      ],
+      "evidenceSHA256": {
+        "bot-a/evidence/host-result.json": "15310c19343464a0bcf24d23286a0ee71906f293add711acbc385cdc876ea21c",
+        "bot-a/evidence/pidstat.log": "ac6d6e4eb0ec98458cc2a873cd187758399d76e499b5012bb57d5464c80641cf",
+        "bot-a/evidence/run.json": "452d905aa6137e13e3947b15ce665a56cc1293aae30104e31bd80e00aa22224b",
+        "bot-a/evidence/spec.json": "760b34a45820a711c04af263cd3a80e922aa41679d511a3e1e0d8e73b2106661",
+        "bot-a/spec.json": "760b34a45820a711c04af263cd3a80e922aa41679d511a3e1e0d8e73b2106661",
+        "bot-b/evidence/host-result.json": "de45b1e83a9085d47a01cc4dbda31492ed6e29170332e05e5ba3b6a3affef8a6",
+        "bot-b/evidence/pidstat.log": "67a7d977d4ad3ab287da03a216c3f89f039e2af1ed159213660b5379c0561dc4",
+        "bot-b/evidence/run.json": "452d905aa6137e13e3947b15ce665a56cc1293aae30104e31bd80e00aa22224b",
+        "bot-b/evidence/spec.json": "24acaeccd087091dcc2e6da4c5e73ab4e4b846d6a1ece34741c17833480b6316",
+        "bot-b/spec.json": "24acaeccd087091dcc2e6da4c5e73ab4e4b846d6a1ece34741c17833480b6316",
+        "cloud-result.json": "da203affc4ef2f8ff8f2ee60835b5773c2a49936fa214421cd87217434608334",
+        "deps/evidence/host-result.json": "bc878c492321359215d47fc202b7fd7ebb7856688002d2028897d649a28bdc24",
+        "deps/evidence/pidstat.log": "6bf047db3b06347214fd72503ff58d6fa112c67234fe471fdbe101f20c3699d6",
+        "deps/evidence/run.json": "452d905aa6137e13e3947b15ce665a56cc1293aae30104e31bd80e00aa22224b",
+        "deps/evidence/spec.json": "0ac6028605473929c69d24619943e431cc1c6fb4f690510ae0503914ca1d402e",
+        "deps/spec.json": "0ac6028605473929c69d24619943e431cc1c6fb4f690510ae0503914ca1d402e",
+        "game/evidence/host-result.json": "71f2eeee5890583a522169dece6ee2c22a698a5b20c874625c33132d31ca12e3",
+        "game/evidence/pidstat.log": "6ee9e14aa628eaa921a95feabc71117dd415c8ad9130b0b5612ecb98fffc640c",
+        "game/evidence/run.json": "452d905aa6137e13e3947b15ce665a56cc1293aae30104e31bd80e00aa22224b",
+        "game/evidence/spec.json": "11ec93212eca29dee528d8584a8f61bafee1ac7a5bbc66361579493deeda57e3",
+        "game/spec.json": "11ec93212eca29dee528d8584a8f61bafee1ac7a5bbc66361579493deeda57e3",
+        "gate/evidence/host-result.json": "98989f2e11bd7270386384d1f5b7167733a1f89c23c4a2b742b4ff74e3d8f597",
+        "gate/evidence/pidstat.log": "64ae20162a4b4c90258014a16c716d81b27c072da3457db4c46a58536095c973",
+        "gate/evidence/run.json": "452d905aa6137e13e3947b15ce665a56cc1293aae30104e31bd80e00aa22224b",
+        "gate/evidence/spec.json": "e2860f479a97324d1170ec5d6a37d8c2a6dfcbedbad2dfb400005d2eac4eb118",
+        "gate/spec.json": "e2860f479a97324d1170ec5d6a37d8c2a6dfcbedbad2dfb400005d2eac4eb118",
+        "gate-b/evidence/host-result.json": "9c0b3cd5a17fa326c6ffbc6378cee356eb56a16ec837f7bbbb76b2f990c5d5d3",
+        "gate-b/evidence/pidstat.log": "d017bb378a2a6b11f0390b7d33bc18ebe09f951373b040030bfcf117f3cf4f74",
+        "gate-b/evidence/run.json": "452d905aa6137e13e3947b15ce665a56cc1293aae30104e31bd80e00aa22224b",
+        "gate-b/evidence/spec.json": "749822bc9e2ea63276c37d073a4fb2c8a0b06792e84eadbcec0b887282955b33",
+        "gate-b/spec.json": "749822bc9e2ea63276c37d073a4fb2c8a0b06792e84eadbcec0b887282955b33",
+        "run.json": "452d905aa6137e13e3947b15ce665a56cc1293aae30104e31bd80e00aa22224b",
+        "summary.json": "63a3d190f964ee23fda46d1ca514858a80dff96d805cf297cf032d4ddc24ff54"
+      },
+      "cpu": {
+        "bot-a/client-a": {
+          "samples": 180,
+          "meanCores": 5.089209444444444,
+          "maxCores": 6.15,
+          "maxRSSMiB": 431.98828125,
+          "meanWaitPercent": 0.0
+        },
+        "bot-b/client-b": {
+          "samples": 180,
+          "meanCores": 4.770903888888889,
+          "maxCores": 5.82,
+          "maxRSSMiB": 416.6796875,
+          "meanWaitPercent": 0.0
+        },
+        "gate/gate": {
+          "samples": 179,
+          "meanCores": 4.294166480446927,
+          "maxCores": 6.46,
+          "maxRSSMiB": 418.453125,
+          "meanWaitPercent": 1.7367597765363127
+        },
+        "gate/login": {
+          "samples": 179,
+          "meanCores": 0.000893854748603352,
+          "maxCores": 0.01,
+          "maxRSSMiB": 40.9765625,
+          "meanWaitPercent": 0.0
+        },
+        "gate-b/gate": {
+          "samples": 180,
+          "meanCores": 4.650252777777777,
+          "maxCores": 5.54,
+          "maxRSSMiB": 421.96484375,
+          "meanWaitPercent": 1.8554444444444445
+        },
+        "game/game": {
+          "samples": 180,
+          "meanCores": 3.2220555555555555,
+          "maxCores": 3.47,
+          "maxRSSMiB": 885.96875,
+          "meanWaitPercent": 0.027777777777777776
+        }
+      },
+      "exits": {
+        "bot-a": {
+          "status": "failed",
+          "problems": [
+            "客户端非零退出"
+          ],
+          "forced": [],
+          "codes": {
+            "client-a": 1
+          }
+        },
+        "bot-b": {
+          "status": "passed",
+          "problems": [],
+          "forced": [],
+          "codes": {
+            "client-b": 0
+          }
+        },
+        "gate": {
+          "status": "passed",
+          "problems": [],
+          "forced": [],
+          "codes": {
+            "gate": 0,
+            "login": 0
+          }
+        },
+        "gate-b": {
+          "status": "passed",
+          "problems": [],
+          "forced": [],
+          "codes": {
+            "gate": 0
+          }
+        },
+        "game": {
+          "status": "passed",
+          "problems": [],
+          "forced": [],
+          "codes": {
+            "game": 0
+          }
+        },
+        "deps": {
+          "status": "passed",
+          "problems": [],
+          "forced": [],
+          "codes": {
+            "dependencies": 130
+          }
+        }
+      }
+    }
+  },
+  "sampleAnalysis": {
+    "stageCounts": {
+      "bot_submit": 25650,
+      "bot_send": 25650,
+      "bot_receive": 25650,
+      "bot_decode": 25650,
+      "bot_complete": 25650,
+      "bot_callback": 25650,
+      "gate_receive": 25650,
+      "gate_dispatch": 25650,
+      "gate_dispatch_return": 25650,
+      "gate_down": 25650,
+      "gate_queue": 25650,
+      "gate_queue_return": 25650,
+      "game_route": 25650,
+      "game_handler": 25650,
+      "game_handler_end": 25650
+    },
+    "duplicateStages": {},
+    "limits": [],
+    "requestKeys": 25650,
+    "windowStartNS": 1796210219647736064,
+    "windowEndNS": 1796210399647736064,
+    "complete": 25650,
+    "slowOver60ms": 854,
+    "all": {
+      "bot_submit -> bot_send": {
+        "p50": 0.409881,
+        "p90": 2.44344,
+        "p95": 3.862304,
+        "p99": 25.244249,
+        "max": 217.065127,
+        "min": 0.006539,
+        "n": 25650,
+        "mean": 1.6594542411695905
+      },
+      "bot_send -> gate_receive": {
+        "p50": 0.482336,
+        "p90": 2.170689,
+        "p95": 4.147389,
+        "p99": 53.855139,
+        "max": 1041.771311,
+        "min": -0.12509,
+        "n": 25650,
+        "mean": 3.1304632497855747
+      },
+      "gate_receive -> gate_dispatch": {
+        "p50": 0.00414,
+        "p90": 0.019969,
+        "p95": 0.033907,
+        "p99": 0.183121,
+        "max": 7.238907,
+        "min": 0.00107,
+        "n": 25650,
+        "mean": 0.01724926986354776
+      },
+      "gate_dispatch -> game_route": {
+        "p50": -0.95367,
+        "p90": 3.469487,
+        "p95": 13.72333,
+        "p99": 34.48263,
+        "max": 683.94694,
+        "min": -1.149622,
+        "n": 25650,
+        "mean": 1.2042832414035087
+      },
+      "game_route -> game_handler": {
+        "p50": 0.096717,
+        "p90": 1.404291,
+        "p95": 6.064163,
+        "p99": 20.169504,
+        "max": 38.621445,
+        "min": 0.003491,
+        "n": 25650,
+        "mean": 1.0962492527095518
+      },
+      "game_handler -> game_handler_end": {
+        "p50": 0.00416,
+        "p90": 0.011169,
+        "p95": 0.01472,
+        "p99": 0.02756,
+        "max": 21.73888,
+        "min": 0.001489,
+        "n": 25650,
+        "mean": 0.011268084366471734
+      },
+      "game_handler_end -> gate_down": {
+        "p50": 1.271915,
+        "p90": 2.72021,
+        "p95": 5.679295,
+        "p99": 56.004303,
+        "max": 1020.574491,
+        "min": 1.081033,
+        "n": 25650,
+        "mean": 4.049874277777778
+      },
+      "gate_down -> gate_queue": {
+        "p50": 0.085111,
+        "p90": 1.174095,
+        "p95": 2.020802,
+        "p99": 7.102971,
+        "max": 1096.30318,
+        "min": 0.004399,
+        "n": 25650,
+        "mean": 2.092749891111111
+      },
+      "gate_queue -> bot_receive": {
+        "p50": 1.03694,
+        "p90": 8.181862,
+        "p95": 11.076612,
+        "p99": 33.695838,
+        "max": 939.137201,
+        "min": -0.28402,
+        "n": 25650,
+        "mean": 3.852116800311891
+      },
+      "bot_receive -> bot_decode": {
+        "p50": 0.00491,
+        "p90": 0.014778,
+        "p95": 0.020369,
+        "p99": 0.10729,
+        "max": 18.968837,
+        "min": 0.00152,
+        "n": 25650,
+        "mean": 0.02296662171539961
+      },
+      "bot_decode -> bot_complete": {
+        "p50": 0.00145,
+        "p90": 0.002509,
+        "p95": 0.00654,
+        "p99": 0.01865,
+        "max": 6.267406,
+        "min": 0.00089,
+        "n": 25650,
+        "mean": 0.008343679649122807
+      },
+      "gate_span": {
+        "p50": 0.873062,
+        "p90": 14.398663,
+        "p95": 32.818151,
+        "p99": 91.632354,
+        "max": 1525.683748,
+        "min": 0.127979,
+        "n": 25650,
+        "mean": 8.471674017231969
+      },
+      "outside_gate_span": {
+        "p50": 3.085491,
+        "p90": 12.420991,
+        "p95": 21.005876,
+        "p99": 122.386011,
+        "max": 1074.913827,
+        "min": 0.122115,
+        "n": 25650,
+        "mean": 8.673344592631578
+      },
+      "game_span": {
+        "p50": 0.103937,
+        "p90": 1.422471,
+        "p95": 6.081972,
+        "p99": 20.246411,
+        "max": 38.633355,
+        "min": 0.005611,
+        "n": 25650,
+        "mean": 1.1075173370760234
+      },
+      "gate_game_transit_and_dispatch": {
+        "p50": 0.354358,
+        "p90": 8.704435,
+        "p95": 22.445277,
+        "p99": 72.268927,
+        "max": 1137.127371,
+        "min": 0.104711,
+        "n": 25650,
+        "mean": 5.2541575191812875
+      },
+      "native_push_return": {
+        "p50": 0.002329,
+        "p90": 0.009538,
+        "p95": 0.015218,
+        "p99": 0.039286,
+        "max": 81.591611,
+        "min": 0.00101,
+        "n": 25650,
+        "mean": 0.01902482522417154
+      },
+      "total": {
+        "p50": 5.586868,
+        "p90": 24.840078,
+        "p95": 44.863589,
+        "p99": 214.918477,
+        "max": 1672.684384,
+        "min": 0.281793,
+        "n": 25650,
+        "mean": 17.14501860986355
+      },
+      "callback_wait": {
+        "p50": 0.007229,
+        "p90": 1.138381,
+        "p95": 2.334293,
+        "p99": 3.416107,
+        "max": 39.354013,
+        "min": 0.00196,
+        "n": 25650,
+        "mean": 0.2993784807017544
+      }
+    },
+    "slow": {
+      "bot_submit -> bot_send": {
+        "p50": 1.212612,
+        "p90": 70.462958,
+        "p95": 95.556343,
+        "p99": 143.727788,
+        "max": 217.065127,
+        "min": 0.007599,
+        "n": 854,
+        "mean": 18.189209019906322
+      },
+      "bot_send -> gate_receive": {
+        "p50": 12.557166,
+        "p90": 263.426588,
+        "p95": 335.311699,
+        "p99": 564.90048,
+        "max": 1041.771311,
+        "min": -0.087444,
+        "n": 854,
+        "mean": 67.06493615456675
+      },
+      "gate_receive -> gate_dispatch": {
+        "p50": 0.007879,
+        "p90": 0.030247,
+        "p95": 0.038256,
+        "p99": 0.062284,
+        "max": 3.079387,
+        "min": 0.00121,
+        "n": 854,
+        "mean": 0.021332005854800936
+      },
+      "gate_dispatch -> game_route": {
+        "p50": 2.604502,
+        "p90": 43.457607,
+        "p95": 78.799109,
+        "p99": 170.149986,
+        "max": 683.94694,
+        "min": -1.135313,
+        "n": 854,
+        "mean": 19.074396505854804
+      },
+      "game_route -> game_handler": {
+        "p50": 1.047462,
+        "p90": 13.897828,
+        "p95": 19.23166,
+        "p99": 24.780346,
+        "max": 38.621445,
+        "min": 0.007728,
+        "n": 854,
+        "mean": 4.001531785714286
+      },
+      "game_handler -> game_handler_end": {
+        "p50": 0.006139,
+        "p90": 0.01495,
+        "p95": 0.020579,
+        "p99": 0.031409,
+        "max": 8.806777,
+        "min": 0.001489,
+        "n": 854,
+        "mean": 0.03325285831381733
+      },
+      "game_handler_end -> gate_down": {
+        "p50": 25.672496,
+        "p90": 166.745151,
+        "p95": 412.560009,
+        "p99": 814.677661,
+        "max": 1020.574491,
+        "min": 1.089235,
+        "n": 854,
+        "mean": 72.54603257845433
+      },
+      "gate_down -> gate_queue": {
+        "p50": 2.349249,
+        "p90": 180.475071,
+        "p95": 348.987709,
+        "p99": 737.258022,
+        "max": 1096.30318,
+        "min": 0.00598,
+        "n": 854,
+        "mean": 52.379225005854806
+      },
+      "gate_queue -> bot_receive": {
+        "p50": 11.231863,
+        "p90": 90.800375,
+        "p95": 143.404448,
+        "p99": 422.330377,
+        "max": 939.137201,
+        "min": -0.229188,
+        "n": 854,
+        "mean": 37.71627968266979
+      },
+      "bot_receive -> bot_decode": {
+        "p50": 0.0131,
+        "p90": 0.036287,
+        "p95": 0.043446,
+        "p99": 0.062695,
+        "max": 1.704784,
+        "min": 0.00205,
+        "n": 854,
+        "mean": 0.022485991803278687
+      },
+      "bot_decode -> bot_complete": {
+        "p50": 0.00178,
+        "p90": 0.00239,
+        "p95": 0.007629,
+        "p99": 0.020719,
+        "max": 3.09728,
+        "min": 0.001059,
+        "n": 854,
+        "mean": 0.006131655737704918
+      },
+      "gate_span": {
+        "p50": 57.597661,
+        "p90": 421.704594,
+        "p95": 810.758,
+        "p99": 1215.814739,
+        "max": 1525.683748,
+        "min": 0.155886,
+        "n": 854,
+        "mean": 148.05577074004682
+      },
+      "outside_gate_span": {
+        "p50": 67.229458,
+        "p90": 335.390038,
+        "p95": 367.983486,
+        "p99": 697.290059,
+        "max": 1074.913827,
+        "min": 0.427392,
+        "n": 854,
+        "mean": 122.99904250468384
+      },
+      "game_span": {
+        "p50": 1.053192,
+        "p90": 14.030294,
+        "p95": 19.251878,
+        "p99": 25.235553,
+        "max": 38.633355,
+        "min": 0.01073,
+        "n": 854,
+        "mean": 4.034784644028103
+      },
+      "gate_game_transit_and_dispatch": {
+        "p50": 43.393903,
+        "p90": 210.765675,
+        "p95": 428.434469,
+        "p99": 833.54597,
+        "max": 1137.127371,
+        "min": 0.111029,
+        "n": 854,
+        "mean": 91.62042908430912
+      },
+      "native_push_return": {
+        "p50": 0.00583,
+        "p90": 0.030538,
+        "p95": 0.041155,
+        "p99": 1.799043,
+        "max": 81.591611,
+        "min": 0.001219,
+        "n": 854,
+        "mean": 0.353895093676815
+      },
+      "total": {
+        "p50": 107.955997,
+        "p90": 575.610138,
+        "p95": 1191.101213,
+        "p99": 1653.395301,
+        "max": 1672.684384,
+        "min": 60.119893,
+        "n": 854,
+        "mean": 271.05481324473067
+      },
+      "callback_wait": {
+        "p50": 0.601656,
+        "p90": 2.922886,
+        "p95": 4.964318,
+        "p99": 9.616345,
+        "max": 39.354013,
+        "min": 0.00335,
+        "n": 854,
+        "mean": 1.2605985901639345
+      }
+    },
+    "slowDominant": {
+      "game_handler_end -> gate_down": 192,
+      "bot_send -> gate_receive": 174,
+      "gate_queue -> bot_receive": 142,
+      "gate_down -> gate_queue": 77,
+      "gate_dispatch -> game_route": 114,
+      "bot_submit -> bot_send": 146,
+      "game_route -> game_handler": 9
+    }
+  },
+  "samplePhases": {
+    "0-30": {
+      "samples": 4218,
+      "slow": 756,
+      "stats": {
+        "bot_submit -> bot_send": {
+          "p50": 0.544517,
+          "p90": 9.065847,
+          "p95": 25.184252,
+          "p99": 94.417241,
+          "max": 217.065127,
+          "min": 0.00663,
+          "n": 4218,
+          "mean": 4.867113611190137
+        },
+        "bot_send -> gate_receive": {
+          "p50": 0.787994,
+          "p90": 15.363749,
+          "p95": 88.827809,
+          "p99": 335.311699,
+          "max": 1041.771311,
+          "min": -0.11161,
+          "n": 4218,
+          "mean": 14.574153801090564
+        },
+        "gate_receive -> gate_dispatch": {
+          "p50": 0.00507,
+          "p90": 0.023418,
+          "p95": 0.037297,
+          "p99": 0.173865,
+          "max": 3.713809,
+          "min": 0.00121,
+          "n": 4218,
+          "mean": 0.01835686628733997
+        },
+        "gate_dispatch -> game_route": {
+          "p50": -0.966732,
+          "p90": 5.398042,
+          "p95": 18.340825,
+          "p99": 78.799109,
+          "max": 683.94694,
+          "min": -1.149622,
+          "n": 4218,
+          "mean": 3.246067929113324
+        },
+        "game_route -> game_handler": {
+          "p50": 0.081238,
+          "p90": 2.311355,
+          "p95": 6.035143,
+          "p99": 17.666391,
+          "max": 38.621445,
+          "min": 0.00467,
+          "n": 4218,
+          "mean": 1.0801594855381698
+        },
+        "game_handler -> game_handler_end": {
+          "p50": 0.00439,
+          "p90": 0.01181,
+          "p95": 0.01519,
+          "p99": 0.02512,
+          "max": 4.280902,
+          "min": 0.001489,
+          "n": 4218,
+          "mean": 0.00833414129919393
+        },
+        "game_handler_end -> gate_down": {
+          "p50": 1.33928,
+          "p90": 27.36048,
+          "p95": 70.041129,
+          "p99": 412.560009,
+          "max": 1020.574491,
+          "min": 1.107313,
+          "n": 4218,
+          "mean": 16.22557451517307
+        },
+        "gate_down -> gate_queue": {
+          "p50": 0.203712,
+          "p90": 3.247661,
+          "p95": 8.044445,
+          "p99": 348.987709,
+          "max": 1096.30318,
+          "min": 0.00499,
+          "n": 4218,
+          "mean": 11.09279274158369
+        },
+        "gate_queue -> bot_receive": {
+          "p50": 2.435339,
+          "p90": 16.860537,
+          "p95": 30.612796,
+          "p99": 143.404448,
+          "max": 939.137201,
+          "min": -0.28402,
+          "n": 4218,
+          "mean": 9.897567793266951
+        },
+        "bot_receive -> bot_decode": {
+          "p50": 0.006029,
+          "p90": 0.019749,
+          "p95": 0.030759,
+          "p99": 0.069773,
+          "max": 4.945929,
+          "min": 0.001849,
+          "n": 4218,
+          "mean": 0.022466823376007587
+        },
+        "bot_decode -> bot_complete": {
+          "p50": 0.00149,
+          "p90": 0.00243,
+          "p95": 0.006979,
+          "p99": 0.019349,
+          "max": 4.176225,
+          "min": 0.000899,
+          "n": 4218,
+          "mean": 0.007952720483641536
+        },
+        "gate_span": {
+          "p50": 1.35808,
+          "p90": 55.559574,
+          "p95": 109.683897,
+          "p99": 810.758,
+          "max": 1525.683748,
+          "min": 0.132529,
+          "n": 4218,
+          "mean": 31.67128567899478
+        },
+        "outside_gate_span": {
+          "p50": 5.405701,
+          "p90": 62.700568,
+          "p95": 149.095067,
+          "p99": 367.983486,
+          "max": 1074.913827,
+          "min": 0.131624,
+          "n": 4218,
+          "mean": 29.369254749407304
+        },
+        "game_span": {
+          "p50": 0.088318,
+          "p90": 2.317716,
+          "p95": 6.091073,
+          "p99": 17.673421,
+          "max": 38.633355,
+          "min": 0.006749,
+          "n": 4218,
+          "mean": 1.0884936268373637
+        },
+        "gate_game_transit_and_dispatch": {
+          "p50": 0.504493,
+          "p90": 43.143573,
+          "p95": 84.347039,
+          "p99": 428.434469,
+          "max": 1137.127371,
+          "min": 0.104711,
+          "n": 4218,
+          "mean": 19.471642444286392
+        },
+        "native_push_return": {
+          "p50": 0.002639,
+          "p90": 0.013999,
+          "p95": 0.022967,
+          "p99": 0.053164,
+          "max": 81.591611,
+          "min": 0.00101,
+          "n": 4218,
+          "mean": 0.0799237927927928
+        },
+        "total": {
+          "p50": 8.042033,
+          "p90": 108.15691,
+          "p95": 365.602618,
+          "p99": 1191.101213,
+          "max": 1672.684384,
+          "min": 0.339992,
+          "n": 4218,
+          "mean": 61.04054042840209
+        },
+        "callback_wait": {
+          "p50": 0.009109,
+          "p90": 1.583601,
+          "p95": 2.57294,
+          "p99": 5.525452,
+          "max": 39.354013,
+          "min": 0.002349,
+          "n": 4218,
+          "mean": 0.47982227453769555
+        }
+      },
+      "slowDominant": {
+        "game_handler_end -> gate_down": 192,
+        "bot_send -> gate_receive": 174,
+        "gate_queue -> bot_receive": 92,
+        "gate_down -> gate_queue": 77,
+        "gate_dispatch -> game_route": 73,
+        "bot_submit -> bot_send": 142,
+        "game_route -> game_handler": 6
+      }
+    },
+    "30-180": {
+      "samples": 21432,
+      "slow": 98,
+      "stats": {
+        "bot_submit -> bot_send": {
+          "p50": 0.391953,
+          "p90": 2.218975,
+          "p95": 3.071104,
+          "p99": 11.653247,
+          "max": 115.98333,
+          "min": 0.006539,
+          "n": 21432,
+          "mean": 1.0281595779208659
+        },
+        "bot_send -> gate_receive": {
+          "p50": 0.454182,
+          "p90": 1.801141,
+          "p95": 2.66213,
+          "p99": 10.146819,
+          "max": 29.079944,
+          "min": -0.12509,
+          "n": 21432,
+          "mean": 0.8782475561776782
+        },
+        "gate_receive -> gate_dispatch": {
+          "p50": 0.00396,
+          "p90": 0.019378,
+          "p95": 0.032818,
+          "p99": 0.188042,
+          "max": 7.238907,
+          "min": 0.00107,
+          "n": 21432,
+          "mean": 0.017031285460992907
+        },
+        "gate_dispatch -> game_route": {
+          "p50": -0.951081,
+          "p90": 2.844035,
+          "p95": 13.135256,
+          "p99": 31.528924,
+          "max": 53.31247,
+          "min": -1.140757,
+          "n": 21432,
+          "mean": 0.8024426379712579
+        },
+        "game_route -> game_handler": {
+          "p50": 0.100306,
+          "p90": 1.301745,
+          "p95": 6.066163,
+          "p99": 20.582672,
+          "max": 35.009775,
+          "min": 0.003491,
+          "n": 21432,
+          "mean": 1.0994158558230682
+        },
+        "game_handler -> game_handler_end": {
+          "p50": 0.00413,
+          "p90": 0.01104,
+          "p95": 0.01456,
+          "p99": 0.029148,
+          "max": 21.73888,
+          "min": 0.00172,
+          "n": 21432,
+          "mean": 0.01184550933184024
+        },
+        "game_handler_end -> gate_down": {
+          "p50": 1.262951,
+          "p90": 2.207371,
+          "p95": 3.51138,
+          "p99": 9.01205,
+          "max": 23.336464,
+          "min": 1.081033,
+          "n": 21432,
+          "mean": 1.6535928480776407
+        },
+        "gate_down -> gate_queue": {
+          "p50": 0.075853,
+          "p90": 0.871914,
+          "p95": 1.405362,
+          "p99": 3.198367,
+          "max": 18.561455,
+          "min": 0.004399,
+          "n": 21432,
+          "mean": 0.321464862028742
+        },
+        "gate_queue -> bot_receive": {
+          "p50": 0.879089,
+          "p90": 7.401957,
+          "p95": 9.481655,
+          "p99": 20.229201,
+          "max": 67.490308,
+          "min": -0.280816,
+          "n": 21432,
+          "mean": 2.6623205942515864
+        },
+        "bot_receive -> bot_decode": {
+          "p50": 0.004769,
+          "p90": 0.0139,
+          "p95": 0.01871,
+          "p99": 0.125707,
+          "max": 18.968837,
+          "min": 0.00152,
+          "n": 21432,
+          "mean": 0.023064986282194846
+        },
+        "bot_decode -> bot_complete": {
+          "p50": 0.00145,
+          "p90": 0.0026,
+          "p95": 0.006499,
+          "p99": 0.018108,
+          "max": 6.267406,
+          "min": 0.00089,
+          "n": 21432,
+          "mean": 0.008420623740201569
+        },
+        "gate_span": {
+          "p50": 0.815147,
+          "p90": 10.269287,
+          "p95": 25.247877,
+          "p99": 47.127403,
+          "max": 67.845377,
+          "min": 0.127979,
+          "n": 21432,
+          "mean": 3.9057929986935425
+        },
+        "outside_gate_span": {
+          "p50": 2.747472,
+          "p90": 10.83332,
+          "p95": 13.307118,
+          "p99": 25.998073,
+          "max": 128.696977,
+          "min": 0.122115,
+          "n": 21432,
+          "mean": 4.600213338372527
+        },
+        "game_span": {
+          "p50": 0.107138,
+          "p90": 1.320824,
+          "p95": 6.081972,
+          "p99": 20.641661,
+          "max": 35.012845,
+          "min": 0.005611,
+          "n": 21432,
+          "mean": 1.1112613651549086
+        },
+        "gate_game_transit_and_dispatch": {
+          "p50": 0.338221,
+          "p90": 6.331519,
+          "p95": 15.811496,
+          "p99": 34.759156,
+          "max": 56.267416,
+          "min": 0.10479,
+          "n": 21432,
+          "mean": 2.456035486048899
+        },
+        "native_push_return": {
+          "p50": 0.00228,
+          "p90": 0.008768,
+          "p95": 0.013968,
+          "p99": 0.031935,
+          "max": 9.43739,
+          "min": 0.00103,
+          "n": 21432,
+          "mean": 0.007039390117581187
+        },
+        "total": {
+          "p50": 5.209903,
+          "p90": 19.839352,
+          "p95": 29.642169,
+          "p99": 53.001679,
+          "max": 161.99479,
+          "min": 0.281793,
+          "n": 21432,
+          "mean": 8.506006337066069
+        },
+        "callback_wait": {
+          "p50": 0.00703,
+          "p90": 0.92547,
+          "p95": 2.259209,
+          "p99": 3.168382,
+          "max": 21.819224,
+          "min": 0.00196,
+          "n": 21432,
+          "mean": 0.26386560638297873
+        }
+      },
+      "slowDominant": {
+        "gate_dispatch -> game_route": 41,
+        "bot_submit -> bot_send": 4,
+        "gate_queue -> bot_receive": 50,
+        "game_route -> game_handler": 3
+      }
+    }
+  },
+  "baselineRebuildMatches": {
+    "server": "622027b02f43faf1382b98fce5d881c67f34ea498b1c52ec7ced4c521eb0cf53",
+    "txbench": "661e9998f014618f36c8672efa6df5de50249b66c87305e0acba047da0e59971"
+  },
+  "diagnosticFilesSHA256": {
+    "txgame_server_services_gate_downlink.go": "7394855b468141e7ef4a23c603e332c91eff1ba3ea8d2dc407005c846a296ec0",
+    "trace_test.go": "5bf1ec20b21052375cbe5449443e893bf3ae5d65c297f7ab6cbe1fc4d1fc015a",
+    "txbot_modules_session_submit.go": "c764e197542732ca7386ea4a945dc7ba98bd2144dfdf06ada9675bc44a7efb18",
+    "timeline.py": "6ba15cf9f0c546ef471ac17744360d3f0b5646959ca6b5be26ad010eca398b55",
+    "txbot_internal_benchtrace_trace.go": "3279b0e290e9b30e08f98e3eda82fa99f26153af7cf1e8c80c5c28537c28900e",
+    "txgame_server_services_game_handler_role_system.go": "e5e8bca4ccdc879c22bb5738ba4e30aafdf3214ea75491fdfcd4fa3608fc69aa",
+    "build_overlay.py": "0f4741391ebf7f9be7f3c87f05d02ab5e39400c0a25b49b0f69af18f454d62c1",
+    "txgame_server_services_gate_control.go": "57dd624faaa3f8cbcb23a80874a6a09a2e513c3f3fdc2b26221ab2034daab577",
+    "txgame_server_services_game_binding.go": "7d279902302884c91da4b25409add4f5735837c410cfb53e6a0ab4b758d0781b",
+    "verify_remote.py": "069b58176311b78a746e31cecf197b2f06d7e5b06c49a264ac7e553e4960a929",
+    "document.py": "715ac40c291dfd582bab5630882bf961d7526025fb37d59cad1d705ee966399a",
+    "txgame_server_internal_benchtrace_trace.go": "2d3d6ed85e16a86384f0631298589b06a56c62263bdb5bfbf3b24874e24655d8",
+    "analyze.py": "6b53a965136243c4ba083c900aeca6946cc6c2165599498f4a4d8bcd7bb468a8",
+    "txbot_modules_session_session.go": "9178b8f1c1f7ea6214048a77e4ad89807312dacc76008b58c5a2687b5e0de1d7"
+  }
+}

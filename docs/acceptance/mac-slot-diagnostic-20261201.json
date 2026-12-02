@@ -1,0 +1,357 @@
+{
+  "runDirectory": "/var/folders/gq/xxck3g710bq4w3q85kq21jfm0000gn/T/txbot-sharded-s8qtn8ex",
+  "diagnosticDirectory": "/private/tmp/txbot-slot-diagnostic",
+  "manifest": {
+    "Version": 1,
+    "RunID": "txbot-sharded-s8qtn8ex",
+    "AccountPrefix": "debug:txbot-sharded-s8qtn8ex",
+    "LoginURL": "http://127.0.0.1:61662",
+    "ServerID": 1001,
+    "Start": "2026-12-01T02:11:41.012056+00:00",
+    "Sessions": 20,
+    "Seconds": 30,
+    "UpRate": 20,
+    "DownRate": 50,
+    "MaxPending": 8,
+    "TimeoutMS": 10000,
+    "CleanupMS": 10000,
+    "BufferBytes": 1048576,
+    "Build": {
+      "ClientSHA256": "dbc5c3239f71916d06be1c776f53f376a5a1707b412e7aa86138ac825835ad90",
+      "ServerSHA256": "e46b603a8fe0a7f88800bb740462f9c758105d89cd5aff40f2b404822e8baea8",
+      "Scenario": "txbench-alternate-v1"
+    },
+    "Shards": [
+      {
+        "ID": "client-0",
+        "First": 0,
+        "Count": 20
+      }
+    ]
+  },
+  "evidence": {
+    "status": "passed",
+    "kind": "formal-source-entry",
+    "scenario": "sharded",
+    "containers": {
+      "redis": {
+        "id": "4432cc73ba8e540cdbe029d10bf35705869ffc505877c02421e897e762e186ce",
+        "image": "redis:8.8",
+        "stopped": true
+      },
+      "mongo": {
+        "id": "7cdac8aa0b2c3b3166e7c6e22fb1cd9720f57beebbc3379b67f181b1455de843",
+        "image": "mongo:8.0",
+        "stopped": true
+      },
+      "nats": {
+        "id": "1bce56d66b2d02dc0181b2e99e1f3a7d9b4222b6ddf18101a20cf8fc8d44037b",
+        "image": "nats:2.14.6-alpine",
+        "stopped": true
+      },
+      "etcd": {
+        "id": "98781e8ee8efdb12eb2b59e17ad34cb37715922a261e03a6c7ab04a90629dbf4",
+        "image": "quay.io/coreos/etcd:v3.5.15",
+        "stopped": true
+      }
+    },
+    "processes": {
+      "game": {
+        "pid": 76820,
+        "exitCode": 0
+      },
+      "gate": {
+        "pid": 76821,
+        "exitCode": 0
+      },
+      "login": {
+        "pid": 76822,
+        "exitCode": 0
+      }
+    },
+    "buildTags": [
+      "txbench"
+    ],
+    "extraDownCount": "alternate",
+    "clientEntry": "cmd/txbench",
+    "serverSHA256": "e46b603a8fe0a7f88800bb740462f9c758105d89cd5aff40f2b404822e8baea8",
+    "txbenchSHA256": "dbc5c3239f71916d06be1c776f53f376a5a1707b412e7aa86138ac825835ad90",
+    "clients": {
+      "sharded": {
+        "exitCode": 0,
+        "orchestration": {
+          "status": "passed",
+          "clockScope": "same-host",
+          "processes": [
+            {
+              "shardID": "client-0",
+              "pid": 76824,
+              "exitCode": 0
+            }
+          ],
+          "problems": [],
+          "releasedAt": "2026-12-01T02:11:32.960407+00:00",
+          "forcedPIDs": [],
+          "summaryExitCode": 0
+        },
+        "summary": {
+          "Attempted": 12000,
+          "SendAccepted": 12000,
+          "NotSent": {
+            "aborted": 0
+          },
+          "Terminal": {
+            "success": 12000
+          },
+          "Version": 1,
+          "RunID": "txbot-sharded-s8qtn8ex",
+          "PlannedUp": 12000,
+          "PlannedDown": 30000,
+          "CompletedUp": 12000,
+          "CompletedDown": 30000,
+          "UnknownUp": 0,
+          "UnknownDown": 0,
+          "InWindow": 12000,
+          "InCleanup": 0,
+          "DownInWindow": 30000,
+          "DownInCleanup": 0,
+          "UpCompletion": 1,
+          "DownCompletion": 1,
+          "ClientPassed": true,
+          "Latency": {
+            "Schedule": {
+              "count": 12000,
+              "p99Us": 364,
+              "maxUs": 37247
+            },
+            "Send": {
+              "count": 12000,
+              "p99Us": 71,
+              "maxUs": 16031
+            },
+            "Response": {
+              "count": 12000,
+              "p99Us": 806,
+              "maxUs": 42655
+            },
+            "PlannedResponse": {
+              "count": 12000,
+              "p99Us": 1085,
+              "maxUs": 54431
+            },
+            "Invalid": 0
+          },
+          "Shards": [
+            {
+              "ID": "client-0",
+              "Status": "passed",
+              "Success": 12000,
+              "Down": 30000,
+              "Response": {
+                "count": 12000,
+                "p99Us": 806,
+                "maxUs": 42655
+              }
+            }
+          ],
+          "Problems": null,
+          "Scope": "client-only"
+        }
+      }
+    },
+    "profile": {
+      "sessions": 20,
+      "seconds": 30,
+      "shards": 1,
+      "upRate": 20,
+      "downRate": 50,
+      "gomaxprocsEnv": "auto"
+    }
+  },
+  "shardResult": {
+    "Version": 1,
+    "RunID": "txbot-sharded-s8qtn8ex",
+    "ManifestSHA256": "f5767ab51884726f06628a4d7297dc693cf5590b38f45cb7c5341ad8f62397d1",
+    "Shard": {
+      "ID": "client-0",
+      "First": 0,
+      "Count": 20
+    },
+    "Build": {
+      "ClientSHA256": "dbc5c3239f71916d06be1c776f53f376a5a1707b412e7aa86138ac825835ad90",
+      "ServerSHA256": "e46b603a8fe0a7f88800bb740462f9c758105d89cd5aff40f2b404822e8baea8",
+      "Scenario": "txbench-alternate-v1"
+    },
+    "ExitCode": 0,
+    "Status": "passed",
+    "Traffic": {
+      "closeDurationNs": 274858,
+      "PlannedUp": 12000,
+      "PlannedDown": 30000,
+      "Ready": 20,
+      "Gates": {
+        "ws://127.0.0.1:61663": 20
+      },
+      "Load": {
+        "runID": "txbot-sharded-s8qtn8ex",
+        "First": 0,
+        "Sessions": 20,
+        "PerSession": 600,
+        "Planned": 12000,
+        "Attempted": 12000,
+        "SendAccepted": 12000,
+        "Pending": 0,
+        "NotSent": {
+          "aborted": 0
+        },
+        "Terminal": {
+          "success": 12000
+        },
+        "InWindow": 12000,
+        "InCleanup": 0,
+        "DuplicateCompletion": 0,
+        "LateCompletion": 0,
+        "Finalized": true
+      },
+      "Latency": {
+        "Schedule": {
+          "count": 12000,
+          "p99Us": 364,
+          "maxUs": 37247
+        },
+        "Send": {
+          "count": 12000,
+          "p99Us": 71,
+          "maxUs": 16031
+        },
+        "Response": {
+          "count": 12000,
+          "p99Us": 806,
+          "maxUs": 42655
+        },
+        "PlannedResponse": {
+          "count": 12000,
+          "p99Us": 1085,
+          "maxUs": 54431
+        },
+        "Invalid": 0
+      },
+      "Notifications": 18000,
+      "Responses": 12000,
+      "DownInWindow": 30000,
+      "DownInCleanup": 0,
+      "Invalid": 0,
+      "BeyondDeadline": 0,
+      "UpCompletion": 1,
+      "DownCompletion": 1
+    }
+  },
+  "diagnosticEvents": null,
+  "traceSHA256": "4fbe1102e25f9f27f19f0e122a148389950a21f81b076d930bae98d52429675d",
+  "overlaySources": {
+    "window.go": "package load\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\"os\"\n\"encoding/json\"\n\"runtime/trace\"\n\t\"github.com/ngnl47/txbot/internal/bench/report\"\n\t\"sync\"\n\t\"time\"\n)\n\n// RunRange 每会话一个计划协程，Submit 不等待发送或响应；不追加补发。\n// 结束后由调用方等待请求收尾，再关闭会话和清算账本。\nfunc RunRange(ctx context.Context, p Plan, first, count int64, ledger *report.LoadLedger, submit func(Slot) error) error {\n\tif first < 0 || count <= 0 || first > p.Sessions || count > p.Sessions-first {\n\t\treturn fmt.Errorf(\"无效分片范围\")\n\t}\n\tf, err := os.Create(\"/private/tmp/txbot-slot-diagnostic/runtime.trace\")\n if err != nil { return err }; defer f.Close()\n if err := trace.Start(f); err != nil { return err }; defer trace.Stop()\n type missEvent struct { Session, Next, Count int64; PlannedNS, WaitStartNS, WakeNS, PrevSubmitStartNS, PrevSubmitEndNS int64; End bool }\n var events []missEvent\n var eventMu sync.Mutex\n defer func(){ b,_:=json.Marshal(events); fmt.Fprintln(os.Stderr,\"SLOT_DIAGNOSTIC\",string(b)) }()\n var wg sync.WaitGroup\n\tvar mu sync.Mutex\n\tvar firstErr error\n\trecord := func(err error) {\n\t\tif err != nil {\n\t\t\tmu.Lock()\n\t\t\tif firstErr == nil {\n\t\t\t\tfirstErr = err\n\t\t\t}\n\t\t\tmu.Unlock()\n\t\t}\n\t}\n\tfor id := first; id < first+count; id++ {\n\t\twg.Add(1)\n\t\tgo func(id int64) {\n\t\t\tdefer wg.Done()\n\t\t\tcursor, _ := p.Cursor(id)\n\t\t\tnext := int64(0)\n var prevStart, prevEnd int64\n\t\t\ttimer := time.NewTimer(0)\n\t\t\tdefer timer.Stop()\n\t\t\tfor next < p.PerSession {\n\t\t\t\twaitStart := time.Since(p.Start).Nanoseconds()\n timer.Reset(max(0, time.Until(p.At(id, next))))\n\t\t\t\tselect {\n\t\t\t\tcase <-ctx.Done():\n\t\t\t\t\trecord(ctx.Err())\n\t\t\t\t\treturn\n\t\t\t\tcase <-timer.C:\n\t\t\t\t}\n\t\t\t\twake := time.Now()\n missed, slot := cursor.Advance(wake)\n\t\t\t\tif missed > 0 {\n trace.Logf(ctx,\"missed_slot\",\"session=%d next=%d count=%d\",id,next,missed)\n eventMu.Lock(); events=append(events,missEvent{id,next,missed,p.At(id,next).Sub(p.Start).Nanoseconds(),waitStart,wake.Sub(p.Start).Nanoseconds(),prevStart,prevEnd,!wake.Before(p.Start.Add(p.Duration))}); eventMu.Unlock()\n\t\t\t\t\tif err := ledger.Skip(id, next, missed, report.Missed); err != nil {\n\t\t\t\t\t\trecord(err)\n\t\t\t\t\t\treturn\n\t\t\t\t\t}\n\t\t\t\t\tnext += missed\n\t\t\t\t}\n\t\t\t\tif slot != nil {\n\t\t\t\t\tprevStart=time.Since(p.Start).Nanoseconds()\n trace.WithRegion(ctx,\"submit\",func(){record(submit(*slot))})\n prevEnd=time.Since(p.Start).Nanoseconds()\n\t\t\t\t\tnext = slot.Ordinal + 1\n\t\t\t\t}\n\t\t\t}\n\t\t}(id)\n\t}\n\twg.Wait()\n\t// 最后一条计划在窗口末尾之前，仍等到统一正式窗口终点。\n\tif delay := time.Until(p.Start.Add(p.Duration)); delay > 0 {\n\t\ttimer := time.NewTimer(delay)\n\t\tdefer timer.Stop()\n\t\tselect {\n\t\tcase <-timer.C:\n\t\tcase <-ctx.Done():\n\t\t\trecord(ctx.Err())\n\t\t}\n\t}\n\treturn firstErr\n}\n",
+    "dispatch.go": "package load\n\nimport (\n\t\"context\"\n\t\"errors\"\n\"os\"\n\"fmt\"\n\t\"time\"\n\n\t\"github.com/ngnl47/txbot/gen/cmd\"\n\t\"github.com/ngnl47/txbot/internal/bench/report\"\n\t\"github.com/ngnl47/txbot/modules/session\"\n)\n\n// Dispatcher 只将已到期槽位交给现有 session；不持有第二套请求表或网络循环。\n// ReportError 接收统计契约错误，必须非阻塞且支持并发；业务结果进入 Ledger。\ntype Dispatcher struct {\n\tSession     *session.Session\n\tLedger      *report.LoadLedger\n\tReportError func(error)\n\tObserve     func(Slot, session.Update)\n}\n\nfunc (d *Dispatcher) Submit(ctx context.Context, slot Slot, name string, body any) error {\n\ta, err := d.Ledger.Begin(slot.Session, slot.Ordinal, slot.At, time.Now())\n\tif errors.Is(err, report.ErrWindowEnded) {\n fmt.Fprintf(os.Stderr,\"DISPATCH_WINDOW_ENDED session=%d ordinal=%d\\n\",slot.Session,slot.Ordinal)\n\t\treturn d.Ledger.Skip(slot.Session, slot.Ordinal, 1, report.Missed)\n\t}\n\tif err != nil {\n\t\treturn err\n\t}\n\trecord := func(err error) {\n\t\tif err != nil {\n\t\t\td.ReportError(err)\n\t\t}\n\t}\n\terr = d.Session.Submit(ctx, name, body, func(e session.Update) {\n\t\tif d.Observe != nil {\n\t\t\td.Observe(slot, e)\n\t\t}\n\t\tif e.Phase == session.SendReturned {\n\t\t\tif e.Err == nil {\n\t\t\t\trecord(d.Ledger.Sent(a, e.At))\n\t\t\t}\n\t\t\treturn\n\t\t}\n\t\tif !e.Attempted {\n\t\t\trecord(d.Ledger.Reject(a, notSent(e.Err)))\n\t\t\treturn\n\t\t}\n\t\toutcome := report.Success\n\t\tswitch {\n\t\tcase e.Err == nil:\n\t\tcase errors.Is(e.Err, context.DeadlineExceeded):\n\t\t\toutcome = report.Timeout\n\t\tcase errors.Is(e.Err, context.Canceled), errors.Is(e.Err, session.ErrClosed):\n\t\t\toutcome = report.Canceled\n\t\tdefault:\n\t\t\tif _, ok := e.Value.(*cmd.System_Error); ok {\n\t\t\t\toutcome = report.BusinessError\n\t\t\t} else {\n\t\t\t\toutcome = report.SendUnknown\n\t\t\t}\n\t\t}\n\t\trecord(d.Ledger.Finish(a, outcome, e.At))\n\t})\n\tif err != nil {\n\t\treturn errors.Join(err, d.Ledger.Reject(a, notSent(err)))\n\t}\n\treturn nil\n}\nfunc notSent(err error) report.NotSentReason {\n\tswitch {\n\tcase errors.Is(err, session.ErrPendingFull):\n\t\treturn report.PendingFull\n\tcase errors.Is(err, session.ErrDisconnected), errors.Is(err, session.ErrRejected), errors.Is(err, session.ErrSessionEnded):\n\t\treturn report.Unavailable\n\tcase errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded), errors.Is(err, session.ErrClosed):\n\t\treturn report.Aborted\n\tdefault:\n\t\treturn report.AdmissionError\n\t}\n}\n"
+  },
+  "traceAnalysis": {
+    "regions": 12000,
+    "workers": 20,
+    "perWorker": [
+      600,
+      600,
+      600,
+      600,
+      600,
+      600,
+      600,
+      600,
+      600,
+      600,
+      600,
+      600,
+      600,
+      600,
+      600,
+      600,
+      600,
+      600,
+      600,
+      600
+    ],
+    "maxSubmitUs": 14235.904,
+    "maxWorkerRunnableUs": 16336.96,
+    "topLate": [
+      {
+        "waitEnteredBeforeDueUs": 49676.73,
+        "session": 1,
+        "goid": 255,
+        "ordinal": 158,
+        "submitLatenessUs": 37264.646,
+        "timerReadyLatenessUs": 37121.286,
+        "readyToSubmitUs": 143.36
+      },
+      {
+        "waitEnteredBeforeDueUs": 49739.898,
+        "session": 3,
+        "goid": 257,
+        "ordinal": 158,
+        "submitLatenessUs": 32984.198,
+        "timerReadyLatenessUs": 32882.054,
+        "readyToSubmitUs": 102.144
+      },
+      {
+        "waitEnteredBeforeDueUs": 49761.882,
+        "session": 4,
+        "goid": 258,
+        "ordinal": 158,
+        "submitLatenessUs": 30535.27,
+        "timerReadyLatenessUs": 30382.95,
+        "readyToSubmitUs": 152.32
+      },
+      {
+        "waitEnteredBeforeDueUs": 49804.154,
+        "session": 5,
+        "goid": 259,
+        "ordinal": 158,
+        "submitLatenessUs": 28048.07,
+        "timerReadyLatenessUs": 27883.718,
+        "readyToSubmitUs": 164.352
+      },
+      {
+        "waitEnteredBeforeDueUs": 49657.242,
+        "session": 0,
+        "goid": 254,
+        "ordinal": 158,
+        "submitLatenessUs": 27713.382,
+        "timerReadyLatenessUs": 11373.862,
+        "readyToSubmitUs": 16339.52
+      },
+      {
+        "waitEnteredBeforeDueUs": 49717.786,
+        "session": 6,
+        "goid": 260,
+        "ordinal": 158,
+        "submitLatenessUs": 25560.55,
+        "timerReadyLatenessUs": 25384.614,
+        "readyToSubmitUs": 175.936
+      },
+      {
+        "waitEnteredBeforeDueUs": 49698.682,
+        "session": 7,
+        "goid": 261,
+        "ordinal": 158,
+        "submitLatenessUs": 23070.662,
+        "timerReadyLatenessUs": 22885.51,
+        "readyToSubmitUs": 185.152
+      },
+      {
+        "waitEnteredBeforeDueUs": 49812.634,
+        "session": 8,
+        "goid": 262,
+        "ordinal": 158,
+        "submitLatenessUs": 19785.83,
+        "timerReadyLatenessUs": 19622.95,
+        "readyToSubmitUs": 162.88
+      }
+    ]
+  }
+}

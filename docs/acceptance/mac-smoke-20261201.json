@@ -1,0 +1,255 @@
+{
+  "sourceDirectory": "/var/folders/gq/xxck3g710bq4w3q85kq21jfm0000gn/T/txbot-sharded-sr3p9gx7",
+  "manifest": {
+    "Version": 1,
+    "RunID": "txbot-sharded-sr3p9gx7",
+    "AccountPrefix": "debug:txbot-sharded-sr3p9gx7",
+    "LoginURL": "http://127.0.0.1:61478",
+    "ServerID": 1001,
+    "Start": "2026-12-01T02:07:42.716290+00:00",
+    "Sessions": 20,
+    "Seconds": 30,
+    "UpRate": 20,
+    "DownRate": 50,
+    "MaxPending": 8,
+    "TimeoutMS": 10000,
+    "CleanupMS": 10000,
+    "BufferBytes": 1048576,
+    "Build": {
+      "ClientSHA256": "12ac624df1ac70750d9fd79912eb43a2a941e22746d105c9bc8ee78ec768f195",
+      "ServerSHA256": "e46b603a8fe0a7f88800bb740462f9c758105d89cd5aff40f2b404822e8baea8",
+      "Scenario": "txbench-alternate-v1"
+    },
+    "Shards": [
+      {
+        "ID": "client-0",
+        "First": 0,
+        "Count": 20
+      }
+    ]
+  },
+  "evidence": {
+    "status": "failed",
+    "kind": "formal-source-entry",
+    "scenario": "sharded",
+    "containers": {
+      "redis": {
+        "id": "16cbec85dc7663b4e33c50aeff58792cadd67332143955287dd1dafbe5aac627",
+        "image": "redis:8.8",
+        "stopped": true
+      },
+      "mongo": {
+        "id": "ec613125d3d9a6a2084df2f3cb0613820f2a9473dbe88666a1631ce5ad47f525",
+        "image": "mongo:8.0",
+        "stopped": true
+      },
+      "nats": {
+        "id": "f41dc89f3ae21929f7dab5f0117155b2b71d3afb3624d8d0360f70d60b55057e",
+        "image": "nats:2.14.6-alpine",
+        "stopped": true
+      },
+      "etcd": {
+        "id": "a0e1cfebf6234887a816c781a3da6b191679c3013b8ed216dc0effdd96055daf",
+        "image": "quay.io/coreos/etcd:v3.5.15",
+        "stopped": true
+      }
+    },
+    "processes": {
+      "game": {
+        "pid": 76477,
+        "exitCode": 0
+      },
+      "gate": {
+        "pid": 76478,
+        "exitCode": 0
+      },
+      "login": {
+        "pid": 76479,
+        "exitCode": 0
+      }
+    },
+    "buildTags": [
+      "txbench"
+    ],
+    "extraDownCount": "alternate",
+    "clientEntry": "cmd/txbench",
+    "serverSHA256": "e46b603a8fe0a7f88800bb740462f9c758105d89cd5aff40f2b404822e8baea8",
+    "txbenchSHA256": "12ac624df1ac70750d9fd79912eb43a2a941e22746d105c9bc8ee78ec768f195",
+    "clients": {
+      "sharded": {
+        "exitCode": 1,
+        "orchestration": {
+          "status": "failed",
+          "clockScope": "same-host",
+          "processes": [
+            {
+              "shardID": "client-0",
+              "pid": 76484,
+              "exitCode": 1
+            }
+          ],
+          "problems": [],
+          "releasedAt": "2026-12-01T02:07:34.744881+00:00",
+          "forcedPIDs": [],
+          "summaryExitCode": 1
+        },
+        "summary": {
+          "Attempted": 11985,
+          "SendAccepted": 11985,
+          "NotSent": {
+            "aborted": 0,
+            "missed_slot": 15
+          },
+          "Terminal": {
+            "success": 11985
+          },
+          "Version": 1,
+          "RunID": "txbot-sharded-sr3p9gx7",
+          "PlannedUp": 12000,
+          "PlannedDown": 30000,
+          "CompletedUp": 11985,
+          "CompletedDown": 29967,
+          "UnknownUp": 0,
+          "UnknownDown": 0,
+          "InWindow": 11985,
+          "InCleanup": 0,
+          "DownInWindow": 29967,
+          "DownInCleanup": 0,
+          "UpCompletion": 0.99875,
+          "DownCompletion": 0.9989,
+          "ClientPassed": false,
+          "Latency": {
+            "Schedule": {
+              "count": 11985,
+              "p99Us": 366,
+              "maxUs": 49823
+            },
+            "Send": {
+              "count": 11985,
+              "p99Us": 69,
+              "maxUs": 6723
+            },
+            "Response": {
+              "count": 11985,
+              "p99Us": 1045,
+              "maxUs": 84927
+            },
+            "PlannedResponse": {
+              "count": 11985,
+              "p99Us": 1294,
+              "maxUs": 85119
+            },
+            "Invalid": 0
+          },
+          "Shards": [
+            {
+              "ID": "client-0",
+              "Status": "failed",
+              "Success": 11985,
+              "Down": 29967,
+              "Response": {
+                "count": 11985,
+                "p99Us": 1045,
+                "maxUs": 84927
+              }
+            }
+          ],
+          "Problems": [
+            "client-0: 未达客户端阈值或异常退出"
+          ],
+          "Scope": "client-only"
+        }
+      }
+    },
+    "profile": {
+      "sessions": 20,
+      "seconds": 30,
+      "shards": 1,
+      "upRate": 20,
+      "downRate": 50,
+      "gomaxprocsEnv": "auto"
+    },
+    "error": "分片验收失败，见 sharded.log"
+  },
+  "shardResult": {
+    "Error": "未达到完成率、零丢弃或 P99 阈值\n存在未发送计划",
+    "Version": 1,
+    "RunID": "txbot-sharded-sr3p9gx7",
+    "ManifestSHA256": "0db4dda26d75a7d1474b65eb4b5e39d21ac6aa830fb2eaa9a9a8169d3febe03d",
+    "Shard": {
+      "ID": "client-0",
+      "First": 0,
+      "Count": 20
+    },
+    "Build": {
+      "ClientSHA256": "12ac624df1ac70750d9fd79912eb43a2a941e22746d105c9bc8ee78ec768f195",
+      "ServerSHA256": "e46b603a8fe0a7f88800bb740462f9c758105d89cd5aff40f2b404822e8baea8",
+      "Scenario": "txbench-alternate-v1"
+    },
+    "ExitCode": 1,
+    "Status": "failed",
+    "Traffic": {
+      "closeDurationNs": 389127,
+      "PlannedUp": 12000,
+      "PlannedDown": 30000,
+      "Ready": 20,
+      "Gates": {
+        "ws://127.0.0.1:61479": 20
+      },
+      "Load": {
+        "runID": "txbot-sharded-sr3p9gx7",
+        "First": 0,
+        "Sessions": 20,
+        "PerSession": 600,
+        "Planned": 12000,
+        "Attempted": 11985,
+        "SendAccepted": 11985,
+        "Pending": 0,
+        "NotSent": {
+          "aborted": 0,
+          "missed_slot": 15
+        },
+        "Terminal": {
+          "success": 11985
+        },
+        "InWindow": 11985,
+        "InCleanup": 0,
+        "DuplicateCompletion": 0,
+        "LateCompletion": 0,
+        "Finalized": true
+      },
+      "Latency": {
+        "Schedule": {
+          "count": 11985,
+          "p99Us": 366,
+          "maxUs": 49823
+        },
+        "Send": {
+          "count": 11985,
+          "p99Us": 69,
+          "maxUs": 6723
+        },
+        "Response": {
+          "count": 11985,
+          "p99Us": 1045,
+          "maxUs": 84927
+        },
+        "PlannedResponse": {
+          "count": 11985,
+          "p99Us": 1294,
+          "maxUs": 85119
+        },
+        "Invalid": 0
+      },
+      "Notifications": 17982,
+      "Responses": 11985,
+      "DownInWindow": 29967,
+      "DownInCleanup": 0,
+      "Invalid": 0,
+      "BeyondDeadline": 0,
+      "UpCompletion": 0.99875,
+      "DownCompletion": 0.9989
+    }
+  },
+  "scope": "客户端有限冒烟；直方图桶留在原始临时目录，归档只保留计数与分位数摘要"
+}

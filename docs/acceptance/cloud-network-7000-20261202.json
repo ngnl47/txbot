@@ -1,0 +1,2360 @@
+{
+  "manifest": {
+    "Version": 1,
+    "RunID": "txbench-20261202T100516",
+    "AccountPrefix": "debug:txbench-20261202T100516",
+    "LoginURL": "http://172.21.16.3:9102",
+    "ServerID": 1001,
+    "Sessions": 7000,
+    "Seconds": 180,
+    "UpRate": 20,
+    "DownRate": 50,
+    "MaxPending": 8,
+    "TimeoutMS": 10000,
+    "CleanupMS": 10000,
+    "BufferBytes": 1048576,
+    "Build": {
+      "ClientSHA256": "661e9998f014618f36c8672efa6df5de50249b66c87305e0acba047da0e59971",
+      "ServerSHA256": "622027b02f43faf1382b98fce5d881c67f34ea498b1c52ec7ced4c521eb0cf53",
+      "Scenario": "txbench-alternate-v1"
+    },
+    "Shards": [
+      {
+        "ID": "client-a",
+        "First": 0,
+        "Count": 3500
+      },
+      {
+        "ID": "client-b",
+        "First": 3500,
+        "Count": 3500
+      }
+    ],
+    "Start": "2026-12-02T10:12:30.085046+00:00"
+  },
+  "evidence": {
+    "summary.json": "002f2063911301a1106694cc855fbc023413f6e153d66d16f36443efcb37f1b1",
+    "cloud-result.json": "9a50b570ee58aed4e8e85accf2c6e0c64a1981318d2c0ed6425349977769c734"
+  },
+  "summary.json": {
+    "NetworkStarted": 25200000,
+    "ExpectedDown": 63000000,
+    "CapacityWaits": 79493,
+    "SupplyRate": 1,
+    "LoadSatisfied": true,
+    "Attempted": 25200000,
+    "SendAccepted": 25200000,
+    "NotSent": {
+      "aborted": 0
+    },
+    "Terminal": {
+      "success": 25200000
+    },
+    "Version": 2,
+    "RunID": "txbench-20261202T100516",
+    "PlannedUp": 25200000,
+    "PlannedDown": 63000000,
+    "CompletedUp": 25200000,
+    "CompletedDown": 63000000,
+    "UnknownUp": 0,
+    "UnknownDown": 0,
+    "InWindow": 25200000,
+    "InCleanup": 0,
+    "DownInWindow": 63000000,
+    "DownInCleanup": 0,
+    "UpCompletion": 1,
+    "DownCompletion": 1,
+    "ClientPassed": false,
+    "Shards": [
+      {
+        "ID": "client-a",
+        "Status": "failed",
+        "Success": 12600000,
+        "Down": 31500000,
+        "Response": {
+          "count": 12600000,
+          "p99Us": 73215,
+          "maxUs": 1087487
+        }
+      },
+      {
+        "ID": "client-b",
+        "Status": "failed",
+        "Success": 12600000,
+        "Down": 31500000,
+        "Response": {
+          "count": 12600000,
+          "p99Us": 105215,
+          "maxUs": 1087487
+        }
+      }
+    ],
+    "Problems": [
+      "client-a: 未达客户端阈值或异常退出",
+      "client-b: 未达客户端阈值或异常退出"
+    ],
+    "Scope": "client-only"
+  },
+  "cloud-result.json": {
+    "status": "failed",
+    "problems": [
+      "发生器失败",
+      "分片汇总未通过"
+    ],
+    "serverEvidence": {
+      "status": "passed",
+      "scope": "Ping/Notify→Pong 已发请求严格闭合及 SID 邮箱裁剪；非逐队列计数",
+      "settled": [
+        {
+          "AckSubmitted": true,
+          "RunID": "txbench-20261202T100516",
+          "ManifestSHA256": "5e2e973e77ff0e727d2ba4734042512835058dd97b79c430e3d5cd354c3664a5",
+          "ShardID": "client-a",
+          "Sent": 12600000,
+          "Completed": 12600000,
+          "ExpectedDown": 31500000,
+          "ReceivedDown": 31500000,
+          "Invalid": 0,
+          "Pending": 0
+        },
+        {
+          "AckSubmitted": true,
+          "RunID": "txbench-20261202T100516",
+          "ManifestSHA256": "5e2e973e77ff0e727d2ba4734042512835058dd97b79c430e3d5cd354c3664a5",
+          "ShardID": "client-b",
+          "Sent": 12600000,
+          "Completed": 12600000,
+          "ExpectedDown": 31500000,
+          "ReceivedDown": 31500000,
+          "Invalid": 0,
+          "Pending": 0
+        }
+      ]
+    },
+    "gateMailboxBaseline": {
+      "gate": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 17500,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 3500
+      },
+      "gate-b": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 17500,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 3500
+      }
+    },
+    "mailboxBaseline": {
+      "tx_msgq_sessions": 7000,
+      "tx_msgq_backlog_messages": 0,
+      "tx_msgq_backlog_bytes": 0,
+      "tx_msgq_downlink_published_total{kind=\"session\"}": 35000,
+      "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+      "tx_msgq_replay_reclaimed_sessions_total": 0
+    },
+    "gateMailboxFinal": {
+      "gate": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 31517500,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 3500
+      },
+      "gate-b": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 31517500,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 3500
+      }
+    },
+    "mailboxFinal": {
+      "tx_msgq_sessions": 7000,
+      "tx_msgq_backlog_messages": 0,
+      "tx_msgq_backlog_bytes": 0,
+      "tx_msgq_downlink_published_total{kind=\"session\"}": 63035000,
+      "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+      "tx_msgq_replay_reclaimed_sessions_total": 0
+    }
+  },
+  "cpu": {
+    "bot-a/client-a": {
+      "samples": 180,
+      "meanCores": 5.031663333333333,
+      "maxCores": 5.53,
+      "maxRSSMiB": 446.7890625,
+      "meanWaitPercent": 0.0
+    },
+    "bot-b/client-b": {
+      "samples": 180,
+      "meanCores": 4.743559444444444,
+      "maxCores": 6.13,
+      "maxRSSMiB": 437.8125,
+      "meanWaitPercent": 0.0
+    },
+    "gate/gate": {
+      "samples": 180,
+      "meanCores": 4.273637222222222,
+      "maxCores": 6.71,
+      "maxRSSMiB": 415.2421875,
+      "meanWaitPercent": 1.571888888888889
+    },
+    "gate/login": {
+      "samples": 180,
+      "meanCores": 0.0009438888888888889,
+      "maxCores": 0.01,
+      "maxRSSMiB": 41.25,
+      "meanWaitPercent": 0.0
+    },
+    "gate-b/gate": {
+      "samples": 180,
+      "meanCores": 4.572051666666667,
+      "maxCores": 7.69,
+      "maxRSSMiB": 428.4921875,
+      "meanWaitPercent": 0.0
+    },
+    "game/game": {
+      "samples": 180,
+      "meanCores": 3.169935,
+      "maxCores": 3.74,
+      "maxRSSMiB": 904.1953125,
+      "meanWaitPercent": 0.0
+    }
+  },
+  "exits": {
+    "bot-a": {
+      "status": "failed",
+      "problems": [
+        "客户端非零退出"
+      ],
+      "forced": [],
+      "codes": {
+        "client-a": 1
+      }
+    },
+    "bot-b": {
+      "status": "failed",
+      "problems": [
+        "客户端非零退出"
+      ],
+      "forced": [],
+      "codes": {
+        "client-b": 1
+      }
+    },
+    "gate": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "gate": 0,
+        "login": 0
+      }
+    },
+    "gate-b": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "gate": 0
+      }
+    },
+    "game": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "game": 0
+      }
+    },
+    "deps": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "dependencies": 130
+      }
+    }
+  },
+  "network": {
+    "bot-a": {
+      "samples": 19,
+      "elapsedSeconds": 179.99999141693115,
+      "softnetDelta": {
+        "processed": 46080043,
+        "dropped": 0,
+        "timeSqueeze": 591
+      },
+      "interfaceDelta": {
+        "tx_errors": 0,
+        "rx_length_errors": 0,
+        "rx_packets": 46080065,
+        "tx_carrier_errors": 0,
+        "tx_dropped": 0,
+        "rx_missed_errors": 0,
+        "rx_over_errors": 0,
+        "tx_aborted_errors": 0,
+        "rx_crc_errors": 0,
+        "rx_frame_errors": 0,
+        "rx_nohandler": 0,
+        "tx_fifo_errors": 0,
+        "multicast": 0,
+        "tx_packets": 50298004,
+        "tx_window_errors": 0,
+        "rx_bytes": 5032655654,
+        "collisions": 0,
+        "rx_dropped": 0,
+        "tx_bytes": 4575781716,
+        "tx_heartbeat_errors": 0,
+        "rx_fifo_errors": 0,
+        "rx_errors": 0,
+        "tx_compressed": 0,
+        "rx_compressed": 0
+      },
+      "socketSnapshots": {
+        "ss-150.json": {
+          "->172.21.16.3:9000": {
+            "sockets": 2418,
+            "recvQ": 11194,
+            "sendQ": 42853,
+            "retrans": 62060,
+            "bytesRetrans": 1919841,
+            "dsackDups": 62060,
+            "rcvSpaceRange": [
+              64386.0,
+              64590.0
+            ],
+            "rttMsRange": [
+              0.424,
+              8.531
+            ]
+          },
+          "->172.21.16.11:9000": {
+            "sockets": 1082,
+            "recvQ": 3582,
+            "sendQ": 19421,
+            "retrans": 31526,
+            "bytesRetrans": 980535,
+            "dsackDups": 31526,
+            "rcvSpaceRange": [
+              64386.0,
+              64511.0
+            ],
+            "rttMsRange": [
+              0.389,
+              8.439
+            ]
+          },
+          "internal/169.254.0.55": {
+            "sockets": 2,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              171521.0
+            ],
+            "rttMsRange": [
+              28.314,
+              48.633
+            ]
+          },
+          "internal/169.254.0.138": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              14600.0
+            ],
+            "rttMsRange": [
+              9.327,
+              9.327
+            ]
+          }
+        },
+        "ss-30.json": {
+          "->172.21.16.3:9000": {
+            "sockets": 2418,
+            "recvQ": 635973,
+            "sendQ": 25119,
+            "retrans": 14850,
+            "bytesRetrans": 452494,
+            "dsackDups": 14850,
+            "rcvSpaceRange": [
+              64386.0,
+              64504.0
+            ],
+            "rttMsRange": [
+              1.198,
+              35.096
+            ]
+          },
+          "->172.21.16.11:9000": {
+            "sockets": 1082,
+            "recvQ": 27633,
+            "sendQ": 574,
+            "retrans": 10660,
+            "bytesRetrans": 331858,
+            "dsackDups": 10660,
+            "rcvSpaceRange": [
+              64386.0,
+              64511.0
+            ],
+            "rttMsRange": [
+              0.636,
+              9.987
+            ]
+          },
+          "internal/169.254.0.55": {
+            "sockets": 2,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              171521.0
+            ],
+            "rttMsRange": [
+              28.35,
+              48.891
+            ]
+          },
+          "internal/169.254.0.138": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              14600.0
+            ],
+            "rttMsRange": [
+              9.291,
+              9.291
+            ]
+          }
+        },
+        "ss-90.json": {
+          "->172.21.16.3:9000": {
+            "sockets": 2418,
+            "recvQ": 47068,
+            "sendQ": 6007,
+            "retrans": 38004,
+            "bytesRetrans": 1173056,
+            "dsackDups": 38004,
+            "rcvSpaceRange": [
+              64386.0,
+              64517.0
+            ],
+            "rttMsRange": [
+              1.341,
+              7.435
+            ]
+          },
+          "->172.21.16.11:9000": {
+            "sockets": 1082,
+            "recvQ": 19095,
+            "sendQ": 2876,
+            "retrans": 21377,
+            "bytesRetrans": 665482,
+            "dsackDups": 21377,
+            "rcvSpaceRange": [
+              64386.0,
+              64511.0
+            ],
+            "rttMsRange": [
+              0.855,
+              6.264
+            ]
+          },
+          "internal/172.21.16.17": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14480.0,
+              14480.0
+            ],
+            "rttMsRange": [
+              0.526,
+              0.526
+            ]
+          },
+          "internal/169.254.0.55": {
+            "sockets": 2,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              171521.0
+            ],
+            "rttMsRange": [
+              28.322,
+              48.299
+            ]
+          },
+          "internal/169.254.0.138": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              14600.0
+            ],
+            "rttMsRange": [
+              9.327,
+              9.327
+            ]
+          }
+        }
+      },
+      "sha256": {
+        "tcpdump.log": "ec1c234880d773165ae847243ee71f5630225e6a8c97d082921f3cef7229d65d",
+        "counters.jsonl": "6777da22c4c97018b452597555fb894028bf2528cc2df4002bfbf027b11f5c70",
+        "capture-exit.json": "308ff628557ee746650bd863398cb756cd79eaf52a75fa7fc44015f5e0f37f2f",
+        "ss-150.json": "1f8be1e83f8b34ff78a1b21eb0c9d4227aec52284e934f082d929b84e05f1934",
+        "ethtool-after.json": "4f6a5cda5f95b6f43f8e23320a95d57299083ff0088cef2d80ab2c9fac6816b3",
+        "tcp-headers.txt": "518e9d2d9fb8adf3f925c51321bb9a4ba489e84cdf4a580d0abb333e71d6bf80",
+        "ss-30.json": "5281bab96d1ba5ed89c5777c0888b6d5deed1f2f976da84ce0efe147ec3150fe",
+        "ethtool-before.json": "eb341e7d447483f5362cc112086c1e3d51deefbf25defdbd622124519ed94642",
+        "complete.json": "db526a06c2dd5133c3a58f9f1bdbae8bff26171171a6ae0e0b4fd2f3592e742c",
+        "ss-90.json": "36e967f615d965c1457349254bcf5cbd8f03cebbf46d27494791e05c98249098",
+        "initial.json": "b98b25c27a93860a39f42ecd91f796132cf061c391d8992eb72d92d289438135"
+      },
+      "counterDelta": {
+        "Tcp.RetransSegs": 112021,
+        "Tcp.OutSegs": 50185932,
+        "TcpExt.TCPLossProbes": 108015,
+        "TcpExt.TCPDSACKRecv": 112021,
+        "TcpExt.TCPDSACKOldSent": 1178409,
+        "TcpExt.TCPLossProbeRecovery": 0,
+        "TcpExt.TCPFastRetrans": 4009,
+        "TcpExt.TCPTimeouts": 0,
+        "TcpExt.TCPBacklogDrop": 0,
+        "TcpExt.TCPRcvQDrop": 0,
+        "TcpExt.TCPToZeroWindowAdv": 0,
+        "TcpExt.TCPMemoryPressures": 0,
+        "Ip.InDiscards": 0,
+        "Ip.OutDiscards": 0
+      }
+    },
+    "bot-b": {
+      "samples": 19,
+      "elapsedSeconds": 180.00000023841858,
+      "softnetDelta": {
+        "processed": 45639905,
+        "dropped": 0,
+        "timeSqueeze": 318
+      },
+      "interfaceDelta": {
+        "tx_errors": 0,
+        "rx_length_errors": 0,
+        "rx_packets": 45639932,
+        "tx_carrier_errors": 0,
+        "tx_dropped": 0,
+        "rx_missed_errors": 0,
+        "rx_over_errors": 0,
+        "tx_aborted_errors": 0,
+        "rx_crc_errors": 0,
+        "rx_frame_errors": 0,
+        "rx_nohandler": 0,
+        "tx_fifo_errors": 0,
+        "multicast": 0,
+        "tx_packets": 50488632,
+        "tx_window_errors": 0,
+        "rx_bytes": 4977128428,
+        "collisions": 0,
+        "rx_dropped": 0,
+        "tx_bytes": 4566411230,
+        "tx_heartbeat_errors": 0,
+        "rx_fifo_errors": 0,
+        "rx_errors": 0,
+        "tx_compressed": 0,
+        "rx_compressed": 0
+      },
+      "socketSnapshots": {
+        "ss-150.json": {
+          "->172.21.16.3:9000": {
+            "sockets": 1082,
+            "recvQ": 5935,
+            "sendQ": 17985,
+            "retrans": 26729,
+            "bytesRetrans": 827176,
+            "dsackDups": 26729,
+            "rcvSpaceRange": [
+              64386.0,
+              64511.0
+            ],
+            "rttMsRange": [
+              0.513,
+              7.54
+            ]
+          },
+          "->172.21.16.11:9000": {
+            "sockets": 2418,
+            "recvQ": 15941,
+            "sendQ": 45578,
+            "retrans": 73424,
+            "bytesRetrans": 2272160,
+            "dsackDups": 73424,
+            "rcvSpaceRange": [
+              64386.0,
+              64517.0
+            ],
+            "rttMsRange": [
+              0.48,
+              8.935
+            ]
+          },
+          "internal/169.254.0.55": {
+            "sockets": 2,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              181815.0
+            ],
+            "rttMsRange": [
+              44.218,
+              44.52
+            ]
+          },
+          "internal/169.254.0.138": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              14600.0
+            ],
+            "rttMsRange": [
+              9.09,
+              9.09
+            ]
+          }
+        },
+        "ss-30.json": {
+          "->172.21.16.3:9000": {
+            "sockets": 1082,
+            "recvQ": 23223,
+            "sendQ": 33362,
+            "retrans": 5661,
+            "bytesRetrans": 175236,
+            "dsackDups": 5661,
+            "rcvSpaceRange": [
+              64386.0,
+              64511.0
+            ],
+            "rttMsRange": [
+              0.851,
+              32.529
+            ]
+          },
+          "->172.21.16.11:9000": {
+            "sockets": 2418,
+            "recvQ": 15687,
+            "sendQ": 2222,
+            "retrans": 23727,
+            "bytesRetrans": 733277,
+            "dsackDups": 23727,
+            "rcvSpaceRange": [
+              64386.0,
+              64504.0
+            ],
+            "rttMsRange": [
+              0.436,
+              9.99
+            ]
+          },
+          "internal/169.254.0.55": {
+            "sockets": 2,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              181815.0
+            ],
+            "rttMsRange": [
+              43.934,
+              44.581
+            ]
+          },
+          "internal/169.254.0.138": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              14600.0
+            ],
+            "rttMsRange": [
+              9.064,
+              9.064
+            ]
+          }
+        },
+        "ss-90.json": {
+          "->172.21.16.3:9000": {
+            "sockets": 1082,
+            "recvQ": 3894,
+            "sendQ": 2322,
+            "retrans": 15712,
+            "bytesRetrans": 486513,
+            "dsackDups": 15712,
+            "rcvSpaceRange": [
+              64386.0,
+              64511.0
+            ],
+            "rttMsRange": [
+              1.403,
+              7.773
+            ]
+          },
+          "->172.21.16.11:9000": {
+            "sockets": 2418,
+            "recvQ": 8090,
+            "sendQ": 8314,
+            "retrans": 49174,
+            "bytesRetrans": 1521474,
+            "dsackDups": 49174,
+            "rcvSpaceRange": [
+              64386.0,
+              64504.0
+            ],
+            "rttMsRange": [
+              0.84,
+              7.45
+            ]
+          },
+          "internal/169.254.0.55": {
+            "sockets": 2,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              181815.0
+            ],
+            "rttMsRange": [
+              43.753,
+              45.037
+            ]
+          },
+          "internal/169.254.0.138": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              14600.0
+            ],
+            "rttMsRange": [
+              9.064,
+              9.064
+            ]
+          }
+        }
+      },
+      "sha256": {
+        "counters.jsonl": "389ee1d3552806510584a974a6d3f3da6e6756961d5563503348eaae0fb3274d",
+        "ss-150.json": "32184f19257a44dc6747b03a3096c3fe02bf120e57ca95dd34c19f46be0511ad",
+        "ethtool-after.json": "c3a432a27ab57b9356a0fc1a893cad4fb2001902a442faeab249e82b3638d36e",
+        "ss-30.json": "8752a72a1ea7caa48b443d3bf46d94843e143a1b4f70e4a2c1eb63612d6fda6c",
+        "ethtool-before.json": "b59ed47cb3491218c988eb00a7e2b914b19e8bf4f65be76394e5beab33ed3a87",
+        "complete.json": "75bb33ee5f3be9b11c25ce14165ac0b801b7754f5ae103286a413291fd1c0965",
+        "ss-90.json": "8f95d610858c97b24bad34e1d87bec8a3f860be34a2fd548e5e55ecfc439d1f3",
+        "initial.json": "c179dcf6aa979a9df62bed4b587cac94680a6660862ca93456ac5aea9d362df0"
+      },
+      "counterDelta": {
+        "Tcp.RetransSegs": 115812,
+        "Tcp.OutSegs": 50372435,
+        "TcpExt.TCPLossProbes": 115816,
+        "TcpExt.TCPDSACKRecv": 115812,
+        "TcpExt.TCPDSACKOldSent": 825791,
+        "TcpExt.TCPLossProbeRecovery": 0,
+        "TcpExt.TCPFastRetrans": 0,
+        "TcpExt.TCPTimeouts": 0,
+        "TcpExt.TCPBacklogDrop": 0,
+        "TcpExt.TCPRcvQDrop": 0,
+        "TcpExt.TCPToZeroWindowAdv": 0,
+        "TcpExt.TCPMemoryPressures": 0,
+        "Ip.InDiscards": 0,
+        "Ip.OutDiscards": 0
+      }
+    },
+    "gate": {
+      "samples": 19,
+      "elapsedSeconds": 180.00001120567322,
+      "softnetDelta": {
+        "processed": 67908182,
+        "dropped": 0,
+        "timeSqueeze": 1531
+      },
+      "interfaceDelta": {
+        "tx_errors": 0,
+        "rx_length_errors": 0,
+        "rx_packets": 67942184,
+        "tx_carrier_errors": 0,
+        "tx_dropped": 0,
+        "rx_missed_errors": 0,
+        "rx_over_errors": 0,
+        "tx_aborted_errors": 0,
+        "rx_crc_errors": 0,
+        "rx_frame_errors": 0,
+        "rx_nohandler": 0,
+        "tx_fifo_errors": 0,
+        "multicast": 0,
+        "tx_packets": 62318617,
+        "tx_window_errors": 0,
+        "rx_bytes": 7667025997,
+        "collisions": 0,
+        "rx_dropped": 0,
+        "tx_bytes": 6841691502,
+        "tx_heartbeat_errors": 0,
+        "rx_fifo_errors": 0,
+        "rx_errors": 0,
+        "tx_compressed": 0,
+        "rx_compressed": 0
+      },
+      "socketSnapshots": {
+        "ss-150.json": {
+          "9000->172.21.16.4": {
+            "sockets": 2418,
+            "recvQ": 4052,
+            "sendQ": 12485,
+            "retrans": 670342,
+            "bytesRetrans": 48931980,
+            "dsackDups": 670339,
+            "rcvSpaceRange": [
+              65347.0,
+              65888.0
+            ],
+            "rttMsRange": [
+              0.286,
+              6.489
+            ]
+          },
+          "9000->172.21.16.12": {
+            "sockets": 1082,
+            "recvQ": 2249,
+            "sendQ": 6459,
+            "retrans": 222574,
+            "bytesRetrans": 16247290,
+            "dsackDups": 222574,
+            "rcvSpaceRange": [
+              65347.0,
+              65439.0
+            ],
+            "rttMsRange": [
+              0.489,
+              6.059
+            ]
+          },
+          "internal/172.21.16.17": {
+            "sockets": 12,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14480.0,
+              81900.0
+            ],
+            "rttMsRange": [
+              0.105,
+              5.312
+            ]
+          },
+          "internal/172.21.16.13": {
+            "sockets": 6,
+            "recvQ": 0,
+            "sendQ": 35223,
+            "retrans": 1180,
+            "bytesRetrans": 79662,
+            "dsackDups": 1180,
+            "rcvSpaceRange": [
+              14480.0,
+              64902.0
+            ],
+            "rttMsRange": [
+              0.507,
+              2.71
+            ]
+          },
+          "internal/169.254.0.55": {
+            "sockets": 2,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              170837.0
+            ],
+            "rttMsRange": [
+              37.687,
+              50.645
+            ]
+          },
+          "internal/169.254.0.138": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              14600.0
+            ],
+            "rttMsRange": [
+              5.815,
+              5.815
+            ]
+          },
+          "internal/[::ffff:172.21.16.13]": {
+            "sockets": 5,
+            "recvQ": 66960,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              131788.0,
+              895075.0
+            ],
+            "rttMsRange": [
+              0.091,
+              0.095
+            ]
+          }
+        },
+        "ss-30.json": {
+          "9000->172.21.16.4": {
+            "sockets": 2418,
+            "recvQ": 55021,
+            "sendQ": 71737,
+            "retrans": 162150,
+            "bytesRetrans": 11835978,
+            "dsackDups": 162148,
+            "rcvSpaceRange": [
+              14480.0,
+              14480.0
+            ],
+            "rttMsRange": [
+              0.332,
+              8.614
+            ]
+          },
+          "9000->172.21.16.12": {
+            "sockets": 1082,
+            "recvQ": 49587,
+            "sendQ": 8815,
+            "retrans": 51238,
+            "bytesRetrans": 3740068,
+            "dsackDups": 51238,
+            "rcvSpaceRange": [
+              14480.0,
+              14480.0
+            ],
+            "rttMsRange": [
+              0.207,
+              6.74
+            ]
+          },
+          "internal/172.21.16.17": {
+            "sockets": 12,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14480.0,
+              81900.0
+            ],
+            "rttMsRange": [
+              0.105,
+              5.312
+            ]
+          },
+          "internal/172.21.16.13": {
+            "sockets": 6,
+            "recvQ": 0,
+            "sendQ": 885,
+            "retrans": 246,
+            "bytesRetrans": 18117,
+            "dsackDups": 246,
+            "rcvSpaceRange": [
+              14480.0,
+              64902.0
+            ],
+            "rttMsRange": [
+              0.118,
+              0.683
+            ]
+          },
+          "internal/169.254.0.55": {
+            "sockets": 2,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              170837.0
+            ],
+            "rttMsRange": [
+              37.452,
+              51.432
+            ]
+          },
+          "internal/169.254.0.138": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              14600.0
+            ],
+            "rttMsRange": [
+              5.824,
+              5.824
+            ]
+          },
+          "internal/[::ffff:172.21.16.13]": {
+            "sockets": 5,
+            "recvQ": 655358,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              131788.0,
+              895075.0
+            ],
+            "rttMsRange": [
+              0.091,
+              0.095
+            ]
+          }
+        },
+        "ss-90.json": {
+          "9000->172.21.16.4": {
+            "sockets": 2418,
+            "recvQ": 1386,
+            "sendQ": 46298,
+            "retrans": 424141,
+            "bytesRetrans": 30960249,
+            "dsackDups": 424141,
+            "rcvSpaceRange": [
+              65347.0,
+              65439.0
+            ],
+            "rttMsRange": [
+              0.734,
+              7.685
+            ]
+          },
+          "9000->172.21.16.12": {
+            "sockets": 1082,
+            "recvQ": 520,
+            "sendQ": 3110,
+            "retrans": 139833,
+            "bytesRetrans": 10207350,
+            "dsackDups": 139833,
+            "rcvSpaceRange": [
+              65347.0,
+              65439.0
+            ],
+            "rttMsRange": [
+              0.369,
+              6.055
+            ]
+          },
+          "internal/172.21.16.17": {
+            "sockets": 12,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14480.0,
+              81900.0
+            ],
+            "rttMsRange": [
+              0.105,
+              5.312
+            ]
+          },
+          "internal/172.21.16.13": {
+            "sockets": 6,
+            "recvQ": 0,
+            "sendQ": 944,
+            "retrans": 661,
+            "bytesRetrans": 47617,
+            "dsackDups": 661,
+            "rcvSpaceRange": [
+              14480.0,
+              64902.0
+            ],
+            "rttMsRange": [
+              0.113,
+              0.683
+            ]
+          },
+          "internal/169.254.0.55": {
+            "sockets": 2,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              170837.0
+            ],
+            "rttMsRange": [
+              37.521,
+              53.512
+            ]
+          },
+          "internal/169.254.0.138": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              14600.0
+            ],
+            "rttMsRange": [
+              5.824,
+              5.824
+            ]
+          },
+          "internal/[::ffff:172.21.16.13]": {
+            "sockets": 5,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              131788.0,
+              895075.0
+            ],
+            "rttMsRange": [
+              0.091,
+              0.095
+            ]
+          }
+        }
+      },
+      "sha256": {
+        "tcpdump.log": "27c69cd504ad89d9186d79621b866cc86d5da91ff3ec441f23c5c8167df1b6c7",
+        "counters.jsonl": "f110413457e84eae1fa9f6f7ee63ddeea41c76dac93238bf66709817f433ec1a",
+        "capture-exit.json": "308ff628557ee746650bd863398cb756cd79eaf52a75fa7fc44015f5e0f37f2f",
+        "ss-150.json": "188dc91b621d9f96d20ee2e6908c6e98fd3bb8129e6a1124ca8b8ff3e66eefc5",
+        "ethtool-after.json": "fedb3d5f8c22f5878ebc85a84458b4de3cadf6dd88f203e05edaa31656638bbb",
+        "tcp-headers.txt": "cd2aac44c26454110b755f8dbd3464859539545a6fafa1e65e0e3954c9745d26",
+        "ss-30.json": "023130ffe41a9b4b5aca8b91064e77d36cbff7899be3cf9b95cdfef08cd1decb",
+        "ethtool-before.json": "70b2af3d6cc4349f814b86ee0925d0dec350ec0473498bc21f82eabef6823d48",
+        "complete.json": "c186fe3701ab182cceb8446f87c32d93e440a2b5b538c666cda28ebf08267463",
+        "ss-90.json": "b3c3bb82e61df1de7b113456b0ae9797b4a0fdf93f95c8ebddc59b4ffd4e1812",
+        "initial.json": "8a983d5b75d2e4a32576ce2cab2813628401c417f5e30e9bd5633b901f65b64c"
+      },
+      "counterDelta": {
+        "Tcp.RetransSegs": 1066876,
+        "Tcp.OutSegs": 61258474,
+        "TcpExt.TCPLossProbes": 1066596,
+        "TcpExt.TCPDSACKRecv": 1066481,
+        "TcpExt.TCPDSACKOldSent": 108595,
+        "TcpExt.TCPLossProbeRecovery": 3,
+        "TcpExt.TCPFastRetrans": 410,
+        "TcpExt.TCPTimeouts": 0,
+        "TcpExt.TCPBacklogDrop": 0,
+        "TcpExt.TCPRcvQDrop": 0,
+        "TcpExt.TCPToZeroWindowAdv": 0,
+        "TcpExt.TCPMemoryPressures": 0,
+        "Ip.InDiscards": 0,
+        "Ip.OutDiscards": 0
+      }
+    },
+    "gate-b": {
+      "samples": 19,
+      "elapsedSeconds": 180.0000011920929,
+      "softnetDelta": {
+        "processed": 67617690,
+        "dropped": 0,
+        "timeSqueeze": 1384
+      },
+      "interfaceDelta": {
+        "tx_errors": 0,
+        "rx_length_errors": 0,
+        "rx_packets": 67660219,
+        "tx_carrier_errors": 0,
+        "tx_dropped": 0,
+        "rx_missed_errors": 0,
+        "rx_over_errors": 0,
+        "tx_aborted_errors": 0,
+        "rx_crc_errors": 0,
+        "rx_frame_errors": 0,
+        "rx_nohandler": 0,
+        "tx_fifo_errors": 0,
+        "multicast": 0,
+        "tx_packets": 60892684,
+        "tx_window_errors": 0,
+        "rx_bytes": 7640706859,
+        "collisions": 0,
+        "rx_dropped": 0,
+        "tx_bytes": 6735642465,
+        "tx_heartbeat_errors": 0,
+        "rx_fifo_errors": 0,
+        "rx_errors": 0,
+        "tx_compressed": 0,
+        "rx_compressed": 0
+      },
+      "socketSnapshots": {
+        "ss-150.json": {
+          "9000->172.21.16.12": {
+            "sockets": 2418,
+            "recvQ": 3228,
+            "sendQ": 21484,
+            "retrans": 474076,
+            "bytesRetrans": 34605039,
+            "dsackDups": 474076,
+            "rcvSpaceRange": [
+              65348.0,
+              65472.0
+            ],
+            "rttMsRange": [
+              0.406,
+              6.071
+            ]
+          },
+          "9000->172.21.16.4": {
+            "sockets": 1082,
+            "recvQ": 1249,
+            "sendQ": 4738,
+            "retrans": 315951,
+            "bytesRetrans": 23062553,
+            "dsackDups": 315950,
+            "rcvSpaceRange": [
+              65348.0,
+              65842.0
+            ],
+            "rttMsRange": [
+              0.328,
+              5.829
+            ]
+          },
+          "internal/172.21.16.13": {
+            "sockets": 6,
+            "recvQ": 0,
+            "sendQ": 33158,
+            "retrans": 1184,
+            "bytesRetrans": 80834,
+            "dsackDups": 1184,
+            "rcvSpaceRange": [
+              14480.0,
+              65160.0
+            ],
+            "rttMsRange": [
+              0.468,
+              1.619
+            ]
+          },
+          "internal/169.254.0.55": {
+            "sockets": 2,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              171997.0
+            ],
+            "rttMsRange": [
+              39.08,
+              46.383
+            ]
+          },
+          "internal/172.21.16.17": {
+            "sockets": 6,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14480.0,
+              65078.0
+            ],
+            "rttMsRange": [
+              0.106,
+              0.187
+            ]
+          },
+          "internal/169.254.0.138": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              14600.0
+            ],
+            "rttMsRange": [
+              6.232,
+              6.232
+            ]
+          },
+          "internal/[::ffff:172.21.16.13]": {
+            "sockets": 5,
+            "recvQ": 97740,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              151520.0,
+              446540.0
+            ],
+            "rttMsRange": [
+              0.092,
+              0.103
+            ]
+          }
+        },
+        "ss-30.json": {
+          "9000->172.21.16.12": {
+            "sockets": 2418,
+            "recvQ": 326,
+            "sendQ": 14969,
+            "retrans": 109630,
+            "bytesRetrans": 8002512,
+            "dsackDups": 109630,
+            "rcvSpaceRange": [
+              14480.0,
+              14480.0
+            ],
+            "rttMsRange": [
+              0.23,
+              6.22
+            ]
+          },
+          "9000->172.21.16.4": {
+            "sockets": 1082,
+            "recvQ": 0,
+            "sendQ": 5345,
+            "retrans": 72476,
+            "bytesRetrans": 5290543,
+            "dsackDups": 72476,
+            "rcvSpaceRange": [
+              14480.0,
+              14480.0
+            ],
+            "rttMsRange": [
+              0.203,
+              4.962
+            ]
+          },
+          "internal/172.21.16.13": {
+            "sockets": 6,
+            "recvQ": 0,
+            "sendQ": 649,
+            "retrans": 220,
+            "bytesRetrans": 21531,
+            "dsackDups": 220,
+            "rcvSpaceRange": [
+              14480.0,
+              65160.0
+            ],
+            "rttMsRange": [
+              0.119,
+              0.708
+            ]
+          },
+          "internal/169.254.0.55": {
+            "sockets": 2,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              171997.0
+            ],
+            "rttMsRange": [
+              39.024,
+              45.918
+            ]
+          },
+          "internal/172.21.16.17": {
+            "sockets": 6,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14480.0,
+              65078.0
+            ],
+            "rttMsRange": [
+              0.106,
+              1.1
+            ]
+          },
+          "internal/169.254.0.138": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              14600.0
+            ],
+            "rttMsRange": [
+              6.227,
+              6.227
+            ]
+          },
+          "internal/[::ffff:172.21.16.13]": {
+            "sockets": 5,
+            "recvQ": 180,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              151520.0,
+              446540.0
+            ],
+            "rttMsRange": [
+              0.092,
+              0.103
+            ]
+          }
+        },
+        "ss-90.json": {
+          "9000->172.21.16.12": {
+            "sockets": 2418,
+            "recvQ": 1661,
+            "sendQ": 7580,
+            "retrans": 297522,
+            "bytesRetrans": 21717668,
+            "dsackDups": 297522,
+            "rcvSpaceRange": [
+              65348.0,
+              65472.0
+            ],
+            "rttMsRange": [
+              0.408,
+              6.678
+            ]
+          },
+          "9000->172.21.16.4": {
+            "sockets": 1082,
+            "recvQ": 590,
+            "sendQ": 19505,
+            "retrans": 197648,
+            "bytesRetrans": 14427244,
+            "dsackDups": 197647,
+            "rcvSpaceRange": [
+              65348.0,
+              65440.0
+            ],
+            "rttMsRange": [
+              0.604,
+              6.039
+            ]
+          },
+          "internal/172.21.16.13": {
+            "sockets": 6,
+            "recvQ": 0,
+            "sendQ": 472,
+            "retrans": 674,
+            "bytesRetrans": 49682,
+            "dsackDups": 674,
+            "rcvSpaceRange": [
+              14480.0,
+              65160.0
+            ],
+            "rttMsRange": [
+              0.117,
+              0.708
+            ]
+          },
+          "internal/169.254.0.55": {
+            "sockets": 2,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              171997.0
+            ],
+            "rttMsRange": [
+              38.91,
+              46.552
+            ]
+          },
+          "internal/172.21.16.17": {
+            "sockets": 6,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14480.0,
+              65078.0
+            ],
+            "rttMsRange": [
+              0.106,
+              0.37
+            ]
+          },
+          "internal/169.254.0.138": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              14600.0
+            ],
+            "rttMsRange": [
+              6.227,
+              6.227
+            ]
+          },
+          "internal/[::ffff:172.21.16.13]": {
+            "sockets": 5,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              151520.0,
+              446540.0
+            ],
+            "rttMsRange": [
+              0.092,
+              0.103
+            ]
+          }
+        }
+      },
+      "sha256": {
+        "counters.jsonl": "d2629eb29a07ee332ef84b77648da229c871b6ff913f863613b4211caeba8d3e",
+        "ss-150.json": "2f7252d2c6b7d1c403027cf6264707c0fa489d54d5723d6223ff54a58cc72e3d",
+        "ethtool-after.json": "58dcfc1b4c416332e1d7bcb6922c7dc4a5e42ab871ba4b460b0d667f263b730d",
+        "ss-30.json": "fc8784f88e78a79fb06ce59289c22b13f27525fe489ebd505d9a4204df1f6647",
+        "ethtool-before.json": "71bc4aad7ae2f1faf0c1ac6bc1bf568c77ebed0079ee812eb062e6b6e0707e6e",
+        "complete.json": "984ac0b03938ae28de3a152fe842c4ea5abf079c5d6d178cd16a2fa6371ce35b",
+        "ss-90.json": "79188f8a1d5a3aa36506ae80e1d88bbf79389795bd4b519084d5ec15f3b5ff23",
+        "initial.json": "d3929d29ccec375eb61b7950f6f9e586ec9c3e9a96803bb42fa651da8a4dbcf9"
+      },
+      "counterDelta": {
+        "Tcp.RetransSegs": 940573,
+        "Tcp.OutSegs": 59960295,
+        "TcpExt.TCPLossProbes": 940836,
+        "TcpExt.TCPDSACKRecv": 940571,
+        "TcpExt.TCPDSACKOldSent": 120068,
+        "TcpExt.TCPLossProbeRecovery": 2,
+        "TcpExt.TCPFastRetrans": 21,
+        "TcpExt.TCPTimeouts": 0,
+        "TcpExt.TCPBacklogDrop": 0,
+        "TcpExt.TCPRcvQDrop": 0,
+        "TcpExt.TCPToZeroWindowAdv": 0,
+        "TcpExt.TCPMemoryPressures": 0,
+        "Ip.InDiscards": 0,
+        "Ip.OutDiscards": 0
+      }
+    },
+    "game": {
+      "samples": 19,
+      "elapsedSeconds": 180.00000166893005,
+      "softnetDelta": {
+        "processed": 31519215,
+        "dropped": 0,
+        "timeSqueeze": 119
+      },
+      "interfaceDelta": {
+        "tx_errors": 0,
+        "rx_length_errors": 0,
+        "rx_packets": 31530516,
+        "tx_carrier_errors": 0,
+        "tx_dropped": 0,
+        "rx_missed_errors": 0,
+        "rx_over_errors": 0,
+        "tx_aborted_errors": 0,
+        "rx_crc_errors": 0,
+        "rx_frame_errors": 0,
+        "rx_nohandler": 0,
+        "tx_fifo_errors": 0,
+        "multicast": 0,
+        "tx_packets": 34753933,
+        "tx_window_errors": 0,
+        "rx_bytes": 3568447776,
+        "collisions": 0,
+        "rx_dropped": 0,
+        "tx_bytes": 6181091225,
+        "tx_heartbeat_errors": 0,
+        "rx_fifo_errors": 0,
+        "rx_errors": 0,
+        "tx_compressed": 0,
+        "rx_compressed": 0
+      },
+      "socketSnapshots": {
+        "ss-150.json": {
+          "internal/172.21.16.17": {
+            "sockets": 14,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14480.0,
+              123219.0
+            ],
+            "rttMsRange": [
+              0.082,
+              5.288
+            ]
+          },
+          "internal/172.21.16.3": {
+            "sockets": 5,
+            "recvQ": 0,
+            "sendQ": 381,
+            "retrans": 311,
+            "bytesRetrans": 70241,
+            "dsackDups": 311,
+            "rcvSpaceRange": [
+              14480.0,
+              14480.0
+            ],
+            "rttMsRange": [
+              0.114,
+              0.127
+            ]
+          },
+          "internal/169.254.0.55": {
+            "sockets": 2,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              217207.0
+            ],
+            "rttMsRange": [
+              38.297,
+              45.528
+            ]
+          },
+          "internal/172.21.16.11": {
+            "sockets": 5,
+            "recvQ": 0,
+            "sendQ": 381,
+            "retrans": 422,
+            "bytesRetrans": 112138,
+            "dsackDups": 422,
+            "rcvSpaceRange": [
+              14480.0,
+              14480.0
+            ],
+            "rttMsRange": [
+              0.096,
+              0.139
+            ]
+          },
+          "internal/169.254.0.138": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              14600.0
+            ],
+            "rttMsRange": [
+              9.043,
+              9.043
+            ]
+          },
+          "internal/172.21.16.13": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              65651.0,
+              65651.0
+            ],
+            "rttMsRange": [
+              0.815,
+              0.815
+            ]
+          },
+          "internal/[::ffff:172.21.16.3]": {
+            "sockets": 6,
+            "recvQ": 56463,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              65553.0,
+              141128.0
+            ],
+            "rttMsRange": [
+              0.125,
+              7.679
+            ]
+          },
+          "internal/[::ffff:172.21.16.11]": {
+            "sockets": 6,
+            "recvQ": 56699,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              65192.0,
+              135936.0
+            ],
+            "rttMsRange": [
+              0.125,
+              7.626
+            ]
+          },
+          "internal/[::ffff:172.21.16.13]": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              65722.0,
+              65722.0
+            ],
+            "rttMsRange": [
+              14.582,
+              14.582
+            ]
+          }
+        },
+        "ss-30.json": {
+          "internal/172.21.16.17": {
+            "sockets": 14,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14480.0,
+              123219.0
+            ],
+            "rttMsRange": [
+              0.088,
+              5.288
+            ]
+          },
+          "internal/172.21.16.3": {
+            "sockets": 5,
+            "recvQ": 0,
+            "sendQ": 485355,
+            "retrans": 127,
+            "bytesRetrans": 38437,
+            "dsackDups": 127,
+            "rcvSpaceRange": [
+              14480.0,
+              14480.0
+            ],
+            "rttMsRange": [
+              0.923,
+              6.253
+            ]
+          },
+          "internal/169.254.0.55": {
+            "sockets": 2,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              217207.0
+            ],
+            "rttMsRange": [
+              38.268,
+              47.125
+            ]
+          },
+          "internal/172.21.16.11": {
+            "sockets": 5,
+            "recvQ": 0,
+            "sendQ": 1080,
+            "retrans": 223,
+            "bytesRetrans": 78087,
+            "dsackDups": 223,
+            "rcvSpaceRange": [
+              14480.0,
+              14480.0
+            ],
+            "rttMsRange": [
+              0.162,
+              0.236
+            ]
+          },
+          "internal/169.254.0.138": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              14600.0
+            ],
+            "rttMsRange": [
+              9.317,
+              9.317
+            ]
+          },
+          "internal/172.21.16.13": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              65651.0,
+              65651.0
+            ],
+            "rttMsRange": [
+              0.815,
+              0.815
+            ]
+          },
+          "internal/[::ffff:172.21.16.3]": {
+            "sockets": 6,
+            "recvQ": 59,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              65553.0,
+              141128.0
+            ],
+            "rttMsRange": [
+              0.125,
+              7.679
+            ]
+          },
+          "internal/[::ffff:172.21.16.11]": {
+            "sockets": 6,
+            "recvQ": 354,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              65192.0,
+              135936.0
+            ],
+            "rttMsRange": [
+              0.125,
+              7.626
+            ]
+          },
+          "internal/[::ffff:172.21.16.13]": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              65722.0,
+              65722.0
+            ],
+            "rttMsRange": [
+              14.582,
+              14.582
+            ]
+          }
+        },
+        "ss-90.json": {
+          "internal/172.21.16.17": {
+            "sockets": 14,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14480.0,
+              123219.0
+            ],
+            "rttMsRange": [
+              0.08,
+              5.288
+            ]
+          },
+          "internal/172.21.16.3": {
+            "sockets": 5,
+            "recvQ": 0,
+            "sendQ": 4320,
+            "retrans": 216,
+            "bytesRetrans": 53644,
+            "dsackDups": 216,
+            "rcvSpaceRange": [
+              14480.0,
+              14480.0
+            ],
+            "rttMsRange": [
+              0.138,
+              0.201
+            ]
+          },
+          "internal/169.254.0.55": {
+            "sockets": 2,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              217207.0
+            ],
+            "rttMsRange": [
+              38.315,
+              46.313
+            ]
+          },
+          "internal/172.21.16.11": {
+            "sockets": 5,
+            "recvQ": 0,
+            "sendQ": 6173,
+            "retrans": 325,
+            "bytesRetrans": 95959,
+            "dsackDups": 325,
+            "rcvSpaceRange": [
+              14480.0,
+              14480.0
+            ],
+            "rttMsRange": [
+              0.131,
+              0.155
+            ]
+          },
+          "internal/169.254.0.138": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              14600.0,
+              14600.0
+            ],
+            "rttMsRange": [
+              9.043,
+              9.043
+            ]
+          },
+          "internal/172.21.16.13": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              65651.0,
+              65651.0
+            ],
+            "rttMsRange": [
+              0.815,
+              0.815
+            ]
+          },
+          "internal/[::ffff:172.21.16.3]": {
+            "sockets": 6,
+            "recvQ": 590,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              65553.0,
+              141128.0
+            ],
+            "rttMsRange": [
+              0.125,
+              7.679
+            ]
+          },
+          "internal/[::ffff:172.21.16.11]": {
+            "sockets": 6,
+            "recvQ": 59,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              65192.0,
+              135936.0
+            ],
+            "rttMsRange": [
+              0.125,
+              7.626
+            ]
+          },
+          "internal/[::ffff:172.21.16.13]": {
+            "sockets": 1,
+            "recvQ": 0,
+            "sendQ": 0,
+            "retrans": 0,
+            "bytesRetrans": 0,
+            "dsackDups": 0,
+            "rcvSpaceRange": [
+              65722.0,
+              65722.0
+            ],
+            "rttMsRange": [
+              14.582,
+              14.582
+            ]
+          }
+        }
+      },
+      "sha256": {
+        "counters.jsonl": "be22a421d9966b3214aa76b02b2b74da89c0efbc777a5630e71fc1f4ebf889c7",
+        "ss-150.json": "e0248a5e74c174bc13e3446269e071be4da0d1c00ee9e400d880861e14f62f6b",
+        "ethtool-after.json": "93687d407b4b92963314d6589d47f438afd07ab3a66b009489c9d6503e5736e8",
+        "ss-30.json": "a3cc60e010e8a49cd8b14fad3b1fd986cd8a34d07f63906246e7afb7f523f526",
+        "ethtool-before.json": "f49be01fdecdfd99b06b4edbdd30bd5379442312d15bffe5a2a1fd1de5f13382",
+        "complete.json": "e090c977aed7dbd058d9dfa2e1c82cff423b8129c78ce72b854147c132d70d7f",
+        "ss-90.json": "bc460ea2720ea7b35c75bc932ba5dec005e5230fb12160ba1c6d97b862f93645",
+        "initial.json": "660bf3d13d027071a51b37adcb6514d9055f8e405084dfe679161248dd974603"
+      },
+      "counterDelta": {
+        "Tcp.RetransSegs": 830,
+        "Tcp.OutSegs": 34843961,
+        "TcpExt.TCPLossProbes": 967,
+        "TcpExt.TCPDSACKRecv": 829,
+        "TcpExt.TCPDSACKOldSent": 2857,
+        "TcpExt.TCPLossProbeRecovery": 0,
+        "TcpExt.TCPFastRetrans": 60,
+        "TcpExt.TCPTimeouts": 0,
+        "TcpExt.TCPBacklogDrop": 0,
+        "TcpExt.TCPRcvQDrop": 0,
+        "TcpExt.TCPToZeroWindowAdv": 0,
+        "TcpExt.TCPMemoryPressures": 0,
+        "Ip.InDiscards": 0,
+        "Ip.OutDiscards": 0
+      }
+    }
+  },
+  "headers": {
+    "gatePackets": 17975,
+    "botPackets": 17948,
+    "unparsedLines": {
+      "gate": 1,
+      "bot": 1
+    },
+    "sampledDownStreams": 15,
+    "exactRepeatedSegments": 174,
+    "receiverSeenBeforeRepeatBy5ms": 106,
+    "repeatIntervalsMs": {
+      "min": 0.5588531494140625,
+      "median": 6.223440170288086,
+      "max": 10.729074478149414
+    },
+    "examples": [
+      {
+        "port": 47616,
+        "seq": [
+          1908582689,
+          1908582762
+        ],
+        "firstSend": 1796206413.242011,
+        "repeatSend": 1796206413.247624,
+        "repeatAfterMs": 5.612850189208984,
+        "firstReceiverSeen": 1796206413.242526,
+        "ackSeenAtGate": 1796206413.247703,
+        "receiverBeforeRepeatBy5ms": true
+      },
+      {
+        "port": 47616,
+        "seq": [
+          1908587396,
+          1908587469
+        ],
+        "firstSend": 1796206414.791342,
+        "repeatSend": 1796206414.799631,
+        "repeatAfterMs": 8.289098739624023,
+        "firstReceiverSeen": 1796206414.791876,
+        "ackSeenAtGate": 1796206414.79975,
+        "receiverBeforeRepeatBy5ms": true
+      },
+      {
+        "port": 39424,
+        "seq": [
+          2155895290,
+          2155895363
+        ],
+        "firstSend": 1796206410.294133,
+        "repeatSend": 1796206410.299648,
+        "repeatAfterMs": 5.515098571777344,
+        "firstReceiverSeen": 1796206410.294656,
+        "ackSeenAtGate": 1796206410.299814,
+        "receiverBeforeRepeatBy5ms": false
+      },
+      {
+        "port": 39424,
+        "seq": [
+          2155898133,
+          2155898206
+        ],
+        "firstSend": 1796206411.251196,
+        "repeatSend": 1796206411.258656,
+        "repeatAfterMs": 7.460117340087891,
+        "firstReceiverSeen": 1796206411.251691,
+        "ackSeenAtGate": 1796206411.258834,
+        "receiverBeforeRepeatBy5ms": true
+      },
+      {
+        "port": 39424,
+        "seq": [
+          2155904173,
+          2155904246
+        ],
+        "firstSend": 1796206413.241755,
+        "repeatSend": 1796206413.248626,
+        "repeatAfterMs": 6.87098503112793,
+        "firstReceiverSeen": 1796206413.242255,
+        "ackSeenAtGate": 1796206413.248719,
+        "receiverBeforeRepeatBy5ms": true
+      },
+      {
+        "port": 39424,
+        "seq": [
+          2155904350,
+          2155904423
+        ],
+        "firstSend": 1796206413.289614,
+        "repeatSend": 1796206413.297639,
+        "repeatAfterMs": 8.024930953979492,
+        "firstReceiverSeen": 1796206413.290114,
+        "ackSeenAtGate": 1796206413.297744,
+        "receiverBeforeRepeatBy5ms": true
+      },
+      {
+        "port": 39424,
+        "seq": [
+          2155905256,
+          2155905329
+        ],
+        "firstSend": 1796206413.586836,
+        "repeatSend": 1796206413.596639,
+        "repeatAfterMs": 9.802818298339844,
+        "firstReceiverSeen": 1796206413.587371,
+        "ackSeenAtGate": 1796206413.596772,
+        "receiverBeforeRepeatBy5ms": true
+      },
+      {
+        "port": 39424,
+        "seq": [
+          2155909609,
+          2155909682
+        ],
+        "firstSend": 1796206415.053181,
+        "repeatSend": 1796206415.058625,
+        "repeatAfterMs": 5.444049835205078,
+        "firstReceiverSeen": 1796206415.053693,
+        "ackSeenAtGate": 1796206415.058742,
+        "receiverBeforeRepeatBy5ms": false
+      },
+      {
+        "port": 39424,
+        "seq": [
+          2155914618,
+          2155914691
+        ],
+        "firstSend": 1796206416.690847,
+        "repeatSend": 1796206416.697632,
+        "repeatAfterMs": 6.785154342651367,
+        "firstReceiverSeen": 1796206416.69136,
+        "ackSeenAtGate": 1796206416.697742,
+        "receiverBeforeRepeatBy5ms": true
+      },
+      {
+        "port": 39424,
+        "seq": [
+          2155916555,
+          2155916628
+        ],
+        "firstSend": 1796206417.337591,
+        "repeatSend": 1796206417.343645,
+        "repeatAfterMs": 6.054162979125977,
+        "firstReceiverSeen": 1796206417.338088,
+        "ackSeenAtGate": 1796206417.343752,
+        "receiverBeforeRepeatBy5ms": true
+      }
+    ]
+  },
+  "headerDetail": {
+    "exactRepeatCount": 174,
+    "twoCopiesSeenAtReceiver": 174,
+    "ackAfterDuplicate": 167,
+    "receiverCopyGapMs": {
+      "min": 0.5099773406982422,
+      "median": 6.068587303161621,
+      "max": 10.709047317504883
+    },
+    "ackDelayAfterFirstReceiveMs": {
+      "min": 0.514984130859375,
+      "median": 6.052613258361816,
+      "max": 10.715961456298828
+    },
+    "examples": [
+      {
+        "port": 47616,
+        "seq": [
+          1908582689,
+          1908582762
+        ],
+        "firstSend": 1796206413.242011,
+        "repeatSend": 1796206413.247624,
+        "repeatAfterMs": 5.612850189208984,
+        "firstReceiverSeen": 1796206413.242526,
+        "ackSeenAtGate": 1796206413.247703,
+        "receiverBeforeRepeatBy5ms": true,
+        "receiverCopyGapMs": 5.570888519287109,
+        "ackDelayAfterFirstReceiveMs": 5.57398796081543,
+        "ackAfterDuplicate": true,
+        "ackAfterDuplicateMs": 0.0030994415283203125
+      },
+      {
+        "port": 47616,
+        "seq": [
+          1908587396,
+          1908587469
+        ],
+        "firstSend": 1796206414.791342,
+        "repeatSend": 1796206414.799631,
+        "repeatAfterMs": 8.289098739624023,
+        "firstReceiverSeen": 1796206414.791876,
+        "ackSeenAtGate": 1796206414.79975,
+        "receiverBeforeRepeatBy5ms": true,
+        "receiverCopyGapMs": 8.262872695922852,
+        "ackDelayAfterFirstReceiveMs": 8.270978927612305,
+        "ackAfterDuplicate": true,
+        "ackAfterDuplicateMs": 0.008106231689453125
+      }
+    ]
+  },
+  "responseMs": {
+    "p50": 5.043,
+    "p90": 20.479,
+    "p95": 31.695,
+    "p99": 84.351,
+    "max": 1087.487
+  },
+  "rawDirectory": "/private/tmp/txbench-cloud-20261202/netdiag-7000-evidence/run",
+  "captureContract": {
+    "filter": "IPv4 TCP between Gate A and bot A, port 9000, client port low 8 bits zero",
+    "seconds": 8,
+    "snapshotBytes": 54,
+    "format": "tcpdump text metadata, no payload/pcap",
+    "kernelDrops": {
+      "gate": 0,
+      "bot-a": 0
+    }
+  }
+}

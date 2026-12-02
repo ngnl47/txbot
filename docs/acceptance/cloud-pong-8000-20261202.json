@@ -1,0 +1,344 @@
+{
+  "manifest": {
+    "Version": 1,
+    "RunID": "txbench-20261202T092841",
+    "AccountPrefix": "debug:txbench-20261202T092841",
+    "LoginURL": "http://172.21.16.3:9102",
+    "ServerID": 1001,
+    "Sessions": 8000,
+    "Seconds": 180,
+    "UpRate": 20,
+    "DownRate": 20,
+    "MaxPending": 8,
+    "TimeoutMS": 10000,
+    "CleanupMS": 10000,
+    "BufferBytes": 1048576,
+    "Build": {
+      "ClientSHA256": "661e9998f014618f36c8672efa6df5de50249b66c87305e0acba047da0e59971",
+      "ServerSHA256": "622027b02f43faf1382b98fce5d881c67f34ea498b1c52ec7ced4c521eb0cf53",
+      "Scenario": "txbench-pong-v1"
+    },
+    "Shards": [
+      {
+        "ID": "client-a",
+        "First": 0,
+        "Count": 4000
+      },
+      {
+        "ID": "client-b",
+        "First": 4000,
+        "Count": 4000
+      }
+    ],
+    "Start": "2026-12-02T09:36:00.049042+00:00"
+  },
+  "evidence": {
+    "summary.json": "5c00eee6447314b6239b3922b85fe4082e17755868eb11e610ad0c95c1298169",
+    "cloud-result.json": "0fdfbde86c354d210dcda843a43979095e3c6a60975e063712d69acbbe97c9d0"
+  },
+  "summary.json": {
+    "NetworkStarted": 28800000,
+    "ExpectedDown": 28800000,
+    "CapacityWaits": 0,
+    "SupplyRate": 1,
+    "LoadSatisfied": true,
+    "Attempted": 28800000,
+    "SendAccepted": 28800000,
+    "NotSent": {
+      "aborted": 0
+    },
+    "Terminal": {
+      "success": 28800000
+    },
+    "Version": 2,
+    "RunID": "txbench-20261202T092841",
+    "PlannedUp": 28800000,
+    "PlannedDown": 28800000,
+    "CompletedUp": 28800000,
+    "CompletedDown": 28800000,
+    "UnknownUp": 0,
+    "UnknownDown": 0,
+    "InWindow": 28800000,
+    "InCleanup": 0,
+    "DownInWindow": 28800000,
+    "DownInCleanup": 0,
+    "UpCompletion": 1,
+    "DownCompletion": 1,
+    "ClientPassed": true,
+    "Shards": [
+      {
+        "ID": "client-a",
+        "Status": "passed",
+        "Success": 14400000,
+        "Down": 14400000,
+        "Response": {
+          "count": 14400000,
+          "p99Us": 44063,
+          "maxUs": 124607
+        }
+      },
+      {
+        "ID": "client-b",
+        "Status": "passed",
+        "Success": 14400000,
+        "Down": 14400000,
+        "Response": {
+          "count": 14400000,
+          "p99Us": 43455,
+          "maxUs": 97855
+        }
+      }
+    ],
+    "Problems": null,
+    "Scope": "client-only"
+  },
+  "cloud-result.json": {
+    "status": "passed",
+    "problems": [],
+    "serverEvidence": {
+      "status": "passed",
+      "scope": "Ping→Pong 已发请求严格闭合及 SID 邮箱裁剪；非逐队列计数",
+      "settled": [
+        {
+          "AckSubmitted": true,
+          "RunID": "txbench-20261202T092841",
+          "ManifestSHA256": "e52021a7e3c2de6746b04610b423ed83dbd59541d01e2bceb4c75f531c2badc7",
+          "ShardID": "client-a",
+          "Sent": 14400000,
+          "Completed": 14400000,
+          "ExpectedDown": 14400000,
+          "ReceivedDown": 14400000,
+          "Invalid": 0,
+          "Pending": 0
+        },
+        {
+          "AckSubmitted": true,
+          "RunID": "txbench-20261202T092841",
+          "ManifestSHA256": "e52021a7e3c2de6746b04610b423ed83dbd59541d01e2bceb4c75f531c2badc7",
+          "ShardID": "client-b",
+          "Sent": 14400000,
+          "Completed": 14400000,
+          "ExpectedDown": 14400000,
+          "ReceivedDown": 14400000,
+          "Invalid": 0,
+          "Pending": 0
+        }
+      ]
+    },
+    "gateMailboxBaseline": {
+      "gate": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 8000,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 4000
+      },
+      "gate-b": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 8000,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 4000
+      }
+    },
+    "mailboxBaseline": {
+      "tx_msgq_sessions": 8000,
+      "tx_msgq_backlog_messages": 0,
+      "tx_msgq_backlog_bytes": 0,
+      "tx_msgq_downlink_published_total{kind=\"session\"}": 16000,
+      "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+      "tx_msgq_replay_reclaimed_sessions_total": 0
+    },
+    "gateMailboxFinal": {
+      "gate": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 14408000,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 4000
+      },
+      "gate-b": {
+        "tx_msgq_backlog_bytes": 0,
+        "tx_msgq_backlog_messages": 0,
+        "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+        "tx_msgq_downlink_published_total{kind=\"session\"}": 14408000,
+        "tx_msgq_replay_reclaimed_sessions_total": 0,
+        "tx_msgq_sessions": 4000
+      }
+    },
+    "mailboxFinal": {
+      "tx_msgq_sessions": 8000,
+      "tx_msgq_backlog_messages": 0,
+      "tx_msgq_backlog_bytes": 0,
+      "tx_msgq_downlink_published_total{kind=\"session\"}": 28816000,
+      "tx_msgq_downlink_publish_errors_total{kind=\"session\"}": 0,
+      "tx_msgq_replay_reclaimed_sessions_total": 0
+    }
+  },
+  "cpu": {
+    "bot-a/client-a": {
+      "samples": 180,
+      "meanCores": 4.765031111111111,
+      "maxCores": 5.05,
+      "maxRSSMiB": 407.30078125,
+      "meanWaitPercent": 0.0
+    },
+    "bot-b/client-b": {
+      "samples": 180,
+      "meanCores": 4.5268894444444445,
+      "maxCores": 4.69,
+      "maxRSSMiB": 401.94921875,
+      "meanWaitPercent": 0.0
+    },
+    "gate/gate": {
+      "samples": 180,
+      "meanCores": 3.755526111111111,
+      "maxCores": 4.23,
+      "maxRSSMiB": 416.8203125,
+      "meanWaitPercent": 1.7222222222222223
+    },
+    "gate/login": {
+      "samples": 180,
+      "meanCores": 0.0008333333333333334,
+      "maxCores": 0.01,
+      "maxRSSMiB": 40.765625,
+      "meanWaitPercent": 0.0
+    },
+    "gate-b/gate": {
+      "samples": 180,
+      "meanCores": 3.945611111111111,
+      "maxCores": 5.11,
+      "maxRSSMiB": 417.40625,
+      "meanWaitPercent": 0.0
+    },
+    "game/game": {
+      "samples": 180,
+      "meanCores": 3.0162727777777776,
+      "maxCores": 3.31,
+      "maxRSSMiB": 997.77734375,
+      "meanWaitPercent": 0.0
+    }
+  },
+  "exits": {
+    "bot-a": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "client-a": 0
+      }
+    },
+    "bot-b": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "client-b": 0
+      }
+    },
+    "gate": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "gate": 0,
+        "login": 0
+      }
+    },
+    "gate-b": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "gate": 0
+      }
+    },
+    "game": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "game": 0
+      }
+    },
+    "deps": {
+      "status": "passed",
+      "problems": [],
+      "forced": [],
+      "codes": {
+        "dependencies": 130
+      }
+    }
+  },
+  "tcp": {
+    "bot-a": {
+      "inSegmentsPerSecond": 217967.01,
+      "outSegmentsPerSecond": 161461.06,
+      "retransmitsPerSecond": 0.02,
+      "retransmitsOverOutSegments": 1.2386887587632584e-07,
+      "sha256": "ab3c677c91d3f426b976964007d8df1f99c008aa168903229713776db350b6fb"
+    },
+    "bot-b": {
+      "inSegmentsPerSecond": 219328.5,
+      "outSegmentsPerSecond": 161396.58,
+      "retransmitsPerSecond": 0.0,
+      "retransmitsOverOutSegments": 0.0,
+      "sha256": "288e1c882edc2e3a46245361435ca70b5261f5973e295f86dd0e24f787c9ad6a"
+    },
+    "gate": {
+      "inSegmentsPerSecond": 274436.72,
+      "outSegmentsPerSecond": 324985.91,
+      "retransmitsPerSecond": 12.36,
+      "retransmitsOverOutSegments": 3.803241808237163e-05,
+      "sha256": "18f3d604175c826d1a8318b27a297470d4b0835545e470918dba444b2d8b6a31"
+    },
+    "gate-b": {
+      "inSegmentsPerSecond": 274403.54,
+      "outSegmentsPerSecond": 321137.5,
+      "retransmitsPerSecond": 16.02,
+      "retransmitsOverOutSegments": 4.988517379627106e-05,
+      "sha256": "759e4090ce141e795fb624d94d4823656af9565544d7078c49c1bace63700788"
+    },
+    "game": {
+      "inSegmentsPerSecond": 208974.33,
+      "outSegmentsPerSecond": 226260.09,
+      "retransmitsPerSecond": 3.1,
+      "retransmitsOverOutSegments": 1.3701046437310265e-05,
+      "sha256": "11fe7fe5ea8986cc33123c76d7db8b35e3e02adef571bc8bddf7bad67daaaf34"
+    }
+  },
+  "responseMs": {
+    "p50": 4.479,
+    "p90": 13.599,
+    "p95": 20.111,
+    "p99": 43.743,
+    "max": 124.607
+  },
+  "latencyMs": {
+    "schedule": {
+      "p50": 11.279,
+      "p90": 26.431,
+      "p95": 30.319,
+      "p99": 40.671,
+      "max": 137.983
+    },
+    "send": {
+      "p50": 0.427,
+      "p90": 2.051,
+      "p95": 2.793,
+      "p99": 9.863,
+      "max": 75.967
+    },
+    "plannedResponse": {
+      "p50": 19.135,
+      "p90": 31.679,
+      "p95": 39.999,
+      "p99": 58.591,
+      "max": 147.967
+    }
+  },
+  "rawDirectory": "/private/tmp/txbench-cloud-20261202/pong-8000-evidence/run"
+}
