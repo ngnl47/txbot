@@ -1,0 +1,414 @@
+{
+  "date": "2026-12-03",
+  "scope": "T2-B，未提交工作区，本地有限功能回归；无 KCP、云连接或压测",
+  "baselineCommits": {
+    "txbot": "2968b1d346c400dc01193a30ae2f81954d64ab8f",
+    "tx": "eebb3383595d035f63e5a716222891b8b66b07e2",
+    "txgame": "8f9e1ec0e6c3c8f63ac984951d76e63dfad9ae86",
+    "txgen": "b8ecc2a01650d7d231da8d9acf659b7d9f9b903d",
+    "due-for-tx": "a55dceb08c5be921b43f598bfcd02172e8217da8"
+  },
+  "sourceSHA256": {
+    "cmd/txbot/main.go": "c0678bcba2da995da0728b3d7beb90983ea8a269c1b62a7a1fea10baa34ac47d",
+    "cmd/txbot/stdio.go": "32722401a84d6040ae87eb586d1160a0e31acf1892bb23f2bafd5305c8a56a80",
+    "cmd/txbot/stdio_test.go": "82f778a64e16a88fa25a3ebc866820178e449ad2f62477f3e76167ef8ae82e37",
+    "internal/config/config.go": "d776552955867b2c26199e33fe5ee18c0d4f29e04b620e421a0c042b90f6e44c",
+    "internal/config/config_test.go": "0c115d7fc20fd445fe7544bde3d6a4b4f2d121433a481b688ef453579ddf97a2",
+    "internal/config/player.go": "1e6e7db059abf9f77237d5a50a23fbd084dc75b6f95b48a13422e445a4d56d80",
+    "internal/control/command.go": "f580a929a308e7644274d2c48fb8c38169d795c0a81b0345868a95a918e8b110",
+    "internal/control/command_test.go": "ee6cbe6bff00a21ccf85a90caf41529789812431cbe8393379e0536cdb301e56",
+    "internal/control/output.go": "531b4f10f17a9fdf5b4943b2eb2e162e3d9e0550247c6f01f7f864b21aa125eb",
+    "internal/control/output_test.go": "08563e1b3f5d22f169149f20da8e3fc5b503e58debd8d65ae65aba58b15fe567",
+    "internal/control/stdio.go": "b091b97855c0c4a247859182e6c6991ba8835500458213216492beee4764a06d",
+    "internal/control/stdio_test.go": "33f98577b2d55df5fffc712d1dedd1d63cc2a800cdbd6cd82f2b3e73b05aa9d6",
+    "tests/control-process.py": "0b7025f122367d2153fe75a20b0dd15e80bef62d81db5d45164ae5413d561008",
+    "tests/lobby-local.py": "65461b372bbdc3ae4f2b9fe99d2b7ceb038f4b91b19bd67150f2ba1c94a436ee"
+  },
+  "checks": [
+    {
+      "command": "go test ./... -timeout 60s",
+      "exitCode": 0
+    },
+    {
+      "command": "go test -race ./internal/control ./internal/app ./modules/player ./modules/session ./cmd/txbot -count=1 -timeout 90s",
+      "exitCode": 0
+    },
+    {
+      "command": "go vet ./cmd/txbot ./internal/control ./internal/config",
+      "exitCode": 0
+    },
+    {
+      "command": "GOOS=linux GOARCH=amd64 go build -o /private/tmp/txbot-t2b-linux ./cmd/txbot",
+      "exitCode": 0
+    },
+    {
+      "command": "python3 tests/lobby-local.py --scenario control",
+      "exitCode": 0
+    }
+  ],
+  "initialFailure": {
+    "reason": "--mode 与 Due 初始化参数冲突；改用 --run-mode，无兼容别名",
+    "evidence": {
+      "status": "failed",
+      "kind": "formal-source-entry",
+      "scenario": "control",
+      "containers": {
+        "redis": {
+          "id": "2b74158e33a8d85a284c258223c9d83e897e8943e3f89f6931a357820448f1cb",
+          "image": "redis:8.8",
+          "stopped": true
+        },
+        "mongo": {
+          "id": "3906cc803e661424cb6b0b312920127ff00e84fda6fdb6e7d341f827a5dc3cbd",
+          "image": "mongo:8.0",
+          "stopped": true
+        },
+        "nats": {
+          "id": "b5f039034dac91bfcbb28386255a4b84ac2991e8b941ea9e9bbaf4518a342295",
+          "image": "nats:2.14.6-alpine",
+          "stopped": true
+        },
+        "etcd": {
+          "id": "4c4045ab0d6a7cd5aef4182eeb49bca0ea67ed78cdf881d0d65a97e36536c110",
+          "image": "quay.io/coreos/etcd:v3.5.15",
+          "stopped": true
+        }
+      },
+      "processes": {
+        "game": {
+          "pid": 28503,
+          "exitCode": 0
+        },
+        "gate": {
+          "pid": 28504,
+          "exitCode": 0
+        },
+        "login": {
+          "pid": 28505,
+          "exitCode": 0
+        }
+      },
+      "clientEntry": "cmd/txbot",
+      "serverSHA256": "e59b9e2c037f60592d999c07cc9c28dfcf8008f61246f28cc971b3346d19c576",
+      "txbotSHA256": "2dc826f63597d6b31e5394f7169090d070f552372cb9be6a375aa7f47699d2ce",
+      "clients": {
+        "control": {
+          "exitCode": 1,
+          "result": {
+            "status": "failed",
+            "steps": [],
+            "messages": [],
+            "error": "stdout 非协议记录或提前结束：None",
+            "exitCode": 2
+          }
+        }
+      },
+      "error": "控制进程验收失败，见 control.log"
+    }
+  },
+  "finalFormalRun": {
+    "status": "passed",
+    "kind": "formal-source-entry",
+    "scenario": "control",
+    "containers": {
+      "redis": {
+        "id": "a0fab84dd5ef86927b87798d05f86825b2e23234e612c93febf0367101571ecf",
+        "image": "redis:8.8",
+        "stopped": true
+      },
+      "mongo": {
+        "id": "692f1a427e055fcfeb6e9f23156053c652f3e727c7bf06acf360a8d01698fadd",
+        "image": "mongo:8.0",
+        "stopped": true
+      },
+      "nats": {
+        "id": "e896d581b6b5ace47ba486fd21057aef2cafc2fd141bf4eed770258ea7d784cd",
+        "image": "nats:2.14.6-alpine",
+        "stopped": true
+      },
+      "etcd": {
+        "id": "80d7277cd5c02b68fd616087d32aa22b52e661d47c8390e67c1228f2e3896b21",
+        "image": "quay.io/coreos/etcd:v3.5.15",
+        "stopped": true
+      }
+    },
+    "processes": {
+      "game": {
+        "pid": 29762,
+        "exitCode": 0
+      },
+      "gate": {
+        "pid": 29763,
+        "exitCode": 0
+      },
+      "login": {
+        "pid": 29764,
+        "exitCode": 0
+      }
+    },
+    "clientEntry": "cmd/txbot",
+    "serverSHA256": "e59b9e2c037f60592d999c07cc9c28dfcf8008f61246f28cc971b3346d19c576",
+    "txbotSHA256": "523f9fb530c1b34b7a15b1311bcafc2c5d19d23e3e4f5e7e5abd45425afd8bd2",
+    "clients": {
+      "control": {
+        "exitCode": 0,
+        "result": {
+          "status": "passed",
+          "steps": [
+            "单进程独立登录两个玩家，stdout 仅协议",
+            "生成请求、连续指令、主动 event 与结果关联",
+            "原 SID 与最后 Ack 恢复三条离线通知；恢复后继续请求与确认",
+            "释放单玩家不影响另一玩家；错误指令后继续操作",
+            "保留玩家时 stdin EOF 正常关闭；日志进入 stderr"
+          ],
+          "messages": [
+            {
+              "type": "result",
+              "id": "1",
+              "player": "p1",
+              "ok": true,
+              "data": {
+                "roleId": 100000000001,
+                "sessionId": 14,
+                "ack": 0
+              }
+            },
+            {
+              "type": "result",
+              "id": "2",
+              "player": "p2",
+              "ok": true,
+              "data": {
+                "roleId": 100000000002,
+                "sessionId": 13,
+                "ack": 0
+              }
+            },
+            {
+              "type": "result",
+              "id": "3",
+              "player": "p1",
+              "ok": true,
+              "data": {
+                "items": {}
+              }
+            },
+            {
+              "type": "result",
+              "id": "4",
+              "player": "p1",
+              "ok": true,
+              "data": {
+                "list": [],
+                "myRank": null
+              }
+            },
+            {
+              "type": "result",
+              "id": "5",
+              "player": "p1",
+              "ok": true,
+              "data": {
+                "instanceId": "txgame-b2d660f6-9265-449c-9067-1713f1c8adf2",
+                "topic": "control-topic"
+              }
+            },
+            {
+              "type": "result",
+              "id": "6",
+              "player": "p1",
+              "ok": true,
+              "data": {
+                "probeID": 11,
+                "serverTime": 1796238092875
+              }
+            },
+            {
+              "type": "event",
+              "player": "p1",
+              "name": "GlobalNotify",
+              "sequence": 5,
+              "data": {
+                "content": "control-online",
+                "num": 1
+              }
+            },
+            {
+              "type": "result",
+              "id": "7",
+              "player": "p2",
+              "ok": true,
+              "data": {
+                "instanceId": "txgame-b2d660f6-9265-449c-9067-1713f1c8adf2",
+                "delivered": 1
+              }
+            },
+            {
+              "type": "result",
+              "id": "8",
+              "player": "p1",
+              "ok": true,
+              "data": {
+                "probeID": 12,
+                "serverTime": 1796238092876
+              }
+            },
+            {
+              "type": "result",
+              "id": "9",
+              "player": "p1",
+              "ok": true,
+              "data": {
+                "roleId": 100000000001,
+                "sessionId": 14,
+                "ack": 6
+              }
+            },
+            {
+              "type": "result",
+              "id": "10",
+              "player": "p1",
+              "ok": true
+            },
+            {
+              "type": "result",
+              "id": "11",
+              "player": "p2",
+              "ok": true,
+              "data": {
+                "instanceId": "txgame-b2d660f6-9265-449c-9067-1713f1c8adf2",
+                "delivered": 1
+              }
+            },
+            {
+              "type": "result",
+              "id": "12",
+              "player": "p2",
+              "ok": true,
+              "data": {
+                "instanceId": "txgame-b2d660f6-9265-449c-9067-1713f1c8adf2",
+                "delivered": 1
+              }
+            },
+            {
+              "type": "result",
+              "id": "13",
+              "player": "p2",
+              "ok": true,
+              "data": {
+                "instanceId": "txgame-b2d660f6-9265-449c-9067-1713f1c8adf2",
+                "delivered": 1
+              }
+            },
+            {
+              "type": "event",
+              "player": "p1",
+              "name": "GlobalNotify",
+              "sequence": 7,
+              "data": {
+                "content": "control-offline",
+                "num": 1
+              }
+            },
+            {
+              "type": "event",
+              "player": "p1",
+              "name": "GlobalNotify",
+              "sequence": 8,
+              "data": {
+                "content": "control-offline",
+                "num": 2
+              }
+            },
+            {
+              "type": "event",
+              "player": "p1",
+              "name": "GlobalNotify",
+              "sequence": 9,
+              "data": {
+                "content": "control-offline",
+                "num": 3
+              }
+            },
+            {
+              "type": "result",
+              "id": "14",
+              "player": "p1",
+              "ok": true,
+              "data": {
+                "roleId": 100000000001,
+                "sessionId": 14,
+                "ack": 8
+              }
+            },
+            {
+              "type": "result",
+              "id": "15",
+              "player": "p1",
+              "ok": true,
+              "data": {
+                "probeID": 13,
+                "serverTime": 1796238092885
+              }
+            },
+            {
+              "type": "result",
+              "id": "16",
+              "player": "p1",
+              "ok": true,
+              "data": {
+                "roleId": 100000000001,
+                "sessionId": 14,
+                "ack": 10
+              }
+            },
+            {
+              "type": "result",
+              "id": "17",
+              "player": "p1",
+              "ok": true
+            },
+            {
+              "type": "result",
+              "id": "18",
+              "player": "p2",
+              "ok": true,
+              "data": {
+                "probeID": 14,
+                "serverTime": 1796238092886
+              }
+            },
+            {
+              "type": "result",
+              "id": "19",
+              "ok": false,
+              "error": {
+                "code": "invalid_command",
+                "message": "操作未成功；不自动重投"
+              }
+            },
+            {
+              "type": "result",
+              "id": "20",
+              "player": "p2",
+              "ok": true,
+              "data": {
+                "roleId": 100000000002,
+                "sessionId": 13,
+                "ack": 5
+              }
+            }
+          ],
+          "exitCode": 0
+        }
+      }
+    }
+  },
+  "review": "独立只读审查无阻塞问题；审查者未重复执行测试",
+  "notVerified": [
+    "Linux 运行",
+    "KCP",
+    "云端或吞吐容量",
+    "脚本持久消费确认"
+  ]
+}

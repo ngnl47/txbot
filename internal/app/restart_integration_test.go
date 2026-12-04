@@ -3,7 +3,6 @@ package app
 import (
 	"context"
 	"errors"
-	"net/http"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -13,7 +12,6 @@ import (
 	"github.com/ngnl47/txbot/gen/cmd"
 	"github.com/ngnl47/txbot/modules/player"
 	"github.com/ngnl47/txbot/modules/session"
-	"github.com/ngnl47/txbot/modules/transport"
 	"github.com/ngnl47/txbot/scenarios/lobby"
 )
 
@@ -26,19 +24,21 @@ func TestGateRestartRelogin(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	c := player.Config{LoginURL: os.Getenv("TXBOT_LOGIN_URL"), Credential: "debug:txbot-t1c", RoleName: "txbot", ServerID: 1001, Timeout: 10 * time.Second, MaxPending: 8, BufferBytes: 1 << 20}
-	h := &http.Client{Timeout: c.Timeout}
-	defer h.CloseIdleConnections()
-	network := transport.New(ctx, c.BufferBytes, c.Timeout)
-	defer network.Close()
+	runtime := NewRuntime(ctx, c)
+	defer func() {
+		if err := runtime.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
 	observer := &lobby.Observer{}
-	old, url, _, err := player.Login(ctx, h, network, c, c.Credential, observer.Consume)
+	old, _, err := runtime.Login(ctx, "old", player.LoginOptions{Credential: c.Credential, Consume: observer.Consume})
 	if old != nil {
 		defer old.Close()
 	}
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err = lobby.Run(ctx, old, old.Role().RoleID, observer); err != nil {
+	if _, err = lobby.Run(ctx, old, observer); err != nil {
 		t.Fatal(err)
 	}
 	snapshot, err := old.Call(ctx, "Bag_Get", &cmd.Bag_Get{})
@@ -69,14 +69,14 @@ func TestGateRestartRelogin(t *testing.T) {
 		}
 	}
 	// 新登录之前检查，防止顶号导致旧凭据失效而误判重启语义。
-	if err = old.Restore(ctx, network, url); !errors.Is(err, session.ErrSessionEnded) {
+	if err = old.Restore(ctx); !errors.Is(err, session.ErrSessionEnded) {
 		t.Fatalf("旧 SID 必须明确拒绝，得到 %v", err)
 	}
 	if err = old.Close(); err != nil {
 		t.Fatal(err)
 	}
 	freshObserver := &lobby.Observer{}
-	fresh, _, steps, err := player.Login(ctx, h, network, c, c.Credential, freshObserver.Consume)
+	fresh, steps, err := runtime.Login(ctx, "fresh", player.LoginOptions{Credential: c.Credential, Consume: freshObserver.Consume})
 	if fresh != nil {
 		defer fresh.Close()
 	}
@@ -100,7 +100,7 @@ func TestGateRestartRelogin(t *testing.T) {
 		t.Fatal("重登后背包快照不一致")
 	}
 	// 新 SID 重新订阅后再次收到 Notify→Pong；不继承旧 SID 的订阅或请求。
-	if _, err = lobby.Run(ctx, fresh, current.RoleID, freshObserver); err != nil {
+	if _, err = lobby.Run(ctx, fresh, freshObserver); err != nil {
 		t.Fatal(err)
 	}
 	if err = fresh.Close(); err != nil {

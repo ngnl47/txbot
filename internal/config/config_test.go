@@ -9,3 +9,15 @@ func TestBotRejectsBenchmarkOptions(t *testing.T) {
 		}
 	}
 }
+
+func TestStdioModeUsesPerCommandCredentials(t *testing.T) {
+	c, err := Parse([]string{"--run-mode", "stdio"})
+	if err != nil || c.RunMode != "stdio" {
+		t.Fatal(c, err)
+	}
+	for _, args := range [][]string{{"--run-mode", "invalid"}, {"--run-mode", "stdio", "--credential", "secret"}, {"--run-mode", "stdio", "--scenario", "replay"}, {"--run-mode", "stdio", "--timeout", "0s"}} {
+		if _, err := Parse(args); err == nil {
+			t.Fatal("应拒绝", args)
+		}
+	}
+}

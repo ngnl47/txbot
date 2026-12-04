@@ -4,14 +4,17 @@ package app
 import (
 	"context"
 	"errors"
-	"net/http"
+	"fmt"
+	"github.com/ngnl47/txbot/gen/cmd"
+	"github.com/ngnl47/txbot/gen/data"
+	battlecore "github.com/ngnl47/txbot/modules/battle"
 	"time"
 
 	"github.com/ngnl47/txbot/internal/config"
 	"github.com/ngnl47/txbot/internal/report"
 	"github.com/ngnl47/txbot/modules/player"
 	"github.com/ngnl47/txbot/modules/session"
-	"github.com/ngnl47/txbot/modules/transport"
+	"github.com/ngnl47/txbot/scenarios/battle"
 	"github.com/ngnl47/txbot/scenarios/lobby"
 	"github.com/ngnl47/txbot/scenarios/replay"
 )
@@ -27,10 +30,8 @@ func Run(ctx context.Context, c config.Config) (result report.Result, err error)
 			result.Status = "passed"
 		}
 	}()
-	httpClient := &http.Client{Timeout: c.Timeout}
-	defer httpClient.CloseIdleConnections()
-	network := transport.New(ctx, c.BufferBytes, c.Timeout)
-	defer network.Close()
+	runtime := NewRuntime(ctx, c.Config)
+	defer func() { err = errors.Join(err, runtime.Close()) }()
 	observer := &lobby.Observer{}
 	replayObserver := replay.NewObserver()
 	consume := func(e session.Event) error {
@@ -41,24 +42,46 @@ func Run(ctx context.Context, c config.Config) (result report.Result, err error)
 		}
 		return observer.Consume(e)
 	}
-	s, url, steps, err := player.Login(ctx, httpClient, network, c.Config, c.Credential, consume)
-	if s != nil {
-		defer func() { err = errors.Join(err, s.Close()) }()
+	battleConsume := func(e battlecore.Event) error {
+		if v, ok := e.Value.(*cmd.System_Error); ok {
+			return fmt.Errorf("battle rejected: %d %s", v.Code, v.Message)
+		}
+		return nil
 	}
+	s, steps, err := runtime.Login(ctx, "main", player.LoginOptions{Credential: c.Credential, Consume: consume, BattleConsume: battleConsume})
 	result.Steps = append(result.Steps, steps...)
 	if err != nil {
 		return result, err
 	}
-	steps, err = lobby.Run(ctx, s, s.Role().RoleID, observer)
+	if c.Scenario == "battle" {
+		steps, err = battle.Run(ctx, s)
+		result.Steps = append(result.Steps, steps...)
+		return result, err
+	}
+	if c.Scenario == "battle-pair" {
+		peer, _, e := runtime.Login(ctx, "peer", player.LoginOptions{Credential: c.PeerCredential, BattleConsume: battleConsume})
+		if e != nil {
+			return result, e
+		}
+		roleID := s.Role().RoleID
+		relogin := func(ctx context.Context) (*player.Client, error) {
+			if e := runtime.Release("main"); e != nil {
+				return nil, e
+			}
+			p, _, e := runtime.Login(ctx, "main", player.LoginOptions{Credential: c.Credential, RoleID: roleID, Consume: consume, BattleConsume: battleConsume})
+			return p, e
+		}
+		steps, err = battle.RunPair(ctx, s, peer, relogin, battle.PairOptions{MapID: int32(c.BattleMapID), PeerTeam: data.EnumPvpTeam(c.PeerTeam)})
+		result.Steps = append(result.Steps, steps...)
+		return result, err
+	}
+	steps, err = lobby.Run(ctx, s, observer)
 	result.Steps = append(result.Steps, steps...)
 	if err != nil {
 		return result, err
 	}
 	if c.Scenario == "replay" {
-		peer, _, _, peerErr := player.Login(ctx, httpClient, network, c.Config, c.PeerCredential, nil)
-		if peer != nil {
-			defer func() { err = errors.Join(err, peer.Close()) }()
-		}
+		peer, _, peerErr := runtime.Login(ctx, "peer", player.LoginOptions{Credential: c.PeerCredential})
 		if peerErr != nil {
 			return result, peerErr
 		}
@@ -67,7 +90,7 @@ func Run(ctx context.Context, c config.Config) (result report.Result, err error)
 		}
 		stepCtx, cancel := context.WithTimeout(ctx, 10*c.Timeout)
 		defer cancel()
-		steps, err = replay.Run(stepCtx, s, peer, network, url, replayObserver)
+		steps, err = replay.Run(stepCtx, s, peer, replayObserver)
 		result.Steps = append(result.Steps, steps...)
 	}
 	return result, err

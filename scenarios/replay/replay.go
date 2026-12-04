@@ -6,8 +6,8 @@ import (
 	"fmt"
 
 	"github.com/ngnl47/txbot/gen/cmd"
+	"github.com/ngnl47/txbot/modules/player"
 	"github.com/ngnl47/txbot/modules/session"
-	"github.com/ngnl47/txbot/modules/transport"
 )
 
 const count = 3
@@ -26,7 +26,7 @@ func (o *Observer) Consume(e session.Event) error {
 	}
 	return nil
 }
-func Run(ctx context.Context, s, peer *session.Session, d transport.Dialer, url string, o *Observer) ([]string, error) {
+func Run(ctx context.Context, s, peer *player.Client, o *Observer) ([]string, error) {
 	original := s.Role()
 	last := s.Ack()
 	steps := []string{}
@@ -44,7 +44,7 @@ func Run(ctx context.Context, s, peer *session.Session, d transport.Dialer, url 
 		}
 	}
 	steps = append(steps, "3 offline notifications accepted")
-	if err := s.Restore(ctx, d, url); err != nil {
+	if err := s.Restore(ctx); err != nil {
 		return steps, err
 	}
 	if s.Role() != original {

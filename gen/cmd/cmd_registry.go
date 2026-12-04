@@ -16,18 +16,11 @@ const (
 	CmdKindResponse CmdKind = "response"
 )
 
-// CmdRoute 是 Due 原生服务路由，不从正文提取实体 ID。
-type CmdRoute struct {
-	ToService string
-	Stateful  bool
-}
-
 type CmdDescriptor struct {
 	Name           string
 	Kind           CmdKind
 	CommandHash    uint32
 	RouteID        int32
-	Route          CmdRoute
 	Comment        string
 	LinkedResponse string
 }
@@ -36,67 +29,121 @@ var CmdDescriptors = map[string]CmdDescriptor{
 
 	"FightRoom_State": {Name: "FightRoom_State", Kind: CmdKindResponse, CommandHash: 1566076972, RouteID: 1566076972, Comment: "每秒房间状态与到期通知"},
 
+	"PVP_Frames": {Name: "PVP_Frames", Kind: CmdKindResponse, CommandHash: 996704504, RouteID: 996704504, Comment: "统一确认帧；仅战斗连接广播，无逐条成功响应"},
+
 	"System_Error": {Name: "System_Error", Kind: CmdKindResponse, CommandHash: 1892626813, RouteID: 1892626813, Comment: "业务请求错误"},
 
 	"GlobalNotify": {Name: "GlobalNotify", Kind: CmdKindResponse, CommandHash: 1203136699, RouteID: 1203136699, Comment: "全服通知"},
 
 	"System_ProbeNotify": {Name: "System_ProbeNotify", Kind: CmdKindResponse, CommandHash: 4015957092, RouteID: -279010204, Comment: "心跳样本的额外下行探针"},
 
-	"PVP_Act": {Name: "PVP_Act", Kind: CmdKindRequest, CommandHash: 3084408678, RouteID: -1210558618, Route: CmdRoute{ToService: "pvp", Stateful: true}, Comment: "经 Gate node 直达 Pvp node；RoomId 仅供成员和迟到请求校验"},
+	"PVP_ProbeResp": {Name: "PVP_ProbeResp", Kind: CmdKindResponse, CommandHash: 2606901414, RouteID: -1688065882},
+
+	"PVP_Probe": {Name: "PVP_Probe", Kind: CmdKindRequest, CommandHash: 2323678228, RouteID: -1971289068, Comment: "战斗连接时间探测，不修改房间输入进度", LinkedResponse: "PVP_ProbeResp"},
+
+	"PVP_CatchupResp": {Name: "PVP_CatchupResp", Kind: CmdKindResponse, CommandHash: 1471061170, RouteID: 1471061170},
+
+	"PVP_Catchup": {Name: "PVP_Catchup", Kind: CmdKindRequest, CommandHash: 28529112, RouteID: 28529112, Comment: "当前连接分批读取确认历史；不自动重投战斗输入", LinkedResponse: "PVP_CatchupResp"},
+
+	"PVP_ProgressResp": {Name: "PVP_ProgressResp", Kind: CmdKindResponse, CommandHash: 4109861883, RouteID: -185105413},
+
+	"PVP_Progress": {Name: "PVP_Progress", Kind: CmdKindRequest, CommandHash: 3342368757, RouteID: -952598539, Comment: "消费者上报连续收到与已执行帧；不等于可信战斗裁决", LinkedResponse: "PVP_ProgressResp"},
+
+	"PVP_Input": {Name: "PVP_Input", Kind: CmdKindRequest, CommandHash: 792560990, RouteID: 792560990, Comment: "KCP 战斗输入；目标帧截止前接纳，不自动重投"},
+
+	"PVP_ConnectResp": {Name: "PVP_ConnectResp", Kind: CmdKindResponse, CommandHash: 1669964834, RouteID: 1669964834},
+
+	"PVP_Connect": {Name: "PVP_Connect", Kind: CmdKindRequest, CommandHash: 2281542376, RouteID: -2013424920, Comment: "凭据只用于加入既有房间，不允许创建新局", LinkedResponse: "PVP_ConnectResp"},
+
+	"PVP_ResumeResp": {Name: "PVP_ResumeResp", Kind: CmdKindResponse, CommandHash: 3456167115, RouteID: -838800181},
+
+	"PVP_Resume": {Name: "PVP_Resume", Kind: CmdKindRequest, CommandHash: 27786085, RouteID: 27786085, Comment: "新连接使用本场对局凭据恢复并追帧", LinkedResponse: "PVP_ResumeResp"},
+
+	"PVP_LeaveResp": {Name: "PVP_LeaveResp", Kind: CmdKindResponse, CommandHash: 938310367, RouteID: 938310367},
+
+	"PVP_Leave": {Name: "PVP_Leave", Kind: CmdKindRequest, CommandHash: 2228005505, RouteID: -2066961791, Comment: "退出当前战斗接入，不影响大厅会话", LinkedResponse: "PVP_LeaveResp"},
+
+	"PVP_Act": {Name: "PVP_Act", Kind: CmdKindRequest, CommandHash: 3084408678, RouteID: -1210558618, Comment: "经 Gate node 直达 Pvp node；RoomId 仅供成员和迟到请求校验"},
 
 	"Bag_GetResp": {Name: "Bag_GetResp", Kind: CmdKindResponse, CommandHash: 3712160664, RouteID: -582806632},
 
-	"Bag_Get": {Name: "Bag_Get", Kind: CmdKindRequest, CommandHash: 1091737542, RouteID: 1091737542, Route: CmdRoute{ToService: "game", Stateful: true}, Comment: "读取当前角色背包", LinkedResponse: "Bag_GetResp"},
+	"Bag_Get": {Name: "Bag_Get", Kind: CmdKindRequest, CommandHash: 1091737542, RouteID: 1091737542, Comment: "读取当前角色背包", LinkedResponse: "Bag_GetResp"},
 
 	"Bag_ClaimResp": {Name: "Bag_ClaimResp", Kind: CmdKindResponse, CommandHash: 3545640040, RouteID: -749327256},
 
-	"Bag_Claim": {Name: "Bag_Claim", Kind: CmdKindRequest, CommandHash: 1930427190, RouteID: 1930427190, Route: CmdRoute{ToService: "game", Stateful: true}, Comment: "配置示例：随机领取一个道具", LinkedResponse: "Bag_ClaimResp"},
+	"Bag_Claim": {Name: "Bag_Claim", Kind: CmdKindRequest, CommandHash: 1930427190, RouteID: 1930427190, Comment: "配置示例：随机领取一个道具", LinkedResponse: "Bag_ClaimResp"},
 
 	"Rank_GetServerRankResp": {Name: "Rank_GetServerRankResp", Kind: CmdKindResponse, CommandHash: 1363456027, RouteID: 1363456027},
 
-	"Rank_GetServerRank": {Name: "Rank_GetServerRank", Kind: CmdKindRequest, CommandHash: 80135381, RouteID: 80135381, Route: CmdRoute{ToService: "game", Stateful: true}, Comment: "获取服务器排名", LinkedResponse: "Rank_GetServerRankResp"},
+	"Rank_GetServerRank": {Name: "Rank_GetServerRank", Kind: CmdKindRequest, CommandHash: 80135381, RouteID: 80135381, Comment: "获取服务器排名", LinkedResponse: "Rank_GetServerRankResp"},
 
 	"System_GetDataBundleVerResp": {Name: "System_GetDataBundleVerResp", Kind: CmdKindResponse, CommandHash: 1923130902, RouteID: 1923130902, Comment: "获取配置版本号返回"},
 
-	"System_GetDataBundleVer": {Name: "System_GetDataBundleVer", Kind: CmdKindRequest, CommandHash: 3649337380, RouteID: -645629916, Route: CmdRoute{ToService: "game", Stateful: true}, Comment: "获取配置版本号", LinkedResponse: "System_GetDataBundleVerResp"},
+	"System_GetDataBundleVer": {Name: "System_GetDataBundleVer", Kind: CmdKindRequest, CommandHash: 3649337380, RouteID: -645629916, Comment: "获取配置版本号", LinkedResponse: "System_GetDataBundleVerResp"},
 
 	"Role_AdvanceLevelResp": {Name: "Role_AdvanceLevelResp", Kind: CmdKindResponse, CommandHash: 463476748, RouteID: 463476748, Comment: "角色等级已保存；排行榜同步失败不代表升级失败"},
 
-	"Role_AdvanceLevel": {Name: "Role_AdvanceLevel", Kind: CmdKindRequest, CommandHash: 3571330, RouteID: 3571330, Route: CmdRoute{ToService: "game", Stateful: true}, Comment: "示例主线等级推进：服务端每次推进一级，最高 100 级", LinkedResponse: "Role_AdvanceLevelResp"},
+	"Role_AdvanceLevel": {Name: "Role_AdvanceLevel", Kind: CmdKindRequest, CommandHash: 3571330, RouteID: 3571330, Comment: "示例主线等级推进：服务端每次推进一级，最高 100 级", LinkedResponse: "Role_AdvanceLevelResp"},
 
 	"System_Pong": {Name: "System_Pong", Kind: CmdKindResponse, CommandHash: 1194385395, RouteID: 1194385395, Comment: "玩家心跳响应"},
 
-	"System_Ping": {Name: "System_Ping", Kind: CmdKindRequest, CommandHash: 2611364845, RouteID: -1683602451, Route: CmdRoute{ToService: "game", Stateful: true}, Comment: "玩家心跳", LinkedResponse: "System_Pong"},
+	"System_Ping": {Name: "System_Ping", Kind: CmdKindRequest, CommandHash: 2611364845, RouteID: -1683602451, Comment: "玩家心跳", LinkedResponse: "System_Pong"},
 
 	"System_SubscribeNotifyResp": {Name: "System_SubscribeNotifyResp", Kind: CmdKindResponse, CommandHash: 2239210500, RouteID: -2055756796, Comment: "通知主题订阅结果"},
 
-	"System_SubscribeNotify": {Name: "System_SubscribeNotify", Kind: CmdKindRequest, CommandHash: 4243061658, RouteID: -51905638, Route: CmdRoute{ToService: "game", Stateful: true}, Comment: "订阅当前 MsgQ 实例的通知主题", LinkedResponse: "System_SubscribeNotifyResp"},
+	"System_SubscribeNotify": {Name: "System_SubscribeNotify", Kind: CmdKindRequest, CommandHash: 4243061658, RouteID: -51905638, Comment: "订阅当前 MsgQ 实例的通知主题", LinkedResponse: "System_SubscribeNotifyResp"},
 
 	"System_PublishNotifyResp": {Name: "System_PublishNotifyResp", Kind: CmdKindResponse, CommandHash: 1932653443, RouteID: 1932653443, Comment: "下行接纳结果；不包含远端完整投递统计"},
 
-	"System_PublishNotify": {Name: "System_PublishNotify", Kind: CmdKindRequest, CommandHash: 1840566717, RouteID: 1840566717, Route: CmdRoute{ToService: "game", Stateful: true}, Comment: "由 game 直接发送或广播下行通知", LinkedResponse: "System_PublishNotifyResp"},
+	"System_PublishNotify": {Name: "System_PublishNotify", Kind: CmdKindRequest, CommandHash: 1840566717, RouteID: 1840566717, Comment: "由 game 直接发送或广播下行通知", LinkedResponse: "System_PublishNotifyResp"},
 
 	"System_StorageProbeResp": {Name: "System_StorageProbeResp", Kind: CmdKindResponse, CommandHash: 3261197566, RouteID: -1033769730, Comment: "Fusion 存储探针结果"},
 
-	"System_StorageProbe": {Name: "System_StorageProbe", Kind: CmdKindRequest, CommandHash: 53944300, RouteID: 53944300, Route: CmdRoute{ToService: "game", Stateful: true}, Comment: "验证 game 的 Fusion 存储写入", LinkedResponse: "System_StorageProbeResp"},
+	"System_StorageProbe": {Name: "System_StorageProbe", Kind: CmdKindRequest, CommandHash: 53944300, RouteID: 53944300, Comment: "验证 game 的 Fusion 存储写入", LinkedResponse: "System_StorageProbeResp"},
+
+	"FightRoom_ListResp": {Name: "FightRoom_ListResp", Kind: CmdKindResponse, CommandHash: 4121455593, RouteID: -173511703},
+
+	"FightRoom_List": {Name: "FightRoom_List", Kind: CmdKindRequest, CommandHash: 4083612307, RouteID: -211354989, Comment: "按地图与房间身份分页查询公开房间，不含凭据", LinkedResponse: "FightRoom_ListResp"},
+
+	"FightRoom_JoinResp": {Name: "FightRoom_JoinResp", Kind: CmdKindResponse, CommandHash: 3156257633, RouteID: -1138709663},
+
+	"FightRoom_Join": {Name: "FightRoom_Join", Kind: CmdKindRequest, CommandHash: 1769264459, RouteID: 1769264459, Comment: "业务加入，仅准备期准入；不创建 KCP 连接", LinkedResponse: "FightRoom_JoinResp"},
+
+	"FightRoom_CurrentResp": {Name: "FightRoom_CurrentResp", Kind: CmdKindResponse, CommandHash: 1109917126, RouteID: 1109917126},
+
+	"FightRoom_Current": {Name: "FightRoom_Current", Kind: CmdKindRequest, CommandHash: 1731150196, RouteID: 1731150196, Comment: "查询当前角色对局，不要求客户端保留房间身份", LinkedResponse: "FightRoom_CurrentResp"},
+
+	"FightRoom_StartFightResp": {Name: "FightRoom_StartFightResp", Kind: CmdKindResponse, CommandHash: 921783699, RouteID: 921783699},
+
+	"FightRoom_StartFight": {Name: "FightRoom_StartFight", Kind: CmdKindRequest, CommandHash: 3018567981, RouteID: -1276399315, Comment: "房主提前开战，不要求所有成员已连接", LinkedResponse: "FightRoom_StartFightResp"},
 
 	"FightRoom_EnterResp": {Name: "FightRoom_EnterResp", Kind: CmdKindResponse, CommandHash: 3911108189, RouteID: -383859107, Comment: "进入确认与房间快照"},
 
-	"FightRoom_Enter": {Name: "FightRoom_Enter", Kind: CmdKindRequest, CommandHash: 3758842975, RouteID: -536124321, Route: CmdRoute{ToService: "game", Stateful: true}, Comment: "进入既有房间，由 Role actor 校验并编排", LinkedResponse: "FightRoom_EnterResp"},
+	"FightRoom_Enter": {Name: "FightRoom_Enter", Kind: CmdKindRequest, CommandHash: 3758842975, RouteID: -536124321, Comment: "进入既有房间，由 Role actor 校验并编排", LinkedResponse: "FightRoom_EnterResp"},
 
 	"FightRoom_LeaveResp": {Name: "FightRoom_LeaveResp", Kind: CmdKindResponse, CommandHash: 488640448, RouteID: 488640448, Comment: "离开已完成"},
 
-	"FightRoom_Leave": {Name: "FightRoom_Leave", Kind: CmdKindRequest, CommandHash: 2503128782, RouteID: -1791838514, Route: CmdRoute{ToService: "game", Stateful: true}, Comment: "离开当前房间", LinkedResponse: "FightRoom_LeaveResp"},
+	"FightRoom_Leave": {Name: "FightRoom_Leave", Kind: CmdKindRequest, CommandHash: 2503128782, RouteID: -1791838514, Comment: "离开当前房间", LinkedResponse: "FightRoom_LeaveResp"},
 
 	"FightRoom_CreateResp": {Name: "FightRoom_CreateResp", Kind: CmdKindResponse, CommandHash: 3862590417, RouteID: -432376879, Comment: "房间创建结果"},
 
-	"FightRoom_Create": {Name: "FightRoom_Create", Kind: CmdKindRequest, CommandHash: 2485372699, RouteID: -1809594597, Route: CmdRoute{ToService: "game", Stateful: true}, Comment: "由 Game 为当前角色创建 60 秒对战房间", LinkedResponse: "FightRoom_CreateResp"},
+	"FightRoom_Create": {Name: "FightRoom_Create", Kind: CmdKindRequest, CommandHash: 2485372699, RouteID: -1809594597, Comment: "由 Game 为当前角色创建准备期房间", LinkedResponse: "FightRoom_CreateResp"},
 
-	"FightRoom_Act": {Name: "FightRoom_Act", Kind: CmdKindRequest, CommandHash: 528402825, RouteID: 528402825, Route: CmdRoute{ToService: "game", Stateful: true}, Comment: "向当前角色已经进入的房间提交操作意图"},
+	"FightRoom_AccessResp": {Name: "FightRoom_AccessResp", Kind: CmdKindResponse, CommandHash: 2000968639, RouteID: 2000968639, Comment: "实际宿主端点与限时凭据；不建立大厅场景绑定"},
+
+	"FightRoom_Access": {Name: "FightRoom_Access", Kind: CmdKindRequest, CommandHash: 1002899361, RouteID: 1002899361, Comment: "为既有房间领取战斗接入凭据", LinkedResponse: "FightRoom_AccessResp"},
+
+	"FightRoom_Act": {Name: "FightRoom_Act", Kind: CmdKindRequest, CommandHash: 528402825, RouteID: 528402825, Comment: "向当前角色已经进入的房间提交操作意图"},
 }
 
 // ResponseNamesByRoute 按请求原 Route 解码成功响应，通知不进入此表。
 var ResponseNamesByRoute = map[int32]string{
+	-1971289068: "PVP_ProbeResp",
+	28529112:    "PVP_CatchupResp",
+	-952598539:  "PVP_ProgressResp",
+	-2013424920: "PVP_ConnectResp",
+	27786085:    "PVP_ResumeResp",
+	-2066961791: "PVP_LeaveResp",
 	1091737542:  "Bag_GetResp",
 	1930427190:  "Bag_ClaimResp",
 	80135381:    "Rank_GetServerRankResp",
@@ -106,14 +153,20 @@ var ResponseNamesByRoute = map[int32]string{
 	-51905638:   "System_SubscribeNotifyResp",
 	1840566717:  "System_PublishNotifyResp",
 	53944300:    "System_StorageProbeResp",
+	-211354989:  "FightRoom_ListResp",
+	1769264459:  "FightRoom_JoinResp",
+	1731150196:  "FightRoom_CurrentResp",
+	-1276399315: "FightRoom_StartFightResp",
 	-536124321:  "FightRoom_EnterResp",
 	-1791838514: "FightRoom_LeaveResp",
 	-1809594597: "FightRoom_CreateResp",
+	1002899361:  "FightRoom_AccessResp",
 }
 
 // NotificationNamesByRoute 只登记主动通知。
 var NotificationNamesByRoute = map[int32]string{
 	1566076972: "FightRoom_State",
+	996704504:  "PVP_Frames",
 	1892626813: "System_Error",
 	1203136699: "GlobalNotify",
 	-279010204: "System_ProbeNotify",
@@ -121,9 +174,23 @@ var NotificationNamesByRoute = map[int32]string{
 
 var CmdDescriptorsByHash = map[uint32]CmdDescriptor{
 	1566076972: CmdDescriptors["FightRoom_State"],
+	996704504:  CmdDescriptors["PVP_Frames"],
 	1892626813: CmdDescriptors["System_Error"],
 	1203136699: CmdDescriptors["GlobalNotify"],
 	4015957092: CmdDescriptors["System_ProbeNotify"],
+	2606901414: CmdDescriptors["PVP_ProbeResp"],
+	2323678228: CmdDescriptors["PVP_Probe"],
+	1471061170: CmdDescriptors["PVP_CatchupResp"],
+	28529112:   CmdDescriptors["PVP_Catchup"],
+	4109861883: CmdDescriptors["PVP_ProgressResp"],
+	3342368757: CmdDescriptors["PVP_Progress"],
+	792560990:  CmdDescriptors["PVP_Input"],
+	1669964834: CmdDescriptors["PVP_ConnectResp"],
+	2281542376: CmdDescriptors["PVP_Connect"],
+	3456167115: CmdDescriptors["PVP_ResumeResp"],
+	27786085:   CmdDescriptors["PVP_Resume"],
+	938310367:  CmdDescriptors["PVP_LeaveResp"],
+	2228005505: CmdDescriptors["PVP_Leave"],
 	3084408678: CmdDescriptors["PVP_Act"],
 	3712160664: CmdDescriptors["Bag_GetResp"],
 	1091737542: CmdDescriptors["Bag_Get"],
@@ -143,12 +210,22 @@ var CmdDescriptorsByHash = map[uint32]CmdDescriptor{
 	1840566717: CmdDescriptors["System_PublishNotify"],
 	3261197566: CmdDescriptors["System_StorageProbeResp"],
 	53944300:   CmdDescriptors["System_StorageProbe"],
+	4121455593: CmdDescriptors["FightRoom_ListResp"],
+	4083612307: CmdDescriptors["FightRoom_List"],
+	3156257633: CmdDescriptors["FightRoom_JoinResp"],
+	1769264459: CmdDescriptors["FightRoom_Join"],
+	1109917126: CmdDescriptors["FightRoom_CurrentResp"],
+	1731150196: CmdDescriptors["FightRoom_Current"],
+	921783699:  CmdDescriptors["FightRoom_StartFightResp"],
+	3018567981: CmdDescriptors["FightRoom_StartFight"],
 	3911108189: CmdDescriptors["FightRoom_EnterResp"],
 	3758842975: CmdDescriptors["FightRoom_Enter"],
 	488640448:  CmdDescriptors["FightRoom_LeaveResp"],
 	2503128782: CmdDescriptors["FightRoom_Leave"],
 	3862590417: CmdDescriptors["FightRoom_CreateResp"],
 	2485372699: CmdDescriptors["FightRoom_Create"],
+	2000968639: CmdDescriptors["FightRoom_AccessResp"],
+	1002899361: CmdDescriptors["FightRoom_Access"],
 	528402825:  CmdDescriptors["FightRoom_Act"],
 }
 
@@ -173,12 +250,40 @@ func DecodeBONCommand(commandHash uint32, payload []byte) (CmdDescriptor, any, e
 	switch name {
 	case "FightRoom_State":
 		value = new(FightRoom_State)
+	case "PVP_Frames":
+		value = new(PVP_Frames)
 	case "System_Error":
 		value = new(System_Error)
 	case "GlobalNotify":
 		value = new(GlobalNotify)
 	case "System_ProbeNotify":
 		value = new(System_ProbeNotify)
+	case "PVP_ProbeResp":
+		value = new(PVP_ProbeResp)
+	case "PVP_Probe":
+		value = new(PVP_Probe)
+	case "PVP_CatchupResp":
+		value = new(PVP_CatchupResp)
+	case "PVP_Catchup":
+		value = new(PVP_Catchup)
+	case "PVP_ProgressResp":
+		value = new(PVP_ProgressResp)
+	case "PVP_Progress":
+		value = new(PVP_Progress)
+	case "PVP_Input":
+		value = new(PVP_Input)
+	case "PVP_ConnectResp":
+		value = new(PVP_ConnectResp)
+	case "PVP_Connect":
+		value = new(PVP_Connect)
+	case "PVP_ResumeResp":
+		value = new(PVP_ResumeResp)
+	case "PVP_Resume":
+		value = new(PVP_Resume)
+	case "PVP_LeaveResp":
+		value = new(PVP_LeaveResp)
+	case "PVP_Leave":
+		value = new(PVP_Leave)
 	case "PVP_Act":
 		value = new(PVP_Act)
 	case "Bag_GetResp":
@@ -217,6 +322,22 @@ func DecodeBONCommand(commandHash uint32, payload []byte) (CmdDescriptor, any, e
 		value = new(System_StorageProbeResp)
 	case "System_StorageProbe":
 		value = new(System_StorageProbe)
+	case "FightRoom_ListResp":
+		value = new(FightRoom_ListResp)
+	case "FightRoom_List":
+		value = new(FightRoom_List)
+	case "FightRoom_JoinResp":
+		value = new(FightRoom_JoinResp)
+	case "FightRoom_Join":
+		value = new(FightRoom_Join)
+	case "FightRoom_CurrentResp":
+		value = new(FightRoom_CurrentResp)
+	case "FightRoom_Current":
+		value = new(FightRoom_Current)
+	case "FightRoom_StartFightResp":
+		value = new(FightRoom_StartFightResp)
+	case "FightRoom_StartFight":
+		value = new(FightRoom_StartFight)
 	case "FightRoom_EnterResp":
 		value = new(FightRoom_EnterResp)
 	case "FightRoom_Enter":
@@ -229,6 +350,10 @@ func DecodeBONCommand(commandHash uint32, payload []byte) (CmdDescriptor, any, e
 		value = new(FightRoom_CreateResp)
 	case "FightRoom_Create":
 		value = new(FightRoom_Create)
+	case "FightRoom_AccessResp":
+		value = new(FightRoom_AccessResp)
+	case "FightRoom_Access":
+		value = new(FightRoom_Access)
 	case "FightRoom_Act":
 		value = new(FightRoom_Act)
 	default:

@@ -21,8 +21,16 @@ func PlayerFlags(f *flag.FlagSet, c *player.Config) {
 
 // ValidatePlayer 校验启动参数，不扩展业务接入校验。
 func ValidatePlayer(c player.Config) error {
-	if c.Credential == "" || c.ServerID <= 0 || c.Timeout <= 0 || c.BufferBytes <= 0 || c.MaxPending <= 0 {
-		return fmt.Errorf("需要 credential、正 server/timeout/buffer-bytes/max-pending")
+	if c.Credential == "" {
+		return fmt.Errorf("需要 credential")
+	}
+	return validateConnection(c)
+}
+
+// validateConnection 不要求启动账号，供逐条登录的控制入口复用。
+func validateConnection(c player.Config) error {
+	if c.ServerID <= 0 || c.Timeout <= 0 || c.BufferBytes <= 0 || c.MaxPending <= 0 {
+		return fmt.Errorf("需要正 server/timeout/buffer-bytes/max-pending")
 	}
 	return nil
 }

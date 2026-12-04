@@ -6,10 +6,24 @@ package cmd
 import "github.com/ngnl47/txbot/gen/data"
 
 type FightRoom_State struct {
-	RoomId  int64 `json:"roomId" msgpack:"roomId"`
-	Frame   int32 `json:"frame" msgpack:"frame"`
-	Actions int32 `json:"actions" msgpack:"actions"`
-	Ended   bool  `json:"ended" msgpack:"ended"`
+	Map            FightRoom_Map      `json:"map" msgpack:"map"`
+	OwnerRoleID    int64              `json:"ownerRoleID" msgpack:"ownerRoleID"`
+	Members        []FightRoom_Member `json:"members" msgpack:"members"`
+	Stage          string             `json:"stage" msgpack:"stage"`
+	CreatedAt      int64              `json:"createdAt" msgpack:"createdAt"`
+	PrepareEndsAt  int64              `json:"prepareEndsAt" msgpack:"prepareEndsAt"`
+	BattleStartsAt int64              `json:"battleStartsAt" msgpack:"battleStartsAt"`
+	BattleEndsAt   int64              `json:"battleEndsAt" msgpack:"battleEndsAt"`
+	RoomId         int64              `json:"roomId" msgpack:"roomId"`
+	Frame          int32              `json:"frame" msgpack:"frame"`
+	Actions        int32              `json:"actions" msgpack:"actions"`
+	Ended          bool               `json:"ended" msgpack:"ended"`
+}
+
+type PVP_Frames struct {
+	RoomId     int64       `json:"roomId" msgpack:"roomId"`
+	TimelineID string      `json:"timelineID" msgpack:"timelineID"`
+	Frames     []PVP_Frame `json:"frames" msgpack:"frames"`
 }
 
 type System_Error struct {
@@ -24,6 +38,91 @@ type GlobalNotify struct {
 
 type System_ProbeNotify struct {
 	ProbeID int32 `json:"probeID" msgpack:"probeID"`
+}
+
+type PVP_ProbeResp struct {
+	TimelineID     string `json:"timelineID" msgpack:"timelineID"`
+	ReceivedMicros int64  `json:"receivedMicros" msgpack:"receivedMicros"`
+	SentMicros     int64  `json:"sentMicros" msgpack:"sentMicros"`
+	FrameMicros    int64  `json:"frameMicros" msgpack:"frameMicros"`
+	SealedFrame    int32  `json:"sealedFrame" msgpack:"sealedFrame"`
+	FutureFrames   int32  `json:"futureFrames" msgpack:"futureFrames"`
+	EndFrame       int32  `json:"endFrame" msgpack:"endFrame"`
+}
+
+type PVP_Probe struct {
+	RoomId int64 `json:"roomId" msgpack:"roomId"`
+}
+
+type PVP_CatchupResp struct {
+	RoomId       int64       `json:"roomId" msgpack:"roomId"`
+	TimelineID   string      `json:"timelineID" msgpack:"timelineID"`
+	ThroughFrame int32       `json:"throughFrame" msgpack:"throughFrame"`
+	Frames       []PVP_Frame `json:"frames" msgpack:"frames"`
+}
+
+type PVP_Catchup struct {
+	RoomId     int64  `json:"roomId" msgpack:"roomId"`
+	TimelineID string `json:"timelineID" msgpack:"timelineID"`
+	AfterFrame int32  `json:"afterFrame" msgpack:"afterFrame"`
+}
+
+type PVP_ProgressResp struct {
+	RoomId        int64  `json:"roomId" msgpack:"roomId"`
+	TimelineID    string `json:"timelineID" msgpack:"timelineID"`
+	ReceivedFrame int32  `json:"receivedFrame" msgpack:"receivedFrame"`
+	ExecutedFrame int32  `json:"executedFrame" msgpack:"executedFrame"`
+	Ready         bool   `json:"ready" msgpack:"ready"`
+}
+
+type PVP_Progress struct {
+	RoomId        int64  `json:"roomId" msgpack:"roomId"`
+	TimelineID    string `json:"timelineID" msgpack:"timelineID"`
+	ReceivedFrame int32  `json:"receivedFrame" msgpack:"receivedFrame"`
+	ExecutedFrame int32  `json:"executedFrame" msgpack:"executedFrame"`
+}
+
+type PVP_Input struct {
+	RoomId      int64         `json:"roomId" msgpack:"roomId"`
+	TargetFrame int32         `json:"targetFrame" msgpack:"targetFrame"`
+	InputSeq    int32         `json:"inputSeq" msgpack:"inputSeq"`
+	MoveX       int32         `json:"moveX" msgpack:"moveX"`
+	MoveY       int32         `json:"moveY" msgpack:"moveY"`
+	Commands    []PVP_Command `json:"commands" msgpack:"commands"`
+}
+
+type PVP_ConnectResp struct {
+	CommandID     int32           `json:"commandID" msgpack:"commandID"`
+	State         FightRoom_State `json:"state" msgpack:"state"`
+	TimelineID    string          `json:"timelineID" msgpack:"timelineID"`
+	RecoveryFrame int32           `json:"recoveryFrame" msgpack:"recoveryFrame"`
+}
+
+type PVP_Connect struct {
+	RoomId int64  `json:"roomId" msgpack:"roomId"`
+	Ticket string `json:"ticket" msgpack:"ticket"`
+}
+
+type PVP_ResumeResp struct {
+	CommandID     int32           `json:"commandID" msgpack:"commandID"`
+	State         FightRoom_State `json:"state" msgpack:"state"`
+	TimelineID    string          `json:"timelineID" msgpack:"timelineID"`
+	RecoveryFrame int32           `json:"recoveryFrame" msgpack:"recoveryFrame"`
+}
+
+type PVP_Resume struct {
+	RoomId        int64  `json:"roomId" msgpack:"roomId"`
+	Ticket        string `json:"ticket" msgpack:"ticket"`
+	TimelineID    string `json:"timelineID" msgpack:"timelineID"`
+	ExecutedFrame int32  `json:"executedFrame" msgpack:"executedFrame"`
+}
+
+type PVP_LeaveResp struct {
+	RoomId int64 `json:"roomId" msgpack:"roomId"`
+}
+
+type PVP_Leave struct {
+	RoomId int64 `json:"roomId" msgpack:"roomId"`
 }
 
 type PVP_Act struct {
@@ -110,6 +209,43 @@ type System_StorageProbe struct {
 	Name   string `json:"name" msgpack:"name"`
 }
 
+type FightRoom_ListResp struct {
+	Rooms      []FightRoom_State `json:"rooms" msgpack:"rooms"`
+	NextRoomID int64             `json:"nextRoomID" msgpack:"nextRoomID"`
+}
+
+type FightRoom_List struct {
+	MapID       int32 `json:"mapID" msgpack:"mapID"`
+	AfterRoomID int64 `json:"afterRoomID" msgpack:"afterRoomID"`
+	Limit       int32 `json:"limit" msgpack:"limit"`
+}
+
+type FightRoom_JoinResp struct {
+	State FightRoom_State `json:"state" msgpack:"state"`
+}
+
+type FightRoom_Join struct {
+	RoomId int64            `json:"roomId" msgpack:"roomId"`
+	Team   data.EnumPvpTeam `json:"team" msgpack:"team"`
+}
+
+type FightRoom_CurrentResp struct {
+	Status string           `json:"status" msgpack:"status"`
+	RoomId int64            `json:"roomId" msgpack:"roomId"`
+	State  *FightRoom_State `json:"state" msgpack:"state"`
+}
+
+type FightRoom_Current struct {
+}
+
+type FightRoom_StartFightResp struct {
+	State FightRoom_State `json:"state" msgpack:"state"`
+}
+
+type FightRoom_StartFight struct {
+	RoomId int64 `json:"roomId" msgpack:"roomId"`
+}
+
 type FightRoom_EnterResp struct {
 	RoomId    int64 `json:"roomId" msgpack:"roomId"`
 	ExpiresAt int64 `json:"expiresAt" msgpack:"expiresAt"`
@@ -130,13 +266,67 @@ type FightRoom_Leave struct {
 }
 
 type FightRoom_CreateResp struct {
-	RoomId    int64 `json:"roomId" msgpack:"roomId"`
-	ExpiresAt int64 `json:"expiresAt" msgpack:"expiresAt"`
+	State FightRoom_State `json:"state" msgpack:"state"`
 }
 
 type FightRoom_Create struct {
+	MapID   int32              `json:"mapID" msgpack:"mapID"`
+	Options *FightRoom_Options `json:"options" msgpack:"options"`
+}
+
+type FightRoom_AccessResp struct {
+	RoomId          int64  `json:"roomId" msgpack:"roomId"`
+	Endpoint        string `json:"endpoint" msgpack:"endpoint"`
+	Ticket          string `json:"ticket" msgpack:"ticket"`
+	TicketExpiresAt int64  `json:"ticketExpiresAt" msgpack:"ticketExpiresAt"`
+}
+
+type FightRoom_Access struct {
+	RoomId int64 `json:"roomId" msgpack:"roomId"`
 }
 
 type FightRoom_Act struct {
 	RoomId int64 `json:"roomId" msgpack:"roomId"`
+}
+
+type PVP_Command struct {
+	CommandID int32 `json:"commandID" msgpack:"commandID"`
+	Code      int32 `json:"code" msgpack:"code"`
+}
+
+type PVP_FrameInput struct {
+	RoleID   int64         `json:"roleID" msgpack:"roleID"`
+	InputSeq int32         `json:"inputSeq" msgpack:"inputSeq"`
+	MoveX    int32         `json:"moveX" msgpack:"moveX"`
+	MoveY    int32         `json:"moveY" msgpack:"moveY"`
+	Commands []PVP_Command `json:"commands" msgpack:"commands"`
+}
+
+type PVP_Frame struct {
+	Number int32            `json:"number" msgpack:"number"`
+	Inputs []PVP_FrameInput `json:"inputs" msgpack:"inputs"`
+}
+
+type FightRoom_Map struct {
+	MapID                 int32  `json:"mapID" msgpack:"mapID"`
+	Name                  string `json:"name" msgpack:"name"`
+	PlayerCount           int32  `json:"playerCount" msgpack:"playerCount"`
+	PrepareSeconds        int32  `json:"prepareSeconds" msgpack:"prepareSeconds"`
+	BattleSeconds         int32  `json:"battleSeconds" msgpack:"battleSeconds"`
+	ClientMapResource     string `json:"clientMapResource" msgpack:"clientMapResource"`
+	AllowUnderfilledStart bool   `json:"allowUnderfilledStart" msgpack:"allowUnderfilledStart"`
+	AllowOwnerStart       bool   `json:"allowOwnerStart" msgpack:"allowOwnerStart"`
+}
+
+type FightRoom_Member struct {
+	RoleID int64            `json:"roleID" msgpack:"roleID"`
+	Team   data.EnumPvpTeam `json:"team" msgpack:"team"`
+	Left   bool             `json:"left" msgpack:"left"`
+}
+
+type FightRoom_Options struct {
+	PrepareSeconds        *int32 `json:"prepareSeconds" msgpack:"prepareSeconds"`
+	BattleSeconds         *int32 `json:"battleSeconds" msgpack:"battleSeconds"`
+	AllowUnderfilledStart *bool  `json:"allowUnderfilledStart" msgpack:"allowUnderfilledStart"`
+	AllowOwnerStart       *bool  `json:"allowOwnerStart" msgpack:"allowOwnerStart"`
 }

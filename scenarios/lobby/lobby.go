@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"github.com/ngnl47/txbot/gen/cmd"
+	"github.com/ngnl47/txbot/modules/player"
 	"github.com/ngnl47/txbot/modules/session"
 )
 
@@ -35,7 +36,8 @@ func (o *Observer) Consume(e session.Event) error {
 	}
 	return nil
 }
-func Run(ctx context.Context, s *session.Session, roleID int64, o *Observer) ([]string, error) {
+func Run(ctx context.Context, s *player.Client, o *Observer) ([]string, error) {
+	roleID := s.Role().RoleID
 	steps := []string{}
 	topic := fmt.Sprintf("txbot-t1-%d", roleID)
 	for _, r := range []struct {

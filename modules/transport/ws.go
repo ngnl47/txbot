@@ -40,7 +40,12 @@ const receiverKey = "txbot.receiver"
 // New 在进程装配阶段调用一次；Due Packer 是进程级配置，运行期间不重配。
 func New(ctx context.Context, bufferBytes int, timeout time.Duration) *Client {
 	packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4), packet.WithBufferBytes(bufferBytes)))
-	native := client.NewClient(client.WithContext(ctx), client.WithCodec(json.DefaultCodec), client.WithClient(ws.NewClient(ws.WithClientDialTimeout(timeout), ws.WithClientWriteTimeout(timeout), ws.WithClientCloseTimeout(timeout))))
+	return startClient(ctx, client.WithClient(ws.NewClient(ws.WithClientDialTimeout(timeout), ws.WithClientWriteTimeout(timeout), ws.WithClientCloseTimeout(timeout))))
+}
+
+// startClient 统一原生消息回调和关闭事件，传输不解释大厅或战斗协议。
+func startClient(ctx context.Context, opts ...client.Option) *Client {
+	native := client.NewClient(append([]client.Option{client.WithContext(ctx), client.WithCodec(json.DefaultCodec)}, opts...)...)
 	native.Proxy().SetDefaultRouteHandler(func(c *client.Context) {
 		r, ok := c.Conn().GetAttr(receiverKey).Value().(Receiver)
 		if !ok {
@@ -50,7 +55,7 @@ func New(ctx context.Context, bufferBytes int, timeout time.Duration) *Client {
 	})
 	native.Proxy().AddEventListener(cluster.Disconnect, func(c *client.Conn) {
 		if r, ok := c.GetAttr(receiverKey).Value().(Receiver); ok {
-			r.Disconnected(errors.New("WS connection closed"))
+			r.Disconnected(errors.New("physical connection closed"))
 		}
 	})
 	native.Init()

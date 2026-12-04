@@ -3,6 +3,13 @@
 
 package data
 
+type EnumPvpTeam int32
+
+const (
+	EnumPvpTeam_Blue EnumPvpTeam = 2
+	EnumPvpTeam_Red  EnumPvpTeam = 1
+)
+
 type GDItem struct {
 	ItemId   int32 `json:"itemId" msgpack:"itemId"`
 	Quantity int64 `json:"quantity" msgpack:"quantity"`

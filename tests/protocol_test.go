@@ -12,14 +12,33 @@ import (
 )
 
 func samples() map[string]any {
+	zero, no := int32(0), false
 	item := &data.GDItem{ItemId: 1001, Quantity: 9007199254740991}
 	member := &data.GDRankMember{RoleId: 100000000001, Rank: 1, Score: 12.5, ServerId: 1, Name: "重复中文", HeadImg: "", Level: 2, LegionId: 0, LegionName: "", LordLvl: 3, AchievedAt: 1700000000000}
 	return map[string]any{
+		"FightRoom_List":         &cmd.FightRoom_List{MapID: 1001, AfterRoomID: 470000, Limit: 10},
+		"FightRoom_ListResp":     &cmd.FightRoom_ListResp{Rooms: []cmd.FightRoom_State{{RoomId: 470001, Stage: "preparing"}}, NextRoomID: 470001},
+		"FightRoom_Join":         &cmd.FightRoom_Join{RoomId: 470001, Team: data.EnumPvpTeam_Blue},
+		"FightRoom_Current":      &cmd.FightRoom_Current{},
+		"FightRoom_CurrentResp":  &cmd.FightRoom_CurrentResp{Status: "pending", RoomId: 470001},
+		"FightRoom_Create":       &cmd.FightRoom_Create{MapID: 1001, Options: &cmd.FightRoom_Options{PrepareSeconds: &zero, AllowOwnerStart: &no}},
+		"FightRoom_StartFight":   &cmd.FightRoom_StartFight{RoomId: 470001},
 		"Bag_Claim":              &cmd.Bag_Claim{},
 		"Bag_ClaimResp":          &cmd.Bag_ClaimResp{Reward: item, Items: map[int32]*data.GDItem{1001: item, 1002: nil}},
 		"Rank_GetServerRankResp": &cmd.Rank_GetServerRankResp{List: []*data.GDRankMember{member, nil}, MyRank: member},
+		"PVP_Probe":              &cmd.PVP_Probe{RoomId: 470001},
+		"PVP_ProbeResp":          &cmd.PVP_ProbeResp{TimelineID: "epoch-a", ReceivedMicros: 5010000, SentMicros: 5040000, FrameMicros: 50000, SealedFrame: 100, FutureFrames: 8, EndFrame: 1200},
+		"PVP_Input":              &cmd.PVP_Input{RoomId: 470001, TargetFrame: 8, InputSeq: 2, MoveX: -3, MoveY: 4, Commands: []cmd.PVP_Command{{CommandID: 1, Code: 9}}},
+		"PVP_Frames":             &cmd.PVP_Frames{RoomId: 470001, TimelineID: "epoch-a", Frames: []cmd.PVP_Frame{{Number: 8, Inputs: []cmd.PVP_FrameInput{{RoleID: 1001, InputSeq: 2, MoveX: -3, MoveY: 4, Commands: []cmd.PVP_Command{{CommandID: 1, Code: 9}}}}}}},
+		"PVP_ConnectResp":        &cmd.PVP_ConnectResp{State: cmd.FightRoom_State{RoomId: 470001, Frame: 8, Actions: 2}, TimelineID: "epoch-a", RecoveryFrame: 8, CommandID: 99},
+		"PVP_Resume":             &cmd.PVP_Resume{RoomId: 470001, Ticket: "ticket", TimelineID: "epoch-a", ExecutedFrame: 3},
+		"PVP_ResumeResp":         &cmd.PVP_ResumeResp{State: cmd.FightRoom_State{RoomId: 470001, Frame: 8}, TimelineID: "epoch-a", RecoveryFrame: 8, CommandID: 99},
+		"PVP_Catchup":            &cmd.PVP_Catchup{RoomId: 470001, TimelineID: "epoch-a", AfterFrame: 3},
+		"PVP_CatchupResp":        &cmd.PVP_CatchupResp{RoomId: 470001, TimelineID: "epoch-a", ThroughFrame: 8, Frames: []cmd.PVP_Frame{{Number: 4}}},
+		"PVP_Progress":           &cmd.PVP_Progress{RoomId: 470001, TimelineID: "epoch-a", ReceivedFrame: 8, ExecutedFrame: 7},
+		"PVP_ProgressResp":       &cmd.PVP_ProgressResp{RoomId: 470001, TimelineID: "epoch-a", ReceivedFrame: 8, ExecutedFrame: 7, Ready: false},
 		"PVP_Act":                &cmd.PVP_Act{RoomId: 470001},
-		"FightRoom_State":        &cmd.FightRoom_State{RoomId: 470001, Frame: 0, Actions: 2, Ended: false},
+		"FightRoom_State":        &cmd.FightRoom_State{RoomId: 470001, Stage: "preparing", OwnerRoleID: 1001, Members: []cmd.FightRoom_Member{{RoleID: 1001, Team: data.EnumPvpTeam_Red}, {RoleID: 1002, Team: data.EnumPvpTeam_Blue}}, Frame: 0, Actions: 2, Ended: false},
 	}
 }
 
@@ -34,8 +53,10 @@ func TestClientProtocol(t *testing.T) {
 			t.Fatalf("%s: %#v %v", name, got, err)
 		}
 	}
-	if _, ok := cmd.CmdDescriptors["FightRoom_Start"]; ok {
-		t.Fatal("内部命令泄露")
+	for _, name := range []string{"FightRoom_CreateInstance", "FightRoom_JoinMember", "FightRoom_Membership"} {
+		if _, ok := cmd.CmdDescriptors[name]; ok {
+			t.Fatal("内部命令泄露", name)
+		}
 	}
 	if cmd.ResponseNamesByRoute[cmd.CmdDescriptors["Bag_Claim"].RouteID] != "Bag_ClaimResp" {
 		t.Fatal("请求响应关联丢失")

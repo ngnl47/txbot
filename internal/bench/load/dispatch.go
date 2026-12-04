@@ -13,7 +13,9 @@ import (
 // Dispatcher 只将已到期槽位交给现有 session；不持有第二套请求表或网络循环。
 // ReportError 接收统计契约错误，必须非阻塞且支持并发；业务结果进入 Ledger。
 type Dispatcher struct {
-	Session      *session.Session
+	Session interface {
+		Submit(context.Context, string, any, func(session.Update)) error
+	}
 	Ledger       *report.LoadLedger
 	ReportError  func(error)
 	ExpectedDown func(Slot) int64

@@ -54,7 +54,7 @@ func runTraffic(ctx context.Context, httpClient *http.Client, network *transport
 		prepareCtx, cancel = context.WithDeadline(ctx, c.start)
 		defer cancel()
 	}
-	sessions := make([]*session.Session, 0, c.Connections)
+	sessions := make([]*player.Client, 0, c.Connections)
 	observers := make([]*traffic.Observer, 0, c.Connections)
 	defer func() {
 		for _, s := range sessions {
@@ -72,7 +72,7 @@ func runTraffic(ctx context.Context, httpClient *http.Client, network *transport
 			}
 		}
 		o := traffic.NewObserver(int32(20*int64(c.Duration/time.Second)), c.DownRate)
-		s, url, _, e := player.Login(prepareCtx, httpClient, network, c.Config, fmt.Sprintf("%s-%d", c.Credential, firstID+int64(i)), o.Consume)
+		s, _, e := player.Login(prepareCtx, httpClient, player.Networks{Lobby: network}, c.Config, player.LoginOptions{Credential: fmt.Sprintf("%s-%d", c.Credential, firstID+int64(i)), Consume: o.Consume})
 		if s != nil {
 			sessions = append(sessions, s)
 		}
@@ -80,7 +80,7 @@ func runTraffic(ctx context.Context, httpClient *http.Client, network *transport
 			return out, fmt.Errorf("接入 %d: %w", i, e)
 		}
 		out.Ready++
-		out.Gates[url]++
+		out.Gates[s.GateURL()]++
 		observers = append(observers, o)
 		// 两个正 ProbeID 检查本轮下行契约，不计入正式分母。
 		for id := int32(1); id <= 2; id++ {
@@ -179,7 +179,7 @@ settled:
 	var closing sync.WaitGroup
 	for _, s := range sessions {
 		closing.Add(1)
-		go func(s *session.Session) { defer closing.Done(); record(s.Close()) }(s)
+		go func(s *player.Client) { defer closing.Done(); record(s.Close()) }(s)
 	}
 	closing.Wait()
 	out.CloseDuration = time.Since(closeStart)
