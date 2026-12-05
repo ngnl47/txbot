@@ -29,7 +29,7 @@ txbot 不连接内部 Node RPC 地址，不导入服务端 Handler 或运行时�
 
 ## 实施入口
 
-创建常驻玩家并手工或用脚本驱动时，从[控制指令](#t2-b-stdinstdout-控制)开始。单场对局的输入、补帧和执行确认见[战斗玩家操作](#d3-战斗玩家操作)。仅复核本地 KCP 重连可运行 `python3 -B tests/lobby-local.py --scenario battle-resume`。
+创建常驻玩家并手工或用脚本驱动时，从[控制指令](#t2-b-stdinstdout-控制)开始。单场对局的输入、补帧和执行确认见[战斗玩家操作](#d3-战斗玩家操作)。单独复核 KCP 重连见 [txe2e 定向验收](../txe2e/README.md#单独验收战斗重连)。
 
 [统一计划](../tx/docs/client-protocol-txbot-plan.md)索引原构建结果。T0 验证生成与互通，T1 验证大厅 SID/Ack 和重登，Pvp node 的正式功能结果分别见 F6 和重连专项。
 
@@ -147,14 +147,7 @@ EOF 与 exit 均取消未完成指令，**不要一次性写入全部命令后�
 
 分层：`internal/control/command.go` 只做 JSON 与玩家 API 转换，`stdio.go` 管有界并发、取消和关闭，`output.go` 管单一写出方；`cmd/txbot/stdio.go` 仅处理 Unix 标准文件描述符。控制协议不进入 modules、tx、Due 或 txbench。
 
-验收入口与证据：
-
-```sh
-# 自动隔离启动本地正式 Login/Gate/Game，外部脚本持有一个 txbot 子进程。
-python3 tests/lobby-local.py --scenario control
-# 服务已有时，可直接运行有限步骤驱动；本脚本不是压测调度器。
-python3 tests/control-process.py --client /absolute/path/txbot --login http://127.0.0.1:9102 --output /tmp/txbot-control-proof
-```
+普通制品的双玩家控制用例检查连续指令、事件关联、离线回放与 EOF 退出。见 [txe2e 用例](../txe2e/tests/test_lobby_control.py) 和[制品运行命令](../txe2e/README.md#e3-普通制品端到端验收)。
 
 [T2-B 原构建](docs/acceptance/t2b-20261203.md)未接 KCP，Linux 只有交叉编译证据；后续 KCP 结果见整批交付索引，不能把该 Linux 构建当作当前 KCP 运行证据。
 
@@ -189,21 +182,19 @@ node --import ../txclient/node_modules/tsx/dist/loader.mjs tests/protocol-cross.
 ```sh
 # 目标服务需已启动；不启动或注册 txbot Node。
 go run ./cmd/txbot --login http://127.0.0.1:9102 --credential debug:alice --server 1001
-# 本地 Docker 缓存镜像就绪后，隔离启动正式 Login/Gate/Game 再验收。
-python3 tests/lobby-local.py
 ```
 
 默认每步 10 秒、每会话最多 8 个未完成请求；`--buffer-bytes` 默认 1 MiB，必须与服务端 Due 正文上限一致。CLI 仅有限步骤，不接受连接数、发流速率或持续时长。使用凭证只输出结果，不将票据与恢复凭据写入报告。
 
-结构：`cmd/txbot` 管普通机器人入口，`cmd/txbench` 管独立压测进程；`internal/app` 持有常驻资源并装配普通场景，`internal/bench` 装配压测计划与统计，`internal/config` 管普通场景及共享接入参数，`internal/report` 只保留通用流程结果；`modules/player` 提供持续可用的玩家操作 API，`modules/login`、`transport`、`session` 分离登录协议、物理连接、逻辑会话；`scenarios/lobby` 只编排业务步骤。包之间不导入 txgame-server。`tests/lobby-local.py` 仅在测试工具侧复用 txgame 已有隔离依赖/资产辅助，不是运行依赖。
+结构：`cmd/txbot` 管普通机器人入口，`cmd/txbench` 管独立压测进程；`internal/app` 持有常驻资源并装配普通场景，`internal/bench` 装配压测计划与统计，`internal/config` 管普通场景及共享接入参数，`internal/report` 只保留通用流程结果；`modules/player` 提供持续可用的玩家操作 API，`modules/login`、`transport`、`session` 分离登录协议、物理连接、逻辑会话；`scenarios/lobby` 只编排业务步骤。包之间不导入 txgame-server。环境启停与跨进程断言由 txe2e 编排。
 
 流程：HTTP Login → AccountReady → 必要时 CreateRole → RoleLogin/Ready → Bag/Rank → 订阅与发布通知 → Ping/Pong → 发送累计 Ack → 关闭连接。该通知通过普通包业务入口发布，不依赖 txbench；它验证 Notify 在 Pong 之前被消费，不等同于自动产生 20/50 负载。
 
 Due 原生回调中的字节仅借用到回调返回；session 当场 BON 解码，控制结果复制后交给等待方。`Consume` 是短时同步消费回调，不得在其中调用发送、关闭或恢复方法；需要中止时返回错误。成功才推进累计 Ack。每会话等待有界，没有跨会话发送锁；超时、取消和发送失败均不重投，超时后的业务结果可能未知。Due 原生 Dial/Send 没有逐调用 context 入口，正在执行的网络等待由配置的原生超时约束，不能承诺取消后立刻中断 I/O。
 
-`Close` 关闭物理连接并结束待处理请求，不发送业务 Logout，不宣称 SID 已销毁。SID、恢复凭据和消费序号由 session 持有；T1-B 已接入原 SID 重连与接入代次隔离，Gate 重启后新登录见 T1-C 验收。`Ack sent` 只表示本地发送接纳，不能证明远端邮箱已裁剪归零。
+`Close` 关闭物理连接并结束待处理请求，不发送业务 Logout，不宣称 SID 已销毁。SID、恢复凭据和消费序号由 session 持有；T1-B 已接入原 SID 重连与接入代次隔离，Gate 重启后新登录见[系统验收入口](#gate-重启后重新登录)。`Ack sent` 只表示本地发送接纳，不能证明远端邮箱已裁剪归零。
 
-输出包含 Due 启动日志和最终单行 JSON；`status=failed` 同时非零退出。隔离验收的构建摘要、结果、进程退出码及容器回收记录写入脚本打印的临时目录。功能成功不能当作万连容量或延迟证据。
+输出包含 Due 启动日志和最终单行 JSON；`status=failed` 同时非零退出。txe2e 将制品清单、观察结果及环境退出记录写入指定运行目录。功能成功不能当作万连容量或延迟证据。
 
 有限链路证据见[T1-A 验收](docs/acceptance/t1a-20261130.md)；累计追赶的[20 会话本地冒烟](docs/acceptance/catchup-smoke-20261201.md)与[同总会话数双进程验证](docs/acceptance/catchup-sharded-smoke-20261201.md)保留各自构建边界。跨机结果另见[云端压测报告](docs/acceptance/cloud-final-report-20261202.md)，不将本地回归替代云端实测，不自动恢复压测；KCP 功能结果以 T2 证据为准。
 
@@ -213,8 +204,6 @@ Due 原生回调中的字节仅借用到回调返回；session 当场 BON 解码
 go run ./cmd/txbot --scenario replay \
   --login http://127.0.0.1:9102 --credential debug:alice \
   --peer-credential debug:bob --server 1001
-# 隔离正式入口验收：同一 Gate 上 A 短断，B 发布三条离线通知。
-python3 tests/lobby-local.py --scenario replay
 ```
 
 `Session.Disconnect()` 仅结束物理接入并释放当前等待请求；`Session.Restore(ctx, dialer, originalGateURL)` 使用原恢复凭据及最后成功消费 Ack，等待空 Ready。它不重新 Login、不分配新 SID，也不重投断链前的业务请求。请求 Seq 跨接入持续递增，迟到响应可正常消费，但不能完成新请求。`Session.Close()` 结束整个对象，之后不能 Restore。
@@ -223,13 +212,9 @@ python3 tests/lobby-local.py --scenario replay
 
 T1-B 的[证据与边界](docs/acceptance/t1b-20261130.md)区分正式三进程回放、真实 WS 对端断链回归和 Gate 旧 CID Ack 专项。拒绝恢复时返回错误；不自动回退新登录，不把发送接纳等同于远端裁剪完成。
 
-## T1-C Gate 重启后重新登录
+## Gate 重启后重新登录
 
-```sh
-python3 tests/lobby-local.py --scenario restart
-```
-
-工具启动真实 Login/Gate/Game，使用测试二进制复用 app 登录装配；客户端短断后暂停，工具重启原地址 Gate，客户端先验证原 SID 收到 `ErrSessionEnded`，再获取新票据、登录既有角色。新 SID 重新读取 Bag 快照、重建订阅并验证 Notify→Pong。测试编排不进入运行层，不新增 CLI 自动重登或业务重投。
+系统验收入口为 txe2e 的 [gate-restart](../txe2e/tests/test_gate_restart.py)，运行参数见[定向执行说明](../txe2e/README.md#单独验收-gate-重启)。pytest 通过 clusterctl 重启 Gate；普通 txbot 保持 WS 在线，观察断开与旧 SID 恢复被拒，再以原角色重新登录、读取 Bag 并验证重新订阅后的 Notify→Pong。
 
 `errors.Is(err, session.ErrRejected)` 表示 Gate 拒绝本次接入；`session.ErrSessionEnded` 表示原逻辑会话已结束。超时与断网不等同于这两类控制结果，是否重新登录由调用方决定。旧 Session 关闭后另建新对象，不能将旧 Ack 和请求记录带入新 SID。
 
@@ -265,8 +250,6 @@ err := s.Submit(ctx, "Bag_Get", &cmd.Bag_Get{}, func(e session.Update) {
 ### T3-C 有限 20/50 场景
 
 ```sh
-# 自动构建 txbench 服务端与 txbot，启动隔离依赖；固定 4 会话、2 秒。
-python3 tests/lobby-local.py --scenario traffic
 # 已部署同契约诊断服务时：
 go run ./cmd/txbench run --login http://127.0.0.1:9102 \
   --credential debug:traffic --connections 4 --duration 2s --max-pending 8
@@ -315,8 +298,6 @@ go run ./cmd/txbench summarize --manifest run.json shard-a.json shard-b.json
 # 一次性编排所有本机分片，等待全部 Ready 后统一放行：
 python3 tests/bench-processes.py --manifest run.json \
   --client /path/to/txbench --server-package /path/to/server --output /path/to/new-run-dir
-# 固定 2 进程、共 4 会话、2 秒正式入口验收：
-python3 tests/lobby-local.py --scenario sharded
 ```
 
 Manifest 还包含 LoginURL、ServerID；客户端核验实际包摘要，使用全局账号编号和累计到期计划。准备或放行晚于窗口便失败，不顺延窗口、不重投已发请求；窗口内允许延后首次发送。原子落盘保留完整分母，编排将实际退出码写入单独 observed 副本后汇总，强杀不算正常退出。参数模式的单进程有限入口继续可用，普通机器人入口不变。
@@ -425,8 +406,6 @@ return p.LeaveBattle(ctx) // 收到 LeaveResp 才主动关闭本地连接
 ```sh
 # 手工部署完成后运行有限场景
 go run ./cmd/txbot --scenario battle --credential debug:alice --battle-config /path/to/battle.yml
-# 或本地隔离依赖、正式四服务和两种调用入口验收（不是压测）
-python3 tests/lobby-local.py --scenario battle
 ```
 
 D3-A 原构建入口实测见 [D3-A 证据](../tx/docs/acceptance/t2-d3a-battle-20261203.md)。
@@ -460,7 +439,7 @@ progress, err = p.ConfirmBattleFrames(ctx, batch.Generation, last)
 
 `battle.status` 的 `inputReady` 由玩家核心逐次计算：连接有效、`sealedFrame − executedFrame ≤ 4`，且水位观测年龄 ≤ 250 ms（两端含等号）。`sealedFrame` 是最高已知封帧号，`watermarkFresh` 单独表示观测新鲜度。推进的实时帧或状态通知按本机接收时刻计龄；接入响应和有效探测按请求发出时刻保守计龄，可确认同一水位。历史响应只能提高已知上界，重复或落后的广播不能续期。阈值是当前 50 ms 示例的本地策略；目标帧窗口和时间校准仍独立校验。差距归零仅表示赶上这个已知水位，随后还要验证新广播能按序执行。恢复期限应由调用方在循环外设置并传给每次操作，以覆盖多次成功但差距不缩小的补帧。
 
-在 txbot 工程目录运行 `python3 -B tests/lobby-local.py --scenario battle-resume`，可用本机隔离依赖验证正式 KCP 重连。脚本断开大厅，复用原房间凭据 Resume，验证首次确认前已合并实时帧，再逐帧消费并在目标帧核对操作广播。普通追帧操作共用 15 秒期限；等待房间自然结束使用独立观察窗口。[正式入口结果](../tx/docs/client-protocol-txbot-plan.md#kcp-live-recovery)
+KCP 重连的系统验收由 [txe2e 的 battle-resume](../txe2e/tests/test_battle_resume.py) 编排，使用普通玩家制品。完整 `--scenario battle` 运行普通玩家场景和两组 battle-pair，随后 Python 驱动地图 1002 自动开战、双宿主交接及房间自然结束。[完整场景回归](../tx/docs/txe2e-plan.md#e4-完整-battle-本地回归)。旧源码构建的实测数据见[原入口结果](../tx/docs/client-protocol-txbot-plan.md#kcp-live-recovery)。
 
 [弱网追帧验收](modules/battle/weaknet_test.go) 从断线 320 帧开始，以虚拟时间模拟每批期间新增 20、32、40 帧，分别检查追平后连续消费三次广播、差距持平时恢复超时，以及差距扩大时房间结束解除在途等待。该验收覆盖 txbot 会话和 BON 消息处理，网络由本地夹具模拟。
 
@@ -483,11 +462,7 @@ progress, err = p.ConfirmBattleFrames(ctx, batch.Generation, last)
 
 ## T2-E 原构建正式入口有限验收
 
-`python3 tests/lobby-local.py --scenario battle` 复用普通server/txbot二进制，依次运行固定场景和stdin驱动，后者通过本机阶段文件协调第二个Pvp进程启动与第一个进程排水退出。该 E 原构建中两玩家各自单成员房间；核对串房/串角色、旧房恢复拒绝、B新房自然60秒结束（该原构建）及大厅SID/Ack不变，不新增生产协议或发生器。
-
-脚本原始日志留在独立临时目录；只收集自己创建的进程和Docker容器，SIGTERM也清理持有的txbot。运行边界、普通二进制摘要和退出结果见[E证据](../tx/docs/acceptance/t2-e-formal-20261203.md)。这是同机正式源码入口验收，不是两台物理机器、同房间多人玩法或弱网/压测结论。
-
-F2 已迁移上述协议与玩家入口，Go/TS 互通及本地核心回归见 [F2 证据](../tx/docs/acceptance/t2-f2-room-20261204.md)。历史 E 结果仅对应其原构建；当前脚本已扩展并完成 F6，完整新规则以[F6 证据](../tx/docs/acceptance/t2-f6-formal-20261204.md)为准。
+历史 E 批次在同机两个 Pvp 进程上验证独立房间、旧房恢复拒绝、新房自然结束与大厅 SID/Ack。原构建摘要和退出结果见 [E 证据](../tx/docs/acceptance/t2-e-formal-20261203.md)。当前制品的双宿主编排见 [txe2e 房间用例](../txe2e/tests/test_battle_hosts.py)。
 
 ### 开放房间与当前对局
 
@@ -543,12 +518,10 @@ A/B 登录 → A Create（红方）→ B List / Join（指定红或蓝）
 场景每次各读取至多32帧，按共同前缀比对完整帧，并检查两人的输入目标帧、移动值和指令；一致后才分别确认这段前缀，未比较后缀留在原有有界缓存，不保存第二份整局历史。冷恢复在消费前核对原TimelineID。消费确认只发生在本场景检查通过后；没有真实战斗核心或快照模拟。F5 的可控时钟协议脚本复用真实玩家核心，服务端断言另在正式 room 模块；这两类证据不等于多进程端到端通过。原 SID 回放、双宿主和单玩家用例保留；F6 已分别复验完整正式流程与核心故障边界，未做弱网或性能测试。
 
 
-### F6 正式有限入口
+### F6 有限场景与双宿主验收
 
-```bash
-python3 tests/lobby-local.py --scenario battle
-```
+txe2e 使用普通发行制品运行单玩家与两组双玩家地图/阵营，再由独立用例驱动 2 秒准备、3 秒战斗的自动开战房间和双宿主交接。运行时按 txe2e 的 pytest 命令选取 `tests/test_player_scenarios.py` 与 `tests/test_battle_hosts.py`。历史构建的五轮失败、复验结果与专项断言映射见 [F6 报告](../tx/docs/acceptance/t2-f6-formal-20261204.md)。
 
-同一对普通 server/txbot 先跑单玩家，再跑 map1001＋蓝方加入、map1002＋红方加入的 `battle-pair`，最后跑 stdin 控制、单人到期自动开战、Pvp A/B 交接和原60秒自然结束。单人自动场景只对该房间覆盖2秒准备/3秒战斗，不修改配置源；列表发现与退出关联清理最多观察5秒，查询错误/取消立即失败，不重投创建或加入。关闭时准入拒绝可以先于最终通知，验收仍须等到对应房间最终状态并确认进程正常退出。
+### 交付独立 E2E 的玩家程序
 
-这是本机普通源码构建＋隔离依赖，非发行归档、压测或任意弱网保证。脚本输出临时目录，含实际源码/配置/二进制摘要及退出结果；不要提交临时密钥或全部逐帧记录。实际结果、五轮失败与专项断言映射见[F6 报告](../tx/docs/acceptance/t2-f6-formal-20261204.md)。
+在 txbot 根目录执行 `sh tools/package-player.sh <新二进制路径>`。产物为普通 cmd/txbot，支持现有 stdio 与 `--battle-config` 接口；运行机无需 Go 或服务端源码。txe2e 记录制品摘要并驱动玩家，服务环境由 txgame 交付。

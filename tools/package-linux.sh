@@ -10,7 +10,11 @@ export GOOS=linux GOARCH=amd64 CGO_ENABLED=0
 export GOCACHE=${GOCACHE:-/private/tmp/tx-go-build}
 cd "$root"
 go build -trimpath -o "$out/txbench" ./cmd/txbench
-sh "$root/../txgame/server/cmd/internal/ops/build.sh" "$root/../txgame/server" ./cmd/server "$out/server" txbench
+# 通过 txgame 的公开入口取得诊断服务程序，云端部署沿用自己的资产布局。
+build=$(mktemp -d)
+trap 'rm -rf "$build"' EXIT
+python3 "$root/../txgame/cmd/package.py" program --env debug --diagnostics --output "$build/program" >/dev/null
+cp "$build/program/server" "$out/server"
 cp "$root/tools/cloud_worker.py" "$out/cloud_worker.py"
 mkdir "$out/assets"
 cp -R "$root/../txgame/server/assets/debug" "$out/assets/debug"
