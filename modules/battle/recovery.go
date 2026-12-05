@@ -2,13 +2,37 @@ package battle
 
 import (
 	"context"
+	"errors"
+	"time"
+
 	"github.com/ngnl47/txbot/gen/cmd"
 )
+
+// 当前 50ms 战斗示例的操作容忍范围，独立于服务端目标帧窗口。
+const maxInputLagFrames = 4
+const maxWatermarkAge = 250 * time.Millisecond
+
+// 通知仅在水位推进时续期；本次请求关联的快照可确认同一水位，按发送时刻保守估算年龄。
+func (s *Session) observeWatermark(frame int32, at time.Time, solicited bool) {
+	if frame < max(s.sealed, s.frames.historyHead) || (frame == s.sealed && !solicited) {
+		return
+	}
+	s.sealed = frame
+	if at.After(s.observedAt) {
+		s.observedAt = at
+	}
+}
 
 func (s *Session) signalLocked() { close(s.changed); s.changed = make(chan struct{}) }
 func (s *Session) progressLocked() FrameProgress {
 	b := &s.frames
-	return FrameProgress{Generation: s.generation, RoomID: b.roomID, TimelineID: b.timeline, ReceivedFrame: b.received, ExecutedFrame: b.executed, RecoveryFrame: b.boundary, InputReady: s.ready && b.authorized}
+	head := max(s.sealed, b.historyHead)
+	fresh := s.ready && !s.observedAt.IsZero() && time.Since(s.observedAt) <= maxWatermarkAge
+	return FrameProgress{
+		Generation: s.generation, RoomID: b.roomID, TimelineID: b.timeline,
+		ReceivedFrame: b.received, ExecutedFrame: b.executed, RecoveryFrame: b.boundary,
+		SealedFrame: head, WatermarkFresh: fresh, InputReady: fresh && head-b.executed <= maxInputLagFrames,
+	}
 }
 func (s *Session) Progress() FrameProgress {
 	s.mu.Lock()
@@ -38,7 +62,7 @@ func (s *Session) ReadFrames(ctx context.Context) (FrameBatch, error) {
 			s.mu.Unlock()
 			return v, nil
 		}
-		if len(s.frames.pending) > 0 || s.frames.received < max(s.sealed, s.frames.boundary) {
+		if len(s.frames.pending) > 0 || s.frames.received < max(s.sealed, s.frames.historyHead) {
 			// 入场边界、状态通知或较晚帧已证明缺口，交还准入位供显式补帧。
 			s.mu.Unlock()
 			return FrameBatch{}, ErrFrameGap
@@ -53,36 +77,75 @@ func (s *Session) ReadFrames(ctx context.Context) (FrameBatch, error) {
 	}
 }
 
-// Catchup 只请求一批缺失历史；未知结果不自动重投，实时通知由同一缓冲合并。
+// Catchup 读取一批连续历史。只有只读查询超时且缺口仍在时，才在本轮期限内重新取数。
 func (s *Session) Catchup(ctx context.Context) (FrameProgress, error) {
 	end, err := s.begin(ctx)
 	if err != nil {
 		return FrameProgress{}, err
 	}
 	defer end()
-	s.mu.Lock()
-	if !s.ready {
-		s.mu.Unlock()
-		return FrameProgress{}, ErrDisconnected
+	deadline, ok := ctx.Deadline()
+	if !ok {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, s.opts.Timeout)
+		defer cancel()
+		deadline, _ = ctx.Deadline()
 	}
-	b := &s.frames
-	if b.received > b.executed || (!b.authorized && b.received >= b.boundary) {
+	// 为重查和退避留出预算；所有尝试共用外层截止时间。
+	attemptLimit := min(s.opts.Timeout, time.Until(deadline)/2)
+	var retryAt time.Time
+	for {
+		s.mu.Lock()
 		p := s.progressLocked()
+		if err := ctx.Err(); err != nil {
+			s.mu.Unlock()
+			return p, err
+		}
+		if !s.ready {
+			s.mu.Unlock()
+			return p, ErrDisconnected
+		}
+		if p.ReceivedFrame > p.ExecutedFrame {
+			s.mu.Unlock()
+			return p, nil
+		}
+		if !retryAt.IsZero() && p.ReceivedFrame >= p.SealedFrame {
+			s.mu.Unlock()
+			return p, context.DeadlineExceeded
+		}
+		if delay := time.Until(retryAt); delay > 0 {
+			changed := s.changed
+			s.mu.Unlock()
+			timer := time.NewTimer(delay)
+			select {
+			case <-changed:
+			case <-ctx.Done():
+			case <-timer.C:
+			}
+			timer.Stop()
+			continue
+		}
+		req := &cmd.PVP_Catchup{RoomId: p.RoomID, TimelineID: p.TimelineID, AfterFrame: p.ReceivedFrame}
 		s.mu.Unlock()
-		return p, nil
+		attempt, cancel := context.WithTimeout(ctx, attemptLimit)
+		result, _, err := s.request(attempt, "PVP_Catchup", req)
+		cancel()
+		if err == nil {
+			return s.acceptCatchup(req, result.value.(*cmd.PVP_CatchupResp))
+		}
+		if !errors.Is(err, context.DeadlineExceeded) {
+			return s.Progress(), err
+		}
+		retryAt = time.Now().Add(50 * time.Millisecond)
 	}
-	req := &cmd.PVP_Catchup{RoomId: b.roomID, TimelineID: b.timeline, AfterFrame: b.received}
-	s.mu.Unlock()
-	result, _, err := s.request(ctx, "PVP_Catchup", req)
-	if err != nil {
-		return s.Progress(), err
-	}
+}
+
+func (s *Session) acceptCatchup(req *cmd.PVP_Catchup, v *cmd.PVP_CatchupResp) (FrameProgress, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if !s.ready {
 		return s.progressLocked(), ErrDisconnected
 	}
-	v := result.value.(*cmd.PVP_CatchupResp)
 	if v.RoomId != req.RoomId || v.TimelineID != req.TimelineID || v.ThroughFrame < req.AfterFrame || len(v.Frames) > frameBatchSize {
 		return s.progressLocked(), ErrFrameBuffer
 	}
@@ -94,11 +157,11 @@ func (s *Session) Catchup(ctx context.Context) (FrameProgress, error) {
 	if len(v.Frames) == 0 && v.ThroughFrame > req.AfterFrame {
 		return s.progressLocked(), ErrFrameBuffer
 	}
-	if err = s.frames.add(v.TimelineID, v.Frames); err != nil {
+	if err := s.frames.add(v.TimelineID, v.Frames); err != nil {
 		s.active.failLocked(err)
 		return s.progressLocked(), err
 	}
-	s.sealed = max(s.sealed, v.ThroughFrame)
+	s.frames.historyHead = max(s.frames.historyHead, v.ThroughFrame)
 	s.signalLocked()
 	return s.progressLocked(), nil
 }
@@ -145,10 +208,5 @@ func (s *Session) ConfirmFrames(ctx context.Context, generation uint64, executed
 	if p.RoomId != req.RoomId || p.TimelineID != req.TimelineID || p.ExecutedFrame != req.ExecutedFrame || p.ReceivedFrame != req.ReceivedFrame || p.Ready != (req.ExecutedFrame >= s.frames.boundary) {
 		return s.progressLocked(), ErrFrameProgress
 	}
-	if p.Ready && !s.frames.authorized {
-		// 长追帧可能使入场时的探测失效；恢复完成后重新建立时间基线。
-		s.clock = clock{}
-	}
-	s.frames.authorized = p.Ready
 	return s.progressLocked(), nil
 }

@@ -19,7 +19,7 @@ from due_evidence import sha256, file_manifest
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scenario", choices=("lobby", "replay", "restart", "control", "traffic", "sharded", "battle"), default="lobby")
+    parser.add_argument("--scenario", choices=("lobby", "replay", "restart", "control", "traffic", "sharded", "battle", "battle-resume"), default="lobby")
     parser.add_argument("--sessions", type=int, default=4, help="sharded 场景的总会话数")
     parser.add_argument("--seconds", type=int, default=2, help="sharded 场景的正式窗口秒数")
     parser.add_argument("--shards", type=int, default=2, help="sharded 场景的独立进程数")
@@ -59,7 +59,7 @@ def main():
             addresses = allocate_addresses()
             discovery = "/txbot/t1a/discovery"
             render_assets(run, addresses, resources, "transports", discovery, "txbot_t1a")
-            if args.scenario == "battle":
+            if args.scenario in ("battle", "battle-resume"):
                 private = subprocess.check_output(["openssl", "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048"], stderr=subprocess.DEVNULL, text=True)
                 public = subprocess.check_output(["openssl", "pkey", "-pubout"], input=private, text=True)
                 (run / "battle.yml").write_text("publicKey: |\n" + "".join("  " + line + "\n" for line in public.splitlines()))
@@ -74,7 +74,7 @@ def main():
             evidence["businessConfig"] = file_manifest(SERVER / "gen/config/json", (SERVER / "gen/config/json").rglob("*.json"))
             processes = {}
             services = [("game", "game"), ("gate", "gate-a"), ("login", "login")]
-            if args.scenario == "battle":
+            if args.scenario in ("battle", "battle-resume"):
                 services.insert(0, ("pvp", "pvp"))
             def start(service, slot, name=None, assets="a"):
                 name = name or service
@@ -123,8 +123,8 @@ def main():
                 code = client.wait(timeout=70)
                 evidence["clients"]["restart"] = {"exitCode": code}
                 require(code == 0, "restart client failed; see restart-client.log")
-            if args.scenario == "control":
-                result = subprocess.run([sys.executable, str(ROOT / "tests/control-process.py"), "--client", str(run / "txbot"), "--login", "http://" + addresses["http"], "--output", str(run / "control")], capture_output=True, text=True, timeout=90)
+            if args.scenario in ("control", "battle-resume"):
+                result = subprocess.run([sys.executable, str(ROOT / "tests/control-process.py"), "--client", str(run / "txbot"), "--login", "http://" + addresses["http"], "--output", str(run / "control")] + (["--battle-config", str(run / "battle.yml")] if args.scenario == "battle-resume" else []), capture_output=True, text=True, timeout=90)
                 (run / "control.log").write_text(result.stdout + result.stderr)
                 evidence["clients"]["control"] = {"exitCode": result.returncode}
                 if (run / "control/result.json").exists():
@@ -148,7 +148,7 @@ def main():
                 if (run / "shards/summary.json").exists():
                     evidence["clients"]["sharded"]["summary"] = json.loads((run / "shards/summary.json").read_text())
                 require(result.returncode == 0, "分片验收失败，见 sharded.log")
-            for phase in (() if args.scenario in ("restart", "sharded", "control") else (("new-account", "existing-account") if args.scenario == "lobby" else ("new-account",))):
+            for phase in (() if args.scenario in ("restart", "sharded", "control", "battle-resume") else (("new-account", "existing-account") if args.scenario == "lobby" else ("new-account",))):
                 command = [str(run / client_name)]
                 if args.scenario in ("traffic", "sharded"):
                     command += ["run"]

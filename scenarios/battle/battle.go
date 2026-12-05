@@ -3,7 +3,6 @@ package battle
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"github.com/ngnl47/txbot/gen/cmd"
 	core "github.com/ngnl47/txbot/modules/battle"
@@ -22,18 +21,19 @@ func consume(ctx context.Context, p *player.Client, want *cmd.PVP_Input) error {
 		if want == nil && progress.InputReady {
 			return nil
 		}
-		if progress.ReceivedFrame < progress.RecoveryFrame {
-			if _, err = p.CatchupBattle(ctx); err != nil {
+		if want == nil && !progress.WatermarkFresh {
+			if _, err = p.ProbeBattle(ctx); err != nil {
 				return err
 			}
-		}
-		batch, err := p.ReadBattleFrames(ctx)
-		if errors.Is(err, core.ErrFrameGap) {
-			if _, err = p.CatchupBattle(ctx); err != nil {
+			progress, err = p.BattleProgress()
+			if err != nil {
 				return err
 			}
-			continue
+			if progress.InputReady {
+				return nil
+			}
 		}
+		batch, err := nextBatch(ctx, p)
 		if err != nil {
 			return err
 		}
@@ -73,15 +73,15 @@ func Run(ctx context.Context, p *player.Client) ([]string, error) {
 	}
 	steps = append(steps, "owner starts fight + calibration")
 	for attempt := 0; attempt < 2; attempt++ {
-		if err = consume(ctx, p, nil); err != nil {
-			return steps, err
-		}
-		steps = append(steps, "continuous frames consumed and recovery boundary confirmed")
 		timing, e := p.ProbeBattle(ctx)
 		if e != nil {
 			return steps, e
 		}
 		steps = append(steps, fmt.Sprintf("probe networkRTT=%dus serverDwell=%dus", timing.NetworkRTTMicros, timing.ServerProcessingMicros))
+		if e = consume(ctx, p, nil); e != nil {
+			return steps, e
+		}
+		steps = append(steps, "frame lag and live watermark permit input")
 		input, e := p.BattleInput(ctx, core.Controls{MoveX: 1, Commands: []int32{9}})
 		if e != nil {
 			return steps, e
@@ -97,7 +97,7 @@ func Run(ctx context.Context, p *player.Client) ([]string, error) {
 			if _, e = p.EnterBattle(ctx, id, true); e != nil {
 				return steps, e
 			}
-			steps = append(steps, "new ticket + KCP Resume + recalibration")
+			steps = append(steps, "cached room credential + KCP Resume + recalibration")
 		}
 	}
 	if err = p.LeaveBattle(ctx); err != nil {

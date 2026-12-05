@@ -207,9 +207,6 @@ func (l *pairLink) Send(m transport.Message) error {
 		_ = bon.Unmarshal(m.Data, &req)
 		w.catchups++
 		through := int32(len(w.frames))
-		if req.AfterFrame < l.boundary {
-			through = l.boundary
-		}
 		name = "PVP_CatchupResp"
 		value = &cmd.PVP_CatchupResp{RoomId: 7, TimelineID: l.timeline, ThroughFrame: through, Frames: w.frames[req.AfterFrame:min(req.AfterFrame+32, through)]}
 	case route("PVP_Progress"):
@@ -263,7 +260,7 @@ func (w *pairWire) tick() {
 		w.frames = append(w.frames, f)
 		w.state.Frame = n
 		for _, l := range w.links {
-			if l.lobby || l.closed || l.executed < l.boundary || n > l.executed+256 {
+			if l.lobby || l.closed || n > l.executed+256 {
 				continue
 			}
 			sent := f

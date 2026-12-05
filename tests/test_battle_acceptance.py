@@ -11,6 +11,18 @@ spec.loader.exec_module(control)
 
 
 class BattleAcceptance(unittest.TestCase):
+    def test_recovery_commands_share_deadline_even_when_results_succeed(self):
+        send = Mock(return_value="1")
+        wait = Mock(return_value={"ok": True})
+        with patch.object(control.time, "monotonic", side_effect=[1, 2, 3, 5, 6]):
+            control.battle_step(send, wait, 5, "battle.status", "p1")
+            with self.assertRaisesRegex(AssertionError, "已返回"):
+                control.battle_step(send, wait, 5, "battle.catchup", "p1")
+            with self.assertRaisesRegex(AssertionError, "待执行"):
+                control.battle_step(send, wait, 5, "battle.confirm", "p1")
+        self.assertEqual(send.call_count, 2)
+        self.assertEqual([c.kwargs["deadline"] for c in wait.call_args_list], [5, 5])
+
     def test_exact_room_role_and_input(self):
         expected = {"targetFrame": 12, "inputSeq": 3, "moveX": 1, "moveY": 0, "commands": [{"commandID": 7, "code": 9}]}
         value = {"roomId": 70, "frames": [{"number": 11, "inputs": []}, {"number": 12, "inputs": [{"roleID": 47, **{k: v for k, v in expected.items() if k != "targetFrame"}}]}]}

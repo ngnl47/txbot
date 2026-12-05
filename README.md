@@ -376,10 +376,17 @@ for {
     progress, err := p.BattleProgress()
     if err != nil { return err }
     if progress.InputReady { break }
-    if progress.ReceivedFrame < progress.RecoveryFrame {
+    if !progress.WatermarkFresh {
+        if _, err = p.ProbeBattle(ctx); err != nil { return err }
+        progress, err = p.BattleProgress()
+        if err != nil { return err }
+        if progress.InputReady { break }
+    }
+    if progress.ReceivedFrame < progress.SealedFrame {
         if _, err = p.CatchupBattle(ctx); err != nil { return err }
     }
     batch, err := p.ReadBattleFrames(ctx)
+    if errors.Is(err, battle.ErrFrameGap) { continue } // 下一轮按最新水位显式补缺
     if err != nil { return err }
     if err = applyFrames(batch.Frames); err != nil { return err }
     last := batch.Frames[len(batch.Frames)-1].Number
@@ -435,7 +442,7 @@ Due 原生安全握手当前在 Dial 内部最多另等5秒；操作取消不等
 ```go
 progress, err := p.BattleProgress() // V、E、H、generation 与 inputReady
 if err != nil { return err }
-if progress.ReceivedFrame < progress.RecoveryFrame {
+if progress.ReceivedFrame < progress.SealedFrame {
     if _, err = p.CatchupBattle(ctx); err != nil { return err } // 单次最多32帧
 }
 batch, err := p.ReadBattleFrames(ctx) // 等待连续批次，返回独立副本
@@ -446,7 +453,17 @@ progress, err = p.ConfirmBattleFrames(ctx, batch.Generation, last)
 // 重复读取尚未确认的批次不推进E；确认上报取消、断连或结果未知时不重投，保留本地已执行E。
 ```
 
-进入/重连后的调用方循环补帧和消费，直到 `InputReady`；恢复首次确认后需重新 `ProbeBattle`，随后保持时间校准有效。后续正常实时帧也通过同一读取/确认 API 消费。`ReadBattleFrames` 没有新连续帧时受调用方 context 控制等待；已知缺口且没有连续帧可读时返回 `ErrFrameGap`（stdio为 `frame_gap`），并释放操作准入位；调用方再显式 Catchup 后重新读取。无后台发送或自动重试调度。
+进入/重连后的调用方循环补帧和消费，直到 `InputReady`；选帧仍需有效的时间校准，必要时显式 `ProbeBattle`。后续正常实时帧也通过同一读取/确认 API 消费。`ReadBattleFrames` 没有新连续帧时受调用方 context 控制等待；已知缺口且没有连续帧可读时返回 `ErrFrameGap`（stdio为 `frame_gap`），并释放操作准入位；调用方显式 Catchup 后重新读取。
+
+一次 Catchup 只交付一批。只读查询超时后先看连续收帧游标 V：已有连续帧可执行就返回；仍有已知缺口才退避 50 ms，再按当时的 V 发送新 Seq。退避可被补齐缺口的广播、取消或断连唤醒。例如 V=318，320、321 已暂存，广播补回 319 后直接消费；否则仍从 318 后读取。迟到响应按请求 Seq 和物理代次隔离，重叠帧按帧号合并。恢复流程串行持有战斗操作准入；原连接断开或对局结束会解除等待，随后可以 Resume。输入和进度上报保持单次发送。
+
+跨批恢复沿用调用方的同一截止时间。单次查询最多等待配置的请求超时，并取本次 Catchup 初始剩余预算的一半作为上限；没有调用方期限时，以配置的请求超时封顶本次调用。
+
+`battle.status` 的 `inputReady` 由玩家核心逐次计算：连接有效、`sealedFrame − executedFrame ≤ 4`，且水位观测年龄 ≤ 250 ms（两端含等号）。`sealedFrame` 是最高已知封帧号，`watermarkFresh` 单独表示观测新鲜度。推进的实时帧或状态通知按本机接收时刻计龄；接入响应和有效探测按请求发出时刻保守计龄，可确认同一水位。历史响应只能提高已知上界，重复或落后的广播不能续期。阈值是当前 50 ms 示例的本地策略；目标帧窗口和时间校准仍独立校验。差距归零仅表示赶上这个已知水位，随后还要验证新广播能按序执行。恢复期限应由调用方在循环外设置并传给每次操作，以覆盖多次成功但差距不缩小的补帧。
+
+在 txbot 工程目录运行 `python3 -B tests/lobby-local.py --scenario battle-resume`，可用本机隔离依赖验证正式 KCP 重连。脚本断开大厅，复用原房间凭据 Resume，验证首次确认前已合并实时帧，再逐帧消费并在目标帧核对操作广播。普通追帧操作共用 15 秒期限；等待房间自然结束使用独立观察窗口。[正式入口结果](../tx/docs/client-protocol-txbot-plan.md#kcp-live-recovery)
+
+[弱网追帧验收](modules/battle/weaknet_test.go) 从断线 320 帧开始，以虚拟时间模拟每批期间新增 20、32、40 帧，分别检查追平后连续消费三次广播、差距持平时恢复超时，以及差距扩大时房间结束解除在途等待。该验收覆盖 txbot 会话和 BON 消息处理，网络由本地夹具模拟。
 
 人工与脚本入口：
 
@@ -461,7 +478,7 @@ progress, err = p.ConfirmBattleFrames(ctx, batch.Generation, last)
 
 服务端按单场 BattleSeconds×20 保留整局历史；每批最多32帧，房间销毁释放。客户端以E为起点限制256帧及1MiB估算结构载荷（不含Go分配器、map及临时解码开销），确认后释放缓存。非法时间轴、恢复帧或缓冲超限明确失败，不丢掉缺口继续前进；恢复失败不结束其他健康玩家所在的房间。
 
-首次 Connect 从0帧开始，Resume在房间队列中固定H，验证历史后才替换连接。未确认H时服务器暂停该玩家实时帧，之后只推送E后256帧窗口；被跳过的缺口显式Catchup。未消费完当前连续批次时Catchup不继续发请求，先Read/Confirm释放缓存。达到H只表示本轮恢复边界已消费，不保证追上不断增长的最新帧。没有真实战斗核心、快照恢复或跨进程断点存档。大厅SID/Ack与战斗进度独立，txbench未接入战斗发生器。
+首次 Connect 从0帧开始，Resume在房间队列中固定H，验证历史后才替换连接。接入后服务器即可推送E后256帧窗口内的帧；被跳过的缺口显式Catchup。未消费完当前连续批次时Catchup不继续发请求，先Read/Confirm释放缓存。达到H只表示本轮恢复边界已消费，不保证追上不断增长的最新帧。没有真实战斗核心、快照恢复或跨进程断点存档。大厅SID/Ack与战斗进度独立，txbench未接入战斗发生器。
 
 当前整局历史、分批长恢复和连接隔离断言见 [F4 回归](../tx/docs/acceptance/t2-f4-history-20261204.md)。Connect/Resume 的 CommandID 上界包含待封帧指令，新对象从0追帧也不会复用编号。原批次核心断言见 [D3-B 回归](../tx/docs/acceptance/t2-d3b-recovery-20261203.md)；下节E已完成两玩家各自房间与同机两Pvp进程验收，不包含同房间多人玩法或弱网。
 
@@ -504,7 +521,7 @@ _ = state.RoomId
 {"id":"recover","op":"battle.recover","player":"a"}
 ```
 
-调用 `battle.recover` 前须通过 `player.login` 建立新玩家对象；外部脚本继续使用现有 `battle.status/catchup/frames/confirm/probe` 循环，没有自动消费确认。冷恢复后不得立即 `battle.input`。
+调用 `battle.recover` 前须通过 `player.login` 建立新玩家对象；外部脚本继续使用现有 `battle.status/catchup/frames/confirm/probe` 循环，没有自动消费确认。冷恢复后的输入同样检查帧差、水位新鲜度及时间校准。
 
 ```sh
 # 两个不同账号；默认地图1001，peer-team=2（蓝）；改为1可验证同红方。

@@ -7,10 +7,12 @@ import (
 	"github.com/ngnl47/txbot/gen/cmd"
 	"github.com/ngnl47/txbot/modules/transport"
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
 type wire struct {
+	catchupSend    func(transport.Message)
 	sentNotify     chan struct{}
 	links          []*link
 	silent         bool
@@ -42,6 +44,10 @@ func (l *link) Send(m transport.Message) error {
 		default:
 		}
 	}
+	if l.w.catchupSend != nil && m.Route == cmd.CmdDescriptors["PVP_Catchup"].RouteID {
+		l.w.catchupSend(m)
+		return nil
+	}
 	if l.w.silent {
 		return nil
 	}
@@ -66,9 +72,7 @@ func (l *link) Send(m transport.Message) error {
 		var req cmd.PVP_Catchup
 		_ = bon.Unmarshal(m.Data, &req)
 		through := l.w.head
-		if req.AfterFrame < l.boundary {
-			through = l.boundary
-		}
+
 		frames := []cmd.PVP_Frame{}
 		for n := req.AfterFrame + 1; n <= through && len(frames) < 32; n++ {
 			frames = append(frames, cmd.PVP_Frame{Number: n})
@@ -473,22 +477,18 @@ func TestLongRecoveryBatchesColdStartAndCommandCeiling(t *testing.T) {
 			}
 		}
 		p, err := s.ConfirmFrames(t.Context(), batch.Generation, executed)
-		if err != nil || p.InputReady != (executed >= 600) {
+		if err != nil || p.InputReady != (w.head-executed <= maxInputLagFrames) {
 			t.Fatal(p, err)
 		}
 		if len(s.frames.pending) > frameCapacity || s.frames.bytes > frameByteCapacity {
 			t.Fatal("恢复扩大客户端缓存")
 		}
 	}
-	if _, err := s.Input(t.Context(), Controls{Commands: []int32{1}}); !errors.Is(err, ErrUncalibrated) {
-		t.Fatal("追帧结束未要求重新校准", err)
+	if _, err := s.Input(t.Context(), Controls{Commands: []int32{1}}); !errors.Is(err, ErrFrameRecovery) {
+		t.Fatal("仍落后于已知封帧时允许输入", err)
 	}
 	if _, err := s.Probe(t.Context()); err != nil {
 		t.Fatal(err)
-	}
-	input, err := s.Input(t.Context(), Controls{Commands: []int32{1}})
-	if err != nil || input.Commands[0].CommandID != 100 || input.InputSeq != 1 {
-		t.Fatalf("未恢复指令上界: %+v %v", input, err)
 	}
 	// 实时游标已越过入场边界时，状态通知提示缺口，仍可显式接续。
 	body, _ := cmd.EncodeBONCommand("FightRoom_State", &cmd.FightRoom_State{RoomId: 7, Frame: w.head})
@@ -500,11 +500,15 @@ func TestLongRecoveryBatchesColdStartAndCommandCeiling(t *testing.T) {
 		t.Fatal(err)
 	}
 	b, err := s.ReadFrames(t.Context())
-	if err != nil || b.Frames[0].Number != 601 {
+	if err != nil || b.Frames[0].Number != executed+1 {
 		t.Fatal(b, err)
 	}
 	if _, err = s.ConfirmFrames(t.Context(), b.Generation, b.Frames[len(b.Frames)-1].Number); err != nil {
 		t.Fatal(err)
+	}
+	input, err := s.Input(t.Context(), Controls{Commands: []int32{1}})
+	if err != nil || input.Commands[0].CommandID != 100 || input.InputSeq != 1 {
+		t.Fatalf("未恢复指令上界: %+v %v", input, err)
 	}
 	// 原对象长断线按真实 E 恢复；新对象仍须 E=0。
 	e := s.Progress().ExecutedFrame
@@ -543,4 +547,62 @@ func TestRoomEndUnblocksFrameReader(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("房间结束未释放等待")
 	}
+}
+
+func TestInputAdmissionUsesExecutedFramesAndFreshWatermark(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		w := &wire{epoch: time.Now(), head: 4}
+		s := New(w, Options{Timeout: time.Second})
+		defer s.Close()
+		ctx := t.Context()
+		if _, err := s.Connect(ctx, cmd.FightRoom_AccessResp{RoomId: 7, Endpoint: "test", Ticket: "t"}, false); err != nil {
+			t.Fatal(err)
+		}
+		probe := func() {
+			if _, err := s.Probe(ctx); err != nil {
+				t.Fatal(err)
+			}
+		}
+		input := func(allowed bool) {
+			t.Helper()
+			if p := s.Progress(); p.InputReady != allowed {
+				t.Fatalf("准入=%v 进度=%+v", allowed, p)
+			}
+			before := w.sent
+			_, err := s.Input(ctx, Controls{})
+			if allowed && (err != nil || w.sent != before+1) || !allowed && (!errors.Is(err, ErrFrameRecovery) || w.sent != before) {
+				t.Fatalf("准入=%v 发送=%d 错误=%v", allowed, w.sent-before, err)
+			}
+		}
+		probe()
+		input(true) // E=0，比入场水位低四帧也能输入。
+		for n := int32(1); n <= 5; n++ {
+			w.links[0].frame(7, n)
+		}
+		input(false) // V=5，E 仍为 0。
+		b, err := s.ReadFrames(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = s.ConfirmFrames(ctx, b.Generation, 5); err != nil {
+			t.Fatal(err)
+		}
+		time.Sleep(250 * time.Millisecond)
+		input(true)
+		time.Sleep(time.Nanosecond)
+		input(false)
+		w.links[0].frame(7, 5) // 重复广播不能续期。
+		w.head = 8
+		if _, err = s.Catchup(ctx); err != nil {
+			t.Fatal(err)
+		}
+		input(false) // 历史响应即使带来新上界，也不能恢复新鲜度。
+		if p := s.Progress(); p.SealedFrame != 8 || p.WatermarkFresh {
+			t.Fatal(p)
+		}
+		w.links[0].frame(7, 6) // 低于已知历史上界的迟到广播。
+		input(false)
+		probe()
+		input(true)
+	})
 }

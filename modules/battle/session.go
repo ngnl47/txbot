@@ -63,6 +63,7 @@ type Session struct {
 	roomID                           int64
 	ready, closed, busy              bool
 	seq, inputSeq, commandID, sealed int32
+	observedAt                       time.Time
 	frames                           frameBuffer
 	generation                       uint64
 	established                      bool
@@ -139,6 +140,7 @@ func (s *Session) Connect(ctx context.Context, access cmd.FightRoom_AccessResp, 
 	s.ready = false
 	s.clock = clock{}
 	s.sealed = 0
+	s.observedAt = time.Time{}
 	s.inputSeq = 0
 	a := &attachment{s: s, done: make(chan struct{})}
 	s.active = a
@@ -169,7 +171,7 @@ func (s *Session) Connect(ctx context.Context, access cmd.FightRoom_AccessResp, 
 		name = "PVP_Resume"
 		body = &cmd.PVP_Resume{RoomId: access.RoomId, Ticket: access.Ticket, TimelineID: timeline, ExecutedFrame: executed}
 	}
-	rs, _, err := s.request(ctx, name, body)
+	rs, sentAt, err := s.request(ctx, name, body)
 	if err != nil {
 		a.Disconnected(err)
 		_ = n.Close()
@@ -202,11 +204,10 @@ func (s *Session) Connect(ctx context.Context, access cmd.FightRoom_AccessResp, 
 	s.commandID = max(s.commandID, commandID)
 	s.frames.timeline = responseTimeline
 	s.frames.boundary = recovery
-	s.frames.authorized = executed >= recovery
 	s.established = true
 	s.ready = true
 	s.signalLocked()
-	s.sealed = max(s.sealed, state.Frame)
+	s.observeWatermark(state.Frame, sentAt, true)
 	return &state, nil
 }
 
@@ -292,7 +293,8 @@ func (s *Session) Probe(ctx context.Context) (Timing, error) {
 	}
 	err = s.clock.observe(c1.Sub(s.epoch).Microseconds(), r.at.Sub(s.epoch).Microseconds(), *r.value.(*cmd.PVP_ProbeResp))
 	if err == nil {
-		s.sealed = max(s.sealed, s.clock.anchor.SealedFrame)
+		s.observeWatermark(s.clock.anchor.SealedFrame, c1, true)
+		s.signalLocked()
 	}
 	return s.clock.timing, err
 }
@@ -309,11 +311,12 @@ func (s *Session) Input(ctx context.Context, control Controls) (*cmd.PVP_Input, 
 		s.mu.Unlock()
 		return nil, ErrDisconnected
 	}
-	if !s.frames.authorized {
+	progress := s.progressLocked()
+	if !progress.InputReady {
 		s.mu.Unlock()
 		return nil, ErrFrameRecovery
 	}
-	target, err := s.clock.selectFrame(time.Since(s.epoch).Microseconds(), s.sealed)
+	target, err := s.clock.selectFrame(time.Since(s.epoch).Microseconds(), progress.SealedFrame)
 	if err != nil {
 		s.mu.Unlock()
 		return nil, err
@@ -444,7 +447,7 @@ func (a *attachment) Receive(m transport.Message) {
 			return
 		}
 		for _, f := range e.Frames {
-			s.sealed = max(s.sealed, f.Number)
+			s.observeWatermark(f.Number, at, false)
 		}
 		s.signalLocked()
 		return
@@ -452,7 +455,7 @@ func (a *attachment) Receive(m transport.Message) {
 		if e.RoomId != s.roomID {
 			return
 		}
-		s.sealed = max(s.sealed, e.Frame)
+		s.observeWatermark(e.Frame, at, false)
 		s.signalLocked()
 		if e.Ended {
 			// 终态归当前连接所有，不能被已经排队的入场成功响应覆盖。

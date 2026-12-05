@@ -77,12 +77,19 @@ def check_drain_failure(result, ended, receive, deadline):
         require(time.monotonic() < deadline, "最终状态超出排水等待期限")
 
 
+def battle_step(send, wait, deadline, op, player, **fields):
+    require(time.monotonic() < deadline, f"整轮追帧超时，待执行 {op}")
+    result = wait(send(op, player, **fields), ok=None, deadline=deadline)
+    require(time.monotonic() < deadline, f"整轮追帧超时，已返回 {op}")
+    return result
+
+
 def check_resume(before, restored, caught_up, pulls):
     require(restored["generation"] > before["generation"], "重连未切换代际")
     require(restored["executedFrame"] == before["executedFrame"], "重连丢失原执行进度")
     require(restored["recoveryFrame"] > before["executedFrame"] and not restored["inputReady"], "重连没有产生待补帧区间")
     require(pulls > 0, "重连未显式拉取历史")
-    require(caught_up["generation"] == restored["generation"] and caught_up["executedFrame"] >= restored["recoveryFrame"] and caught_up["inputReady"], "恢复未完成")
+    require(caught_up["generation"] == restored["generation"] and caught_up["executedFrame"] > restored["executedFrame"] and caught_up["inputReady"], "恢复未完成")
 
 
 def main():
@@ -205,31 +212,41 @@ def main():
                 catchup_count = 0
                 def ended(player, room_id):
                     return any(e["channel"] == "battle" and e["player"] == player and e["name"] == "FightRoom_State" and e["data"]["roomId"] == room_id and e["data"]["ended"] for e in events)
-                def consume_battle(expected=None, player="p1", room_id=room, until_end=False):
+                def consume_battle(expected=None, player="p1", room_id=room, until_end=False, deadline=None, live_only=False):
                     nonlocal catchup_count
+                    if deadline is None:
+                        deadline = time.monotonic() + (65 if until_end else 15)
+                    def step(op, ok=True, **fields):
+                        result = battle_step(send, wait, deadline, op, player, **fields)
+                        if ok is None:
+                            return result
+                        require(result["ok"], f"{op} 失败：{result}")
+                        return result.get("data")
                     while True:
                         if until_end and ended(player, room_id):
                             return
-                        progress = wait(send("battle.status", player))
+                        progress = step("battle.status")
                         if not until_end and expected is None and progress["inputReady"]:
                             return
-                        if progress["receivedFrame"] < progress["recoveryFrame"]:
-                            wait(send("battle.catchup", player))
-                            catchup_count += 1
-                        result = wait(send("battle.frames", player), ok=None)
+                        if expected is None and not until_end and not progress["watermarkFresh"]:
+                            step("battle.probe")
+                            if step("battle.status")["inputReady"]:
+                                return
+                        result = step("battle.frames", ok=None)
                         if not result["ok"] and result["error"]["code"] == "frame_gap":
-                            wait(send("battle.catchup", player))
+                            require(not live_only, "操作广播缺失，不能用历史响应替代")
+                            step("battle.catchup")
                             catchup_count += 1
                             continue
                         if not result["ok"] and until_end:
-                            check_drain_failure(result, lambda: ended(player, room_id), consume, time.monotonic() + 5)
+                            check_drain_failure(result, lambda: ended(player, room_id), consume, min(deadline, time.monotonic() + 5))
                             return
                         require(result["ok"], f"读帧失败：{result}")
                         batch = result["data"]
                         last, found = check_frames(batch, room_id, roles[player], progress["executedFrame"], expected)
-                        confirmed = wait(send("battle.confirm", player, args={"generation": batch["generation"], "executedFrame": last}), ok=None)
+                        confirmed = step("battle.confirm", args={"generation": batch["generation"], "executedFrame": last}, ok=None)
                         if not confirmed["ok"] and until_end:
-                            check_drain_failure(confirmed, lambda: ended(player, room_id), consume, time.monotonic() + 5)
+                            check_drain_failure(confirmed, lambda: ended(player, room_id), consume, min(deadline, time.monotonic() + 5))
                             return
                         require(confirmed["ok"], f"确认执行进度失败：{confirmed}")
                         if expected is not None and found:
@@ -237,25 +254,43 @@ def main():
                 consume_battle()
                 timing = wait(send("battle.probe", "p1"))
                 require(timing["networkRTTMicros"] >= 0 and timing["serverProcessingMicros"] >= 0, "探测时间分类错误")
-                def battle_input(code, player="p1", room_id=room):
+                def battle_input(code, player="p1", room_id=room, live_only=False):
                     wait(send("battle.probe", player))
+                    consume_battle(player=player, room_id=room_id)
                     req = wait(send("battle.input", player, args={"moveX": 1, "commands": [code]}))
-                    consume_battle(req, player, room_id)
+                    consume_battle(req, player, room_id, live_only=live_only)
                     return req
                 first_input = battle_input(9)
                 before_resume = wait(send("battle.status", "p1"))
                 wait(send("battle.disconnect", "p1"))
                 # 主动跨过多个50ms封帧周期，确保验收到真实的重连追帧。
-                time.sleep(0.2)
-                wait(send("battle.resume", "p1", args={"roomId": room}))
-                restored_progress = wait(send("battle.status", "p1"))
+                time.sleep(0.5)
+                # 大厅物理断开后仍能 Resume，验证真实入口只依赖此前领取的凭据。
+                wait(send("player.disconnect", "p1"))
+                deadline = time.monotonic() + 15
+                wait(send("battle.resume", "p1", args={"roomId": room}), deadline=deadline)
+                def recovery_step(op):
+                    result = battle_step(send, wait, deadline, op, "p1")
+                    require(result["ok"], f"{op} 失败：{result}")
+                    return result["data"]
+                restored_progress = recovery_step("battle.status")
+                executed = before_resume["executedFrame"]
+                require(executed < restored_progress["recoveryFrame"] <= executed + 32, "断线缺口不在一次补帧可覆盖范围")
+                # 一次历史响应最多32帧。确认前 V 越过 E+32，超出部分只能来自实时广播。
+                while recovery_step("battle.status")["sealedFrame"] <= executed + 32:
+                    time.sleep(0.02)
+                merged = recovery_step("battle.catchup")
+                require(merged["generation"] == restored_progress["generation"] and
+                        merged["executedFrame"] == executed and merged["receivedFrame"] > executed + 32,
+                        f"首次确认前未合流实时帧：{merged}")
                 pulls_before = catchup_count
-                consume_battle()
-                caught_up = wait(send("battle.status", "p1"))
-                check_resume(before_resume, restored_progress, caught_up, catchup_count - pulls_before)
-                evidence["resumeProgress"] = {"before": before_resume, "restored": restored_progress, "caughtUp": caught_up, "historyPulls": catchup_count - pulls_before}
-                wait(send("battle.probe", "p1"))
-                second_input = battle_input(10)
+                consume_battle(deadline=deadline)
+                caught_up = recovery_step("battle.status")
+                check_resume(before_resume, restored_progress, caught_up, 1 + catchup_count - pulls_before)
+                evidence["resumeProgress"] = {"before": before_resume, "restored": restored_progress, "beforeConfirm": merged, "caughtUp": caught_up, "historyPulls": 1 + catchup_count - pulls_before}
+                second_input = battle_input(10, live_only=True)
+                evidence["resumeProgress"]["broadcastInput"] = second_input
+                wait(send("player.restore", "p1"))
                 require(second_input["inputSeq"] == 1 and second_input["commands"][0]["commandID"] > first_input["commands"][0]["commandID"], "重连进度混淆")
                 wait(send("battle.leave", "p1"))
                 reject("battle.input", "p1", args={})

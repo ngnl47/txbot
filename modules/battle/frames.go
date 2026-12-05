@@ -25,20 +25,22 @@ type FrameBatch struct {
 
 // FrameProgress 区分收到、执行和本轮恢复目标；InputReady 不代表时间校准仍有效。
 type FrameProgress struct {
-	Generation    uint64 `json:"generation"`
-	RoomID        int64  `json:"roomId"`
-	TimelineID    string `json:"timelineId"`
-	ReceivedFrame int32  `json:"receivedFrame"`
-	ExecutedFrame int32  `json:"executedFrame"`
-	RecoveryFrame int32  `json:"recoveryFrame"`
-	InputReady    bool   `json:"inputReady"`
+	Generation     uint64 `json:"generation"`
+	RoomID         int64  `json:"roomId"`
+	TimelineID     string `json:"timelineId"`
+	ReceivedFrame  int32  `json:"receivedFrame"`
+	ExecutedFrame  int32  `json:"executedFrame"`
+	RecoveryFrame  int32  `json:"recoveryFrame"`
+	SealedFrame    int32  `json:"sealedFrame"`
+	WatermarkFresh bool   `json:"watermarkFresh"`
+	InputReady     bool   `json:"inputReady"`
 }
 
 type frameBuffer struct {
 	roomID                                  int64
 	timeline                                string
 	received, executed, delivered, boundary int32
-	authorized                              bool
+	historyHead                             int32
 	bytes                                   int
 	pending                                 map[int32]cmd.PVP_Frame
 }

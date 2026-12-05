@@ -111,6 +111,9 @@ func RunPair(ctx context.Context, owner, peer *player.Client, relogin func(conte
 	if _, err = peer.ProbeBattle(ctx); err != nil {
 		return steps, err
 	}
+	if err = consume(ctx, peer, nil); err != nil {
+		return steps, err
+	}
 	live, err := peer.BattleInput(ctx, core.Controls{MoveY: 1, Commands: []int32{12}})
 	if err != nil {
 		return steps, err
@@ -140,6 +143,9 @@ func RunPair(ctx context.Context, owner, peer *player.Client, relogin func(conte
 		return steps, err
 	}
 	if _, err = peer.ProbeBattle(ctx); err != nil {
+		return steps, err
+	}
+	if err = consume(ctx, peer, nil); err != nil {
 		return steps, err
 	}
 	input, err := peer.BattleInput(ctx, core.Controls{MoveY: 1, Commands: []int32{11}})
@@ -225,13 +231,16 @@ type expectedInput struct {
 
 func pairRound(ctx context.Context, a, b *player.Client) error {
 	for _, p := range []*player.Client{a, b} {
+		if _, err := p.ProbeBattle(ctx); err != nil {
+			return err
+		}
 		if err := consume(ctx, p, nil); err != nil {
 			return err
 		}
 	}
 	ap, _ := a.BattleProgress()
 	bp, _ := b.BattleProgress()
-	executed := max(ap.ExecutedFrame, bp.ExecutedFrame)
+	executed := max(ap.SealedFrame, bp.SealedFrame)
 	// 先把旧进度对齐，之后只比较双方都尚未确认的共同前缀。
 	for _, p := range []*player.Client{a, b} {
 		if err := readThrough(ctx, p, executed); err != nil {
@@ -292,15 +301,6 @@ func pairRound(ctx context.Context, a, b *player.Client) error {
 // nextBatch 只在明确缺口时发起补帧；读取本身不确认消费或自动重投。
 func nextBatch(ctx context.Context, p *player.Client) (core.FrameBatch, error) {
 	for {
-		progress, err := p.BattleProgress()
-		if err != nil {
-			return core.FrameBatch{}, err
-		}
-		if progress.ReceivedFrame < progress.RecoveryFrame {
-			if _, err = p.CatchupBattle(ctx); err != nil {
-				return core.FrameBatch{}, err
-			}
-		}
 		batch, err := p.ReadBattleFrames(ctx)
 		if !errors.Is(err, core.ErrFrameGap) {
 			return batch, err
