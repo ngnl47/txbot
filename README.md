@@ -1,8 +1,14 @@
 # txbot
 
-基于 Due Client 的 txgame 协议验收与旁路客户端。已完成独立协议生成、有限大厅验收、SID 短断回放、Gate 重启重登，以及独立 txbench 发生器、跨机编排和阶段容量实测。2026-12-03 云端测试已结束；当前结论与未验证边界见[压测报告](docs/acceptance/cloud-final-report-20261202.md)。T2-A/B 已实现常驻玩家核心与 stdin/stdout 驱动；D3-A/B 已接入安全 KCP、时间探测、目标帧选择与有界追帧，E 已完成正式入口有限本地验收。分批结果见 [F 阶段原构建交付](../tx/docs/acceptance/t2-f-delivery-20261204.md)、[G4 正式入口记录](../tx/docs/acceptance/t2-g4-formal-20261205.md)和[同局原票恢复专项](../tx/docs/t2-room-ownership-plan.md#ticket-resume)。
+txbot 使用 Due Client 驱动 txgame 的玩家协议。大厅走 WebSocket，战斗直连 Pvp node 的安全 KCP 端点。人工输入与外部脚本共用 [stdin/stdout 指令](#t2-b-stdinstdout-控制)及玩家操作 API。
 
-开放房间、指定阵营与房主开战已接入，流程与边界见[T2-F计划](../tx/docs/t2-open-room-plan.md)。F3 提供 List/Join/Current 及已有玩家操作入口；F4 已接入整局历史的分批消费、长恢复与指令上界恢复，F5 已补齐玩家房间 API、冷恢复和 `battle-pair` 同房间双玩家编排，核心/协议脚本回归见 [F5 证据](../tx/docs/acceptance/t2-f5-pair-20261204.md)，F6 完整正式进程已通过，见[F6 证据](../tx/docs/acceptance/t2-f6-formal-20261204.md)。旧证据保持原构建含义。
+```text
+登录大厅 → 建房 / 加入 → 领取房间凭据 → KCP 接入
+开战 → 时间探测 → 发送目标帧输入 → 接收广播 → 连续执行并确认
+切网 → 复用原凭据 Resume → 合并历史与实时帧 → 恢复操作
+```
+
+Pvp node 示例只验证 KCP 直连与乐观帧同步。[F6 原构建](../tx/docs/acceptance/t2-f6-formal-20261204.md)记录双玩家和冷恢复，[正式重连专项](../tx/docs/client-protocol-txbot-plan.md#kcp-live-recovery)记录首次确认前的广播合流。独立 txbench 的大厅云测结果见[阶段报告](docs/acceptance/cloud-final-report-20261202.md)。
 
 ## 职责
 
@@ -23,16 +29,9 @@ txbot 不连接内部 Node RPC 地址，不导入服务端 Handler 或运行时�
 
 ## 实施入口
 
-职责与批次唯一维护在 [客户端协议与 txbot 分批评审](../tx/docs/client-protocol-txbot-plan.md)，交付起点见 [四工程基线](../tx/docs/acceptance/due-v268-delivery-baseline-20261128.md)：
+创建常驻玩家并手工或用脚本驱动时，从[控制指令](#t2-b-stdinstdout-控制)开始。单场对局的输入、补帧和执行确认见[战斗玩家操作](#d3-战斗玩家操作)。仅复核本地 KCP 重连可运行 `python3 -B tests/lobby-local.py --scenario battle-resume`。
 
-基础 Due 主线的 N3 有限本地验收已收口。本工程按以下边界推进：
-
-1. T0：同一 Go 声明生成独立客户端类型与命令映射，复用 BON，验证 Go/TS 互通。
-2. T1：用 Due WS Client 完成大厅有限验收，保留 SID/Ack，不直连内部 RPC。
-3. T3：先做大厅发生器；按计划与账本、Due 发起/完成解耦、有限场景、多机汇总、校准分批实施，L1/L2 再验收集群目标与容量。
-4. T2：常驻玩家核心 → stdin/stdout 驱动 → KCP 契约评审 → 正常直连 → 恢复及正式入口有限验收；T2-A/B 已完成，T2-C 已按唯一 Actor Handler 来源、客户端纯协议和响应归属修订[声明与接线提案](../tx/docs/t2c-kcp-protocol-proposal.md)，T2-D1 声明与输出隔离已完成，D2-A/B/C 服务端队列、关闭宽限与统一封帧已通过本地回归，D3-A/B 已接入并通过针对性本地回归，E 已完成[正式入口有限验收](../tx/docs/acceptance/t2-e-formal-20261203.md)，见 [D2-C 证据](../tx/docs/acceptance/t2-d2c-frames-20261203.md)和下节职责。
-
-T0 原批次只验证协议生成与离线编解码；T1-A/B/C 原批次覆盖有限大厅接入、原 SID 短断回放和 Gate 重启重登，不包含后续 T2 的 KCP 结果。Due 原生 Client 不自动理解 tx 的 SID 回放信封；这是 T1 的应用协议接线，不是新增 Due fork 的理由。
+[统一计划](../tx/docs/client-protocol-txbot-plan.md)索引原构建结果。T0 验证生成与互通，T1 验证大厅 SID/Ack 和重登，Pvp node 的正式功能结果分别见 F6 和重连专项。
 
 客户端类型由 txgen 同源生成，BON 编解码复用 tx，不另写一套协议或编解码器。Protobuf 迁移已暂停，不是本工程的前置条件。
 
