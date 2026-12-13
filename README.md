@@ -25,7 +25,7 @@ txbot
     └── 战斗连接独立于大厅连接
 ```
 
-txbot 不连接内部 Node RPC 地址，不导入服务端 Handler 或运行时，不持有权威战斗状态，不实现行为树。首期不注册 Due Node、不监听 KCP Server、不接入 NATS；NATS 只作为未来任务控制的可能方向。
+玩家操作只访问公开客户端协议。系统验收与压测编排见 [txe2e 工程分工](../txe2e/docs/design.md)。
 
 ## 实施入口
 
@@ -41,29 +41,9 @@ txclient 保留 TS 协议示例与 WS 调试能力，[Go/TS 互通测试](tests/
 
 ## T2 常驻玩家核心与后续接入
 
-T2-A 已实现 `internal/app.Runtime` 和 `modules/player.Client`：构造运行核心不登录、不执行场景；多个具名玩家共用 HTTP/Due Client，每个玩家独立持有 SID、Ack 和请求状态。大厅、回放与 Gate 重启重登用例通过玩家 API 操作；单次请求结束不关闭连接，有限场景由 `app.Run` 负责最终关闭。
+[玩家核心设计](docs/design.md)说明 Runtime、两条连接和外部控制的调用关系，包含登录、单向上行、暂停消费和追帧的代码示例。
 
-T2-B 已支持外部脚本启动并持有普通 txbot，通过 stdin/stdout 交换逐行 JSON，人工使用同一格式。内部场景直接调用同一套 Go API，不经过命令解析。
-
-```text
-cmd/txbot
-    ├── stdio → internal/control → internal/app.Runtime
-    └── scenario → internal/app.Run → scenarios/lobby、replay、battle
-                       ↓ 共用 Runtime 与玩家操作 API
-                  modules/player
-                       ├── login、session → transport → Due WS Client
-                       └── battle → transport → Due KCP Client
-
-cmd/txbench → internal/bench → 同一客户端核心
-```
-
-`session` 保留大厅 SID/Ack 和异步有界 Submit；`battle` 管理战斗准入、时间校准、选帧与连接替换。两者复用 `transport` 的原生回调、连接和发送，battle 仅接纳一个同步操作，未另建异步发送队列或每请求协程，因此不为两种不同会话新建通用 exchange 层，也不把 SID 套给战斗连接。Due Packet 配置由进程统一初始化；BON 与同源生成协议继续复用。
-
-控制层只转换命令与结果；普通客户端核心不依赖 `internal/bench`，也不接入行为树、匹配、容量预占或集群任务控制。Pvp node 直连仍由 Role actor 校验并通过内部 RPC 建房，房间可进入后才下发实际 KCP 地址及凭据；txbot 不连接内部 RPC 地址。
-
-控制接口区分带关联 id 的 `result` 与主动 `event`。stdout 只输出结构化消息，日志走 stderr；输入、在途命令和输出均有界，慢读端或断管不能阻塞网络回调。EOF/退出/信号结束常驻运行并关闭资源。玩家登录需要有效凭据并校验选角；控制命令 id 不替代 Due Seq、SID Ack 或服务端幂等键。大厅 Ack 确认 txbot 消费，不承诺外部脚本的持久消费。
-
-详细文件范围、控制契约与 T2-A～E 验收统一见 [T2 实施计划](../tx/docs/client-protocol-txbot-plan.md#t2-常驻客户端与-kcp-接入)。CLI 默认仍执行有限场景；`--run-mode stdio` 启用下文的常驻控制。以下 Go API 可在 txbot 内部编排中使用。后续提交和推送由用户操作，不自动扩展多人玩法或恢复云测。
+默认运行有限场景，场景退出时关闭资源。`--run-mode stdio` 持有常驻 Runtime，按玩家句柄执行操作。协议格式见[控制入口](#t2-b-stdinstdout-控制)，历史验收范围见 [T2 实施计划](../tx/docs/client-protocol-txbot-plan.md#t2-常驻客户端与-kcp-接入)。
 
 ### T2-A 玩家 API
 
