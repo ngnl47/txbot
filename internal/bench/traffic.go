@@ -167,12 +167,28 @@ settled:
 		}
 		snapshot := ledger.Snapshot()
 		proof := Evidence{AckSubmitted: ackSubmitted, Invalid: snapshot.DuplicateCompletion + snapshot.LateCompletion, Sent: snapshot.NetworkStarted, Completed: snapshot.Terminal[report.Success], ExpectedDown: snapshot.ExpectedDown, Pending: snapshot.Pending}
-		for _, o := range observers {
+		// 仅在结算时按签票端点归并，收包回调不维护额外计数。
+		proof.ReceivedByGate = make(map[string]int64, len(out.Gates))
+		for i, o := range observers {
 			v := o.Snapshot()
 			proof.ReceivedDown += v.Notifications + v.Responses
+			proof.ReceivedByGate[sessions[i].GateURL()] += v.Notifications + v.Responses
 			proof.Invalid += v.Invalid + v.BeyondDeadline
 		}
-		record(waitEvidence(ctx, c, proof))
+		if e := waitEvidence(ctx, c, proof); e != nil {
+			record(e)
+		} else {
+			online := 0
+			for _, s := range sessions {
+				if s.RoleReady() {
+					online++
+				}
+			}
+			out.OnlineAtPermit = &online
+			if online != len(sessions) {
+				record(fmt.Errorf("取得关闭许可时角色接入仅剩 %d/%d", online, len(sessions)))
+			}
+		}
 	}
 	// Close 等待当前回调退出，之后再结算；不把超期收尾变成成功补发。
 	closeStart := time.Now()

@@ -17,6 +17,7 @@ type TrafficResult struct {
 	PlannedUp, PlannedDown                                                         int64
 	Ready                                                                          int
 	Gates                                                                          map[string]int
+	OnlineAtPermit                                                                 *int `json:",omitempty"` // 仅托管分片收到关闭许可后读取。
 	Load                                                                           LoadResult
 	Latency                                                                        LatencyResult
 	Notifications, Responses, DownInWindow, DownInCleanup, Invalid, BeyondDeadline int64

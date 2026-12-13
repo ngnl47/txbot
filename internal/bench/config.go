@@ -57,6 +57,12 @@ func Parse(args []string) (Config, error) {
 		if err := m.Validate(); err != nil {
 			return c, err
 		}
+		if m.Target == "" {
+			return c, fmt.Errorf("运行清单必须明确指定 managed 或 external")
+		}
+		if c.EvidenceBarrier != (m.Target == "managed") {
+			return c, fmt.Errorf("托管集群必须启用 --evidence-barrier，外部集群不得启用")
+		}
 		conflict := ""
 		f.Visit(func(v *flag.Flag) {
 			switch v.Name {

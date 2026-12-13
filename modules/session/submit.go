@@ -37,12 +37,19 @@ type sendResult struct {
 // update 可由发送与完成协程并发调用，必须短时、非阻塞，不同步关闭会话。
 // 成功提交恰有一次 Completed；已进入 Send 时另有一次 SendReturned，不重投。
 func (s *Session) Submit(ctx context.Context, name string, body any, update func(Update)) error {
+	return s.submitCommand(ctx, name, body, false, update)
+}
+
+func (s *Session) submitCommand(ctx context.Context, name string, body any, oneWay bool, update func(Update)) error {
 	start := time.Now()
 	if err := ctx.Err(); err != nil {
 		return err
 	}
 	d, ok := cmd.CmdDescriptors[name]
-	if !ok || d.Kind != cmd.CmdKindRequest || d.LinkedResponse == "" {
+	if !ok || d.Kind != cmd.CmdKindRequest || (d.LinkedResponse == "") != oneWay {
+		if oneWay {
+			return fmt.Errorf("非单向请求: %s", name)
+		}
 		return fmt.Errorf("not a call command: %s", name)
 	}
 	b, err := cmd.EncodeBONCommand(name, body)
@@ -82,7 +89,11 @@ func (s *Session) submit(parent context.Context, m transport.Message, want int32
 	if s.pending[m.Seq] != nil {
 		return fail(errors.New("control request already pending"))
 	}
-	p := &pending{route: want, name: name, result: make(chan result, 1), link: a, ctx: ctx, cancel: cancel, message: m, started: start, sent: make(chan sendResult, 1), update: update}
+	p := &pending{route: want, name: name, link: a, ctx: ctx, cancel: cancel, message: m, started: start, sent: make(chan sendResult, 1), update: update}
+	// 控制请求有固定响应路由，业务请求按生成声明决定是否等待关联响应。
+	if !business || name != "" {
+		p.result = make(chan result, 1)
+	}
 	s.pending[m.Seq] = p
 	s.outgoing <- p
 	s.pump.Add(1)
@@ -116,6 +127,20 @@ func (s *Session) sendLoop() {
 				continue
 			}
 			p.attempted = true
+			if o := s.observation; o != nil {
+				if p.message.Seq != 0 {
+					o.UpAttempts++
+					o.LastRequestSeq = p.message.Seq
+				} else if p.message.Route == accountRequest {
+					if p.route == roleReady {
+						o.SelectAttempts++
+					} else {
+						o.CreateAttempts++
+					}
+				} else if p.message.Route == restoreRoute {
+					o.RestoreAttempts++
+				}
+			}
 			p.sendStarted = time.Now()
 			event := Update{Phase: SendReturned, Seq: p.message.Seq, Started: p.started, SendStarted: p.sendStarted, Attempted: true}
 			s.mu.Unlock()
@@ -134,25 +159,32 @@ func (s *Session) waitRequest(p *pending) {
 	var value any
 	var err error
 	var at time.Time
+	var received bool
 wait:
 	for {
 		select {
 		case r := <-p.result:
-			value, err, at = r.value, r.err, r.at
-			if deadline, ok := p.ctx.Deadline(); ok && !at.Before(deadline) {
-				value = nil
-				err = context.DeadlineExceeded
-			}
+			value, err, at, received = r.value, r.err, r.at, true
 			break wait
 		case sent := <-p.sent:
-			if sent.err != nil {
+			if sent.err != nil || p.result == nil {
 				err, at = sent.err, sent.at
+				received = sent.err == nil
 				break wait
 			}
 		case <-p.ctx.Done():
 			err = p.ctx.Err()
 			break wait
 		case <-p.link.done:
+			// Gate 发出 LoggedOut 后随即断开，已经入队的确认优先于随后到达的断链事件。
+			if p.route == loggedOutRoute {
+				select {
+				case r := <-p.result:
+					value, err, at, received = r.value, r.err, r.at, true
+					break wait
+				default:
+				}
+			}
 			s.mu.Lock()
 			err = p.link.err
 			s.mu.Unlock()
@@ -161,6 +193,9 @@ wait:
 			err = ErrClosed
 			break wait
 		}
+	}
+	if deadline, ok := p.ctx.Deadline(); ok && received && !at.Before(deadline) {
+		value, err = nil, context.DeadlineExceeded
 	}
 	if at.IsZero() {
 		at = time.Now()

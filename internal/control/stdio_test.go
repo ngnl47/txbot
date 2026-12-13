@@ -18,6 +18,7 @@ import (
 type driver struct {
 	input   *io.PipeWriter
 	replies chan result
+	events  chan event
 	done    chan error
 }
 
@@ -25,7 +26,7 @@ func startDriver(t *testing.T, url string, l limits) *driver {
 	t.Helper()
 	in, input := io.Pipe()
 	output, out := io.Pipe()
-	d := &driver{input: input, replies: make(chan result, 100), done: make(chan error, 1)}
+	d := &driver{input: input, replies: make(chan result, 100), events: make(chan event, 8), done: make(chan error, 1)}
 	go func() {
 		defer output.Close()
 		scanner := bufio.NewScanner(output)
@@ -33,6 +34,14 @@ func startDriver(t *testing.T, url string, l limits) *driver {
 			var r result
 			if json.Unmarshal(scanner.Bytes(), &r) != nil {
 				return
+			}
+			if r.Type == "event" {
+				var e event
+				if json.Unmarshal(scanner.Bytes(), &e) != nil {
+					return
+				}
+				d.events <- e
+				continue
 			}
 			d.replies <- r
 		}
@@ -82,7 +91,7 @@ func TestCommandsCancelDuplicateAndOtherPlayerProgress(t *testing.T) {
 	}))
 	defer server.Close()
 	d := startDriver(t, server.URL, defaultLimits())
-	d.send(t, `{"id":"a","op":"player.login","player":"p1","credential":"slow"}`)
+	d.send(t, `{"id":"a","op":"player.ticket","player":"p1","credential":"slow"}`)
 	select {
 	case <-entered:
 	case <-time.After(time.Second):

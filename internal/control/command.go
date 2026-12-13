@@ -18,6 +18,9 @@ type command struct {
 	ID         string          `json:"id"`
 	Op         string          `json:"op"`
 	Player     string          `json:"player,omitempty"`
+	LoginURL   string          `json:"loginURL,omitempty"`
+	ServerID   int64           `json:"serverId,omitempty"`
+	Observe    bool            `json:"observe,omitempty"`
 	Credential string          `json:"credential,omitempty"`
 	RoleID     int64           `json:"roleId,omitempty"`
 	Command    string          `json:"command,omitempty"`
@@ -42,12 +45,13 @@ type result struct {
 	Error  *fault `json:"error,omitempty"`
 }
 type event struct {
-	Channel  string `json:"channel"`
-	Type     string `json:"type"`
-	Player   string `json:"player"`
-	Name     string `json:"name"`
-	Sequence uint64 `json:"sequence"`
-	Data     any    `json:"data"`
+	Channel    string `json:"channel"`
+	Type       string `json:"type"`
+	Player     string `json:"player"`
+	Name       string `json:"name"`
+	RequestSeq int32  `json:"requestSeq,omitempty"`
+	Sequence   uint64 `json:"sequence"`
+	Data       any    `json:"data"`
 }
 
 var errCommand = errors.New("命令格式或参数错误")
@@ -68,7 +72,7 @@ func decode(raw []byte) (command, any, error) {
 	if err := strictJSON(raw, &c); err != nil {
 		return c, nil, err
 	}
-	if c.ID == "" {
+	if c.ID == "" || (c.Op != "exit" && c.Op != "cancel" && c.Player == "") {
 		return c, nil, errCommand
 	}
 	switch c.Op {
@@ -79,19 +83,43 @@ func decode(raw []byte) (command, any, error) {
 			return c, nil, errCommand
 		}
 		return c, nil, nil
-	case "player.login":
-		if c.Credential == "" || c.RoleID < 0 {
+	case "player.login", "player.ticket":
+		if c.Credential == "" || c.RoleID < 0 || c.ServerID < 0 {
 			return c, nil, errCommand
 		}
-	case "player.status", "player.disconnect", "player.restore", "player.release", "player.ack":
-	case "battle.recover", "battle.status", "battle.frames", "battle.catchup", "battle.confirm", "player.call", "battle.enter", "battle.resume", "battle.input", "battle.probe", "battle.leave", "battle.disconnect":
-	default:
-		return c, nil, errCommand
-	}
-	if c.Player == "" {
-		return c, nil, errCommand
-	}
-	if c.Op == "battle.enter" || c.Op == "battle.resume" {
+	case "player.connect":
+		var a ticketInput
+		if strictJSON(c.Args, &a) != nil || !a.valid() {
+			return c, nil, errCommand
+		}
+		return c, a, nil
+	case "player.createRole":
+		var a struct {
+			Name string `json:"name"`
+		}
+		if strictJSON(c.Args, &a) != nil || a.Name == "" {
+			return c, nil, errCommand
+		}
+		return c, a.Name, nil
+	case "player.selectRole":
+		if c.RoleID <= 0 {
+			return c, nil, errCommand
+		}
+	case "player.frames":
+		a := framePage{Limit: maxPageFrames}
+		if strictJSON(c.Args, &a) != nil || a.Generation == 0 || a.Index < 0 || a.Offset < 0 || a.Limit < 1 || a.Limit > maxPageFrames {
+			return c, nil, errCommand
+		}
+		return c, a, nil
+	case "player.resume":
+		var a struct {
+			Generation uint64 `json:"generation"`
+		}
+		if strictJSON(c.Args, &a) != nil || a.Generation == 0 {
+			return c, nil, errCommand
+		}
+		return c, a.Generation, nil
+	case "battle.enter", "battle.resume":
 		var args struct {
 			RoomID int64 `json:"roomId"`
 		}
@@ -99,27 +127,40 @@ func decode(raw []byte) (command, any, error) {
 			return c, nil, errCommand
 		}
 		return c, args.RoomID, nil
-	}
-	if c.Op == "battle.confirm" {
+	case "battle.confirm":
 		var v frameConfirmation
 		if strictJSON(c.Args, &v) != nil || v.Generation == 0 || v.ExecutedFrame < 0 {
 			return c, nil, errCommand
 		}
 		return c, v, nil
-	}
-	if c.Op == "battle.input" {
+	case "battle.input":
 		var v battle.Controls
 		if strictJSON(c.Args, &v) != nil {
 			return c, nil, errCommand
 		}
 		return c, v, nil
+	case "player.call", "player.send", "player.submit":
+		return decodeBusiness(c)
+	case "player.servers", "player.logout", "player.observation", "player.pause", "player.status", "player.disconnect", "player.restore", "player.release", "player.ack":
+	case "battle.recover", "battle.status", "battle.frames", "battle.catchup", "battle.probe", "battle.leave", "battle.disconnect":
+	default:
+		return c, nil, errCommand
 	}
-	if c.Op != "player.call" {
-		return c, nil, nil
+	return c, nil, nil
+}
+
+func decodeBusiness(c command) (command, any, error) {
+	// 控制入口只开放下列业务命令，是否有关联响应沿用生成声明。
+	d := cmd.CmdDescriptors[c.Command]
+	if (c.Op == "player.send") != (d.LinkedResponse == "") {
+		return c, nil, errCommand
 	}
-	// 只开放现有请求/响应命令。类型直接引用生成产物，不经过 JSON→BON 的中转解码。
 	var v any
 	switch c.Command {
+	case "FightRoom_Act":
+		v = new(cmd.FightRoom_Act)
+	case "PVP_Act":
+		v = new(cmd.PVP_Act)
 	case "Bag_Get":
 		v = new(cmd.Bag_Get)
 	case "Bag_Claim":
@@ -172,6 +213,7 @@ func publicError(err error) *fault {
 	if err == nil {
 		return nil
 	}
+	var accountErr *session.AccountError
 	code := "operation_failed"
 	switch {
 	case errors.Is(err, errCommand):
@@ -198,6 +240,14 @@ func publicError(err error) *fault {
 		code = "frame_progress"
 	case errors.Is(err, battle.ErrBusy):
 		code = "busy"
+	case errors.As(err, &accountErr):
+		code = "account_rejected"
+	case errors.Is(err, session.ErrObservationDisabled):
+		code = "observation_disabled"
+	case errors.Is(err, session.ErrObservationFull):
+		code = "observation_full"
+	case errors.Is(err, session.ErrObservationCursor):
+		code = "invalid_cursor"
 	case errors.Is(err, session.ErrSessionEnded):
 		code = "session_ended"
 	case errors.Is(err, session.ErrRejected):
@@ -230,7 +280,11 @@ func (s *controller) execute(ctx context.Context, c command, body any) (any, err
 		return nil, err
 	}
 	switch c.Op {
-	case "player.login":
+	case "player.servers":
+		return s.runtime.ServerIDs(ctx, c.LoginURL)
+	case "player.ticket":
+		return s.fetchTicket(ctx, c)
+	case "player.login", "player.connect":
 		s.mu.Lock()
 		if _, exists := s.players[c.Player]; exists {
 			s.mu.Unlock()
@@ -242,15 +296,28 @@ func (s *controller) execute(ctx context.Context, c command, body any) (any, err
 		}
 		s.players[c.Player] = struct{}{}
 		s.mu.Unlock()
-		p, _, err := s.runtime.Login(ctx, c.Player, player.LoginOptions{Credential: c.Credential, RoleID: c.RoleID, Consume: func(e session.Event) error {
+		handle := c.Player
+		opts := player.LoginOptions{Credential: c.Credential, LoginURL: c.LoginURL, ServerID: c.ServerID, Observe: c.Observe, RoleID: c.RoleID, Consume: func(e session.Event) error {
 			d := cmd.CmdDescriptors[e.Name]
 			if cmd.NotificationNamesByRoute[d.RouteID] != e.Name {
 				return nil
 			}
-			return s.out.put(event{Channel: "lobby", Type: "event", Player: c.Player, Name: e.Name, Sequence: e.Sequence, Data: e.Value})
+			return s.out.put(event{Channel: "lobby", Type: "event", Player: handle, Name: e.Name, RequestSeq: e.RequestSeq, Sequence: e.Sequence, Data: e.Value})
 		}, BattleConsume: func(e battle.Event) error {
-			return s.out.put(event{Channel: "battle", Type: "event", Player: c.Player, Name: e.Name, Data: e.Value})
-		}})
+			return s.out.put(event{Channel: "battle", Type: "event", Player: handle, Name: e.Name, Data: e.Value})
+		}}
+		var p *player.Client
+		var err error
+		if c.Op == "player.login" {
+			p, _, err = s.runtime.Login(ctx, handle, opts)
+		} else {
+			access, ok := s.access(body.(ticketInput))
+			if !ok {
+				err = errCommand
+			} else {
+				p, err = s.runtime.ConnectAccount(ctx, handle, access, opts)
+			}
+		}
 		if err != nil {
 			s.mu.Lock()
 			delete(s.players, c.Player)
@@ -261,6 +328,7 @@ func (s *controller) execute(ctx context.Context, c command, body any) (any, err
 	case "player.release":
 		err := s.runtime.Release(c.Player)
 		s.mu.Lock()
+		delete(s.tickets, c.Player)
 		delete(s.players, c.Player)
 		s.mu.Unlock()
 		if err != nil {
@@ -276,6 +344,40 @@ func (s *controller) execute(ctx context.Context, c command, body any) (any, err
 		return nil, err
 	}
 	switch c.Op {
+	case "player.createRole":
+		id, err := p.CreateRole(ctx, body.(string))
+		if err != nil {
+			return nil, err
+		}
+		return map[string]int64{"roleId": id}, nil
+	case "player.selectRole":
+		if _, err := p.SelectRole(ctx, c.RoleID); err != nil {
+			return nil, err
+		}
+		return status(p), nil
+	case "player.logout":
+		return nil, p.Logout(ctx)
+	case "player.submit":
+		done := make(chan session.Update, 1)
+		if err := p.Submit(ctx, c.Command, body, func(u session.Update) {
+			if u.Phase == session.Completed {
+				done <- u
+			}
+		}); err != nil {
+			return nil, err
+		}
+		return done, nil
+	case "player.send":
+		seq, err := p.Send(ctx, c.Command, body)
+		return map[string]int32{"requestSeq": seq}, err
+	case "player.observation":
+		return readPage(p, framePage{})
+	case "player.frames":
+		return readPage(p, body.(framePage))
+	case "player.pause":
+		return nil, p.PauseConsumption()
+	case "player.resume":
+		return nil, p.ResumeConsumption(ctx, body.(uint64))
 	case "battle.recover":
 		return p.RecoverBattle(ctx)
 	case "battle.enter", "battle.resume":

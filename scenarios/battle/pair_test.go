@@ -19,6 +19,7 @@ import (
 	"github.com/ngnl47/tx/protocol/bon"
 	"github.com/ngnl47/txbot/gen/cmd"
 	"github.com/ngnl47/txbot/gen/data"
+	core "github.com/ngnl47/txbot/modules/battle"
 	"github.com/ngnl47/txbot/modules/player"
 	"github.com/ngnl47/txbot/modules/session"
 	"github.com/ngnl47/txbot/modules/transport"
@@ -86,6 +87,11 @@ func (l *pairLink) Send(m transport.Message) error {
 	if l.closed {
 		w.mu.Unlock()
 		return fmt.Errorf("closed scripted peer")
+	}
+	if l.lobby && m.Route == 418 {
+		w.mu.Unlock()
+		l.r.Receive(transport.Message{Route: 419})
+		return nil
 	}
 	if l.lobby && (m.Route == 410 || m.Route == 412 || m.Route == 416) {
 		if m.Route == 416 {
@@ -287,6 +293,54 @@ func (w *pairWire) tick() {
 		d.r.Receive(transport.Message{Route: cmd.CmdDescriptors["PVP_Frames"].RouteID, Data: d.body})
 	}
 }
+func TestBattleSurvivesLobbyDisconnectAndLogout(t *testing.T) {
+	for _, op := range []string{"disconnect", "logout"} {
+		t.Run(op, func(t *testing.T) {
+			packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+			ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+			defer cancel()
+			w := &pairWire{state: cmd.FightRoom_State{RoomId: 7, Stage: "fighting"}, epoch: time.Now(), pending: make(map[int32][]cmd.PVP_FrameInput)}
+			p := w.login(t, ctx, 1)
+			if _, err := p.EnterBattle(ctx, 7, false); err != nil {
+				t.Fatal(err)
+			}
+			ack := p.Ack()
+			var err error
+			if op == "logout" {
+				err = p.Logout(ctx)
+			} else {
+				err = p.Disconnect()
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			input, err := p.BattleInput(ctx, core.Controls{MoveX: 1})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for range input.TargetFrame {
+				w.tick()
+			}
+			if err := consume(ctx, p, input); err != nil {
+				t.Fatal(err)
+			}
+			if err := p.DisconnectBattle(); err != nil {
+				t.Fatal(err)
+			}
+			w.tick()
+			if _, err := p.EnterBattle(ctx, 7, true); err != nil {
+				t.Fatal(err)
+			}
+			if err := readThrough(ctx, p, input.TargetFrame+1); err != nil {
+				t.Fatal(err)
+			}
+			if w.resumeE != input.TargetFrame || w.catchups != 1 || p.Ack() != ack {
+				t.Fatal("大厅关闭后应沿用战斗进度补帧且不推进大厅 Ack", w.resumeE, w.catchups, p.Ack())
+			}
+		})
+	}
+}
+
 func TestPairUsesPlayerCoreForBothTeamsResumeColdRecoveryAndLeave(t *testing.T) {
 	for _, team := range []data.EnumPvpTeam{data.EnumPvpTeam_Red, data.EnumPvpTeam_Blue} {
 		t.Run(fmt.Sprint(team), func(t *testing.T) {

@@ -46,7 +46,7 @@ func TestSummarizeKeepsHealthyShardAfterMalformedFile(t *testing.T) {
 	healthy := runfile.ShardResult{
 		Version: 2, RunID: m.RunID, ManifestSHA256: digest, Shard: m.Shards[1], Build: m.Build, ExitCode: &zero, Status: "passed",
 		Traffic: report.TrafficResult{
-			PlannedUp: 20, PlannedDown: 50, Ready: 1,
+			PlannedUp: 20, PlannedDown: 50, Ready: 1, Gates: map[string]int{"ws://a": 1},
 			Load:    report.LoadResult{RunID: m.RunID, First: 1, Sessions: 1, PerSession: 20, Planned: 20, Attempted: 20, SendAccepted: 20, NetworkStarted: 20, ExpectedDown: 50, Finalized: true, Terminal: map[report.Outcome]int64{report.Success: 20}, InWindow: 20},
 			Latency: latencies.Snapshot(), Responses: 20, Notifications: 30, DownInWindow: 50,
 		},

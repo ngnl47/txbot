@@ -24,6 +24,8 @@ const (
 	roleReady      int32 = 415
 	ackRoute       int32 = 416
 	downRoute      int32 = 417
+	logoutRoute    int32 = 418
+	loggedOutRoute int32 = 419
 	rejected       int32 = 420
 	ended          int32 = 421
 )
@@ -43,14 +45,16 @@ type Role struct {
 	RecoveryCredential string `json:"recoveryCredential"`
 }
 type Event struct {
-	Name     string
-	Value    any
-	Sequence uint64
+	Name       string
+	Value      any
+	Sequence   uint64 // SID 累计确认序号。
+	RequestSeq int32  // 原请求序号；独立广播通常为零。
 }
 
 // Consume 必须是短时同步消费，成功后才累计确认。
 // 回调中不得调用会话的发送、关闭或恢复方法；需要中止时返回错误。
 type Options struct {
+	Observe    bool
 	Timeout    time.Duration
 	MaxPending int
 	Consume    func(Event) error
@@ -74,33 +78,48 @@ type pending struct {
 	update               func(Update)
 }
 type Session struct {
-	opts      Options
-	mu        sync.Mutex
-	send      sync.Mutex
-	receive   sync.Mutex // 接入切换与消费串行，防止旧回调跨代提交 Ack。
-	lifecycle sync.Mutex
-	current   *attachment
-	role      Role
-	seq       int32
-	ack       uint64
-	pending   map[int32]*pending
-	outgoing  chan *pending
-	closed    bool
-	stop      chan struct{}
-	ackWake   chan struct{}
-	pump      sync.WaitGroup
-	closeOnce sync.Once
-	closeErr  error
+	observation *Observation // 仅显式开启时分配，由 mu 保护。
+	opts        Options
+	mu          sync.Mutex
+	send        sync.Mutex
+	receive     sync.Mutex // 接入切换与消费串行，防止旧回调跨代提交 Ack。
+	lifecycle   sync.Mutex
+	current     *attachment
+	role        Role
+	seq         int32
+	ack         uint64
+	pending     map[int32]*pending
+	outgoing    chan *pending
+	closed      bool
+	stop        chan struct{}
+	ackWake     chan struct{}
+	pump        sync.WaitGroup
+	closeOnce   sync.Once
+	closeErr    error
 }
 
 func New(opts Options) *Session {
 	s := &Session{opts: opts, pending: make(map[int32]*pending), outgoing: make(chan *pending, opts.MaxPending), stop: make(chan struct{}), ackWake: make(chan struct{}, 1)}
+	if opts.Observe {
+		s.observation = &Observation{}
+	}
 	s.pump.Add(2)
 	go s.ackLoop()
 	go s.sendLoop()
 	return s
 }
+
+// AccountError 表示收到账号错误回包，原账号连接可继续使用。具体原因可能是业务拒绝或下游调用失败。
+type AccountError struct{ Message string }
+
+func (e *AccountError) Error() string { return e.Message }
+
 func (s *Session) CreateRole(ctx context.Context, name string) (int64, error) {
+	s.lifecycle.Lock()
+	defer s.lifecycle.Unlock()
+	if s.Role().SessionID != 0 {
+		return 0, errors.New("已进入角色会话")
+	}
 	v, err := s.control(ctx, accountRequest, accountResult, map[string]any{"op": "CreateRole", "name": name})
 	if err != nil {
 		return 0, err
@@ -117,6 +136,9 @@ func (s *Session) CreateRole(ctx context.Context, name string) (int64, error) {
 func (s *Session) LoginRole(ctx context.Context, id int64) (Role, error) {
 	s.lifecycle.Lock()
 	defer s.lifecycle.Unlock()
+	if id <= 0 || s.Role().SessionID != 0 {
+		return Role{}, errors.New("角色 ID 无效或已进入角色会话")
+	}
 	v, err := s.control(ctx, accountRequest, roleReady, map[string]any{"op": "RoleLogin", "roleID": id})
 	if err != nil {
 		return Role{}, err
@@ -139,23 +161,41 @@ func (s *Session) LoginRole(ctx context.Context, id int64) (Role, error) {
 	return r, nil
 }
 func (s *Session) control(ctx context.Context, route, want int32, body any) (any, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	b, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
-	return s.exchange(ctx, transport.Message{Route: route, Data: b}, want, "", false)
+	value, err := s.exchange(ctx, transport.Message{Route: route, Data: b}, want, "", false)
+	// 账号控制帧共用 Seq 0。请求结果未知时关闭该连接，防止迟到响应被下一次操作认领。
+	if route == accountRequest && (errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)) {
+		err = errors.Join(err, s.disconnect())
+	}
+	return value, err
 }
 func (s *Session) Call(ctx context.Context, name string, body any) (any, error) {
+	e := s.command(ctx, name, body, false)
+	return e.Value, e.Err
+}
+
+// Send 只等待本地发送结果。返回的请求序号用于识别独立错误，不能证明业务执行成功。
+func (s *Session) Send(ctx context.Context, name string, body any) (int32, error) {
+	e := s.command(ctx, name, body, true)
+	return e.Seq, e.Err
+}
+
+func (s *Session) command(ctx context.Context, name string, body any, oneWay bool) Update {
 	done := make(chan Update, 1)
-	if err := s.Submit(ctx, name, body, func(e Update) {
+	if err := s.submitCommand(ctx, name, body, oneWay, func(e Update) {
 		if e.Phase == Completed {
 			done <- e
 		}
 	}); err != nil {
-		return nil, err
+		return Update{Err: err}
 	}
-	e := <-done
-	return e.Value, e.Err
+	return <-done
 }
 func (s *Session) exchange(parent context.Context, m transport.Message, want int32, name string, business bool) (any, error) {
 	done := make(chan Update, 1)
@@ -177,6 +217,16 @@ func (a *attachment) Receive(m transport.Message) {
 	defer s.receive.Unlock()
 	s.mu.Lock()
 	active := s.current == a && !s.closed && a.err == nil
+	if o := s.observation; active && o != nil {
+		switch m.Route {
+		case roleReady:
+			o.ReadyCount++
+		case rejected:
+			o.Rejections++
+		case ended:
+			o.EndedCount++
+		}
+	}
 	s.mu.Unlock()
 	if !active {
 		return
@@ -192,20 +242,34 @@ func (a *attachment) Receive(m transport.Message) {
 	if m.Route != downRoute {
 		s.mu.Lock()
 		p := s.pending[0]
-		if p != nil && p.link == a && p.route == m.Route {
+		if p != nil && p.link == a && (p.route == m.Route || (p.message.Route == accountRequest && m.Route == accountResult)) {
+			reply := result{value: append([]byte(nil), m.Data...), at: time.Now()}
+			if m.Route == accountResult {
+				var body struct{ Error string }
+				if err := json.Unmarshal(m.Data, &body); err != nil {
+					reply.err = err
+				} else if body.Error != "" {
+					if s.observation != nil {
+						s.observation.AccountRejects++
+					}
+					reply.err = &AccountError{Message: body.Error}
+				} else if p.route != accountResult {
+					reply.err = errors.New("选角缺少 Ready")
+				}
+			}
 			select {
-			case p.result <- result{value: append([]byte(nil), m.Data...), at: time.Now()}:
+			case p.result <- reply:
 			default:
 			}
 		}
 		s.mu.Unlock()
 		return
 	}
-	if err := s.receiveDown(a, m.Data); err != nil {
+	if err := s.receiveDown(a, m.Data, true); err != nil {
 		a.fail(err)
 	}
 }
-func (s *Session) receiveDown(a *attachment, data []byte) error {
+func (s *Session) receiveDown(a *attachment, data []byte, capture bool) error {
 	if len(data) < 8 {
 		return errors.New("short SID envelope")
 	}
@@ -216,7 +280,7 @@ func (s *Session) receiveDown(a *attachment, data []byte) error {
 	if seq == 0 {
 		return errors.New("invalid SID sequence")
 	}
-	if seq <= last {
+	if seq <= last && (!capture || s.observation == nil) {
 		return nil
 	}
 	reader := bytes.NewReader(data[8:])
@@ -240,18 +304,31 @@ func (s *Session) receiveDown(a *attachment, data []byte) error {
 	if !ok {
 		return fmt.Errorf("unknown downlink route %d", route)
 	}
+	if capture && s.observation != nil {
+		s.mu.Lock()
+		err := s.observation.capture(ObservedFrame{Sequence: seq, RequestSeq: requestSeq, CommandHash: d.CommandHash, PayloadBytes: payload.Len(), Raw: data})
+		paused := s.observation.Paused
+		s.mu.Unlock()
+		if err != nil || paused || seq <= last {
+			return err
+		}
+	}
+	// 暂停时可以预收多帧，实际消费只能从同一 SID 的连续进度继续。
+	if seq != last+1 {
+		return fmt.Errorf("SID 下行序号不连续，期望 %d，收到 %d", last+1, seq)
+	}
 	_, value, err := cmd.DecodeBONCommand(d.CommandHash, payload.Bytes())
 	if err != nil {
 		return err
 	}
 	if s.opts.Consume != nil {
-		if err = s.opts.Consume(Event{Name: name, Value: value, Sequence: seq}); err != nil {
+		if err = s.opts.Consume(Event{Name: name, Value: value, Sequence: seq, RequestSeq: requestSeq}); err != nil {
 			return err
 		}
 	}
 	s.mu.Lock()
 	p := s.pending[requestSeq]
-	if p != nil && p.link == a && requestSeq != 0 {
+	if p != nil && p.link == a && requestSeq != 0 && p.result != nil {
 		var replyErr error
 		if e, ok := value.(*cmd.System_Error); ok {
 			replyErr = fmt.Errorf("business error %d: %s", e.Code, e.Message)
@@ -265,6 +342,9 @@ func (s *Session) receiveDown(a *attachment, data []byte) error {
 		}
 	}
 	s.ack = seq
+	if s.observation != nil {
+		s.observation.Consumed++
+	}
 	s.mu.Unlock()
 	select {
 	case s.ackWake <- struct{}{}:
@@ -297,6 +377,12 @@ func (s *Session) FlushAck() error {
 	if err := a.conn.Send(transport.Message{Route: ackRoute, Data: b}); err != nil {
 		a.fail(err)
 		return err
+	}
+	if s.observation != nil {
+		s.mu.Lock()
+		s.observation.AckSends++
+		s.observation.LastSentAck = ack
+		s.mu.Unlock()
 	}
 	return nil
 }

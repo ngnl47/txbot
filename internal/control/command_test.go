@@ -64,3 +64,37 @@ func TestColdRecoveryErrorDoesNotExposeStateOrCredentials(t *testing.T) {
 		}
 	}
 }
+
+func TestPlayerStdioContracts(t *testing.T) {
+	for _, raw := range []string{
+		`{"op":"player.servers"}`,
+		`{"op":"player.ticket","credential":"a","loginURL":"http://login","serverId":2}`,
+		`{"op":"player.connect","observe":true,"args":{"ticketId":"ref"}}`,
+		`{"op":"player.connect","args":{"endpoint":"ws://gate","ticket":"external"}}`,
+		`{"op":"player.createRole","args":{"name":"alice"}}`,
+		`{"op":"player.selectRole","roleId":7}`,
+		`{"op":"player.logout"}`,
+		`{"op":"player.send","command":"FightRoom_Act","args":{"roomId":1}}`,
+		`{"op":"player.send","command":"PVP_Act","args":{"roomId":1}}`,
+		`{"op":"player.pause"}`, `{"op":"player.observation"}`,
+		`{"op":"player.frames","args":{"generation":1,"index":4,"offset":8,"limit":8}}`,
+		`{"op":"player.resume","args":{"generation":1}}`,
+	} {
+		if _, _, err := decode([]byte(`{"id":"x","player":"p",` + raw[1:])); err != nil {
+			t.Fatal(raw, err)
+		}
+	}
+	for _, raw := range []string{
+		`{"op":"player.connect","args":{"ticketId":"x","endpoint":"ws://other"}}`,
+		`{"op":"player.ticket","credential":"a","serverId":-1}`,
+		`{"op":"player.selectRole"}`, `{"op":"player.resume"}`,
+		`{"op":"player.frames","args":{"generation":1,"offset":-1}}`,
+		`{"op":"player.frames","args":{"generation":1,"limit":33}}`,
+		`{"op":"player.send","command":"Bag_Get"}`,
+		`{"op":"player.send","command":"PVP_Input"}`,
+	} {
+		if _, _, err := decode([]byte(`{"id":"x","player":"p",` + raw[1:])); err == nil {
+			t.Fatal(raw)
+		}
+	}
+}

@@ -25,6 +25,7 @@ func TestRuntimePlayersShareNetworkButCloseIndependently(t *testing.T) {
 	var opened, closed atomic.Int32
 	var handlers sync.WaitGroup
 	var endpoint string
+	actions := make(chan int32, 2)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/v1/sessions" {
 			_, _ = io.Copy(io.Discard, r.Body)
@@ -58,6 +59,12 @@ func TestRuntimePlayersShareNetworkButCloseIndependently(t *testing.T) {
 			switch route {
 			case 410:
 				route = 411
+			case 418:
+				route = 419
+			case cmd.CmdDescriptors["PVP_Act"].RouteID:
+				buf.Release()
+				actions <- seq
+				continue
 			case 412:
 				var q struct{ RoleID int64 }
 				err = json.Unmarshal(payload.Bytes(), &q)
@@ -92,7 +99,21 @@ func TestRuntimePlayersShareNetworkButCloseIndependently(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	peer, _, err := r.Login(context.Background(), "p2", player.LoginOptions{Credential: "bob", RoleID: 48})
+	ticket, err := r.FetchTicket(context.Background(), player.LoginOptions{Credential: "bob"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	peer, err := r.ConnectAccount(context.Background(), "p2", ticket.Access(), player.LoginOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if peer.Role().SessionID != 0 {
+		t.Fatal("账号认证提前取得 SID")
+	}
+	if _, err = peer.Send(context.Background(), "PVP_Act", &cmd.PVP_Act{RoomId: 7}); err != session.ErrDisconnected {
+		t.Fatal("尚未选角不可发送", err)
+	}
+	_, err = peer.SelectRole(context.Background(), 48)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -100,8 +121,26 @@ func TestRuntimePlayersShareNetworkButCloseIndependently(t *testing.T) {
 	if err != nil || got != p {
 		t.Fatal("句柄未指向已登录玩家", err)
 	}
+	if err = p.Logout(context.Background()); err != nil {
+		t.Fatal(err)
+	}
 	if err = r.Release("p1"); err != nil {
 		t.Fatal(err)
+	}
+	if _, err = peer.Send(context.Background(), "PVP_Input", &cmd.PVP_Input{}); err == nil {
+		t.Fatal("KCP 战斗输入误入大厅")
+	}
+	seq, err := peer.Send(context.Background(), "PVP_Act", &cmd.PVP_Act{RoomId: 7})
+	if err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case got := <-actions:
+		if got != seq || got <= 0 {
+			t.Fatal("Due Client 请求序号不符", got, seq)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("回环服务未收到另一玩家的单向操作")
 	}
 	if _, err = r.Player("p1"); err == nil {
 		t.Fatal("释放后句柄仍存在")

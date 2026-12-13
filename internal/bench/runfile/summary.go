@@ -22,6 +22,7 @@ type Summary struct {
 	NetworkStarted, ExpectedDown, CapacityWaits                                int64
 	SupplyRate                                                                 float64
 	LoadSatisfied                                                              bool
+	Gates                                                                      map[string]int
 	Attempted, SendAccepted                                                    int64
 	NotSent                                                                    map[report.NotSentReason]int64
 	Terminal                                                                   map[report.Outcome]int64
@@ -44,7 +45,7 @@ type ShardSummary struct {
 }
 
 func Summarize(m Manifest, rs []ShardResult) (Summary, error) {
-	out := Summary{Version: 2, RunID: m.RunID, Scope: "client-only", NotSent: make(map[report.NotSentReason]int64), Terminal: make(map[report.Outcome]int64)}
+	out := Summary{Version: 2, RunID: m.RunID, Scope: "client-only", Gates: make(map[string]int), NotSent: make(map[report.NotSentReason]int64), Terminal: make(map[report.Outcome]int64)}
 	digest, err := m.Digest()
 	if err != nil {
 		return out, err
@@ -88,6 +89,9 @@ func Summarize(m Manifest, rs []ShardResult) (Summary, error) {
 		out.CapacityWaits += v.Load.CapacityWaits
 		out.Attempted += v.Load.Attempted
 		out.SendAccepted += v.Load.SendAccepted
+		for endpoint, count := range v.Gates {
+			out.Gates[endpoint] += count
+		}
 		for k, n := range v.Load.NotSent {
 			out.NotSent[k] += n
 		}
@@ -134,6 +138,9 @@ func validateResult(m Manifest, digest string, s Shard, r ShardResult) (report.L
 	if r.Version != 2 || r.RunID != m.RunID || r.ManifestSHA256 != digest || r.Shard != s || r.Build != m.Build || r.ExitCode == nil || (r.Status != "passed" && r.Status != "failed") {
 		return fail("身份、构建、范围或退出状态不匹配")
 	}
+	if r.Status == "passed" && r.Error != "" {
+		return fail("分片成功状态与错误记录矛盾")
+	}
 	v := r.Traffic
 	l := v.Load
 	up := s.Count * 20 * m.Seconds
@@ -176,27 +183,51 @@ func validateResult(m Manifest, digest string, s Shard, r ShardResult) (report.L
 	if !ok || done != l.Attempted || ns != up-done || l.SendAccepted < 0 || l.SendAccepted > done {
 		return fail("上行账本不闭合")
 	}
-	minDown, maxDown := int64(2), int64(3)
-	if m.DownRate == 20 {
-		minDown, maxDown = 1, 1
-	}
-	if l.NetworkStarted < l.SendAccepted || l.NetworkStarted > l.Attempted || l.NetworkStarted < l.Terminal[report.Success] || l.ExpectedDown < minDown*l.NetworkStarted || l.ExpectedDown > maxDown*l.NetworkStarted || l.ExpectedDown > down || l.CapacityWaits < 0 {
+	sent := l.NetworkStarted
+	if sent < l.SendAccepted || sent > l.Attempted || sent < l.Terminal[report.Success] || l.CapacityWaits < 0 {
 		return fail("实际发送分母不合法")
+	}
+	minDown, maxDown := sent, sent
+	if m.DownRate == 50 {
+		// 计划中奇偶 ProbeID 各半。每次至少两条下行，奇数多一条，欠发时只校验可能范围。
+		half := up / 2
+		minDown = 2*sent + max(0, sent-half)
+		maxDown = 2*sent + min(sent, half)
+	}
+	if l.ExpectedDown < minDown || l.ExpectedDown > maxDown {
+		return fail("已发探针的预期下行数不合法")
 	}
 	n, ok := sum([]int64{l.InWindow, l.InCleanup}, up)
 	if !ok || n != l.Terminal[report.Success] {
 		return fail("上行阶段不闭合")
 	}
 	n, ok = sum([]int64{v.Responses, v.Notifications}, l.ExpectedDown)
-	if !ok || v.Responses > l.NetworkStarted || v.Notifications > down-up || v.Responses < l.Terminal[report.Success] {
+	if !ok || v.Responses > sent || v.Notifications > l.ExpectedDown-sent || v.Responses < l.Terminal[report.Success] {
 		return fail("无效下行计数")
 	}
 	phase, ok := sum([]int64{v.DownInWindow, v.DownInCleanup}, down)
-	if !ok || phase != n {
+	// 完成前已消费该探针的全部 Notify 和 Pong。按窗口内优先完成短探针计算下限。
+	minInWindow := l.InWindow
+	if m.DownRate == 50 {
+		odd := l.ExpectedDown - 2*sent
+		even := sent - odd
+		minInWindow = 2*l.InWindow + max(0, l.InWindow-even)
+	}
+	if !ok || phase != n || v.DownInWindow < minInWindow {
 		return fail("下行阶段不闭合")
 	}
 	if v.Ready < 0 || int64(v.Ready) > s.Count || v.Invalid < 0 || v.BeyondDeadline < 0 || l.DuplicateCompletion < 0 || l.LateCompletion < 0 {
 		return fail("无效状态计数")
+	}
+	remaining := v.Ready
+	for endpoint, count := range v.Gates {
+		if endpoint == "" || count <= 0 || count > remaining {
+			return fail("无效 Gate 接入计数")
+		}
+		remaining -= count
+	}
+	if remaining != 0 {
+		return fail("Gate 接入分布与就绪数不符")
 	}
 	h, err := report.MergeLatencies([]report.LatencyResult{v.Latency})
 	if err != nil {

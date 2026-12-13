@@ -10,6 +10,7 @@ import (
 
 	"github.com/ngnl47/txbot/internal/app"
 	"github.com/ngnl47/txbot/modules/player"
+	"github.com/ngnl47/txbot/modules/session"
 )
 
 type limits struct {
@@ -34,6 +35,7 @@ type controller struct {
 	ops     map[string]*operation
 	tails   map[string]chan struct{}
 	players map[string]struct{}
+	tickets map[string]heldTicket
 	work    sync.WaitGroup
 	fatal   chan error
 }
@@ -52,7 +54,7 @@ func run(parent context.Context, c player.Config, in io.ReadCloser, out io.Write
 	defer cancel()
 	o := newOutput(out, l)
 	r := app.NewRuntime(ctx, c)
-	s := &controller{runtime: r, out: o, limits: l, timeout: c.Timeout, ops: make(map[string]*operation), tails: make(map[string]chan struct{}), players: make(map[string]struct{}), fatal: make(chan error, 1)}
+	s := &controller{runtime: r, out: o, limits: l, timeout: c.Timeout, ops: make(map[string]*operation), tails: make(map[string]chan struct{}), players: make(map[string]struct{}), tickets: make(map[string]heldTicket), fatal: make(chan error, 1)}
 	lines := make(chan inputLine, 1)
 	readDone := make(chan struct{})
 	go func() {
@@ -164,13 +166,27 @@ func (s *controller) start(ctx context.Context, c command, body any) {
 			<-previous
 		}
 		value, err := s.execute(opCtx, c, body)
+		// 异步请求入队即释放玩家顺序，原指令仍占在途名额并持有取消和期限，直至唯一终态。
+		done, async := value.(chan session.Update)
+		if async {
+			s.mu.Lock()
+			s.advance(c.Player, op)
+			s.mu.Unlock()
+			u := <-done
+			value, err = u.Value, u.Err
+		}
 		s.mu.Lock()
 		s.reply(c, value, err)
 		delete(s.ops, c.ID)
-		if s.tails[c.Player] == op.done {
-			delete(s.tails, c.Player)
+		if !async {
+			s.advance(c.Player, op)
 		}
-		close(op.done)
 		s.mu.Unlock()
 	}()
+}
+func (s *controller) advance(handle string, op *operation) {
+	if s.tails[handle] == op.done {
+		delete(s.tails, handle)
+	}
+	close(op.done)
 }

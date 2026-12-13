@@ -69,6 +69,7 @@ type Evidence struct {
 	AckSubmitted                                                  bool
 	RunID, ManifestSHA256, ShardID                                string
 	Sent, Completed, ExpectedDown, ReceivedDown, Invalid, Pending int64
+	ReceivedByGate                                                map[string]int64
 }
 
 func waitEvidence(ctx context.Context, c Config, row Evidence) error {

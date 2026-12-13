@@ -27,7 +27,7 @@ type CmdDescriptor struct {
 
 var CmdDescriptors = map[string]CmdDescriptor{
 
-	"FightRoom_State": {Name: "FightRoom_State", Kind: CmdKindResponse, CommandHash: 1566076972, RouteID: 1566076972, Comment: "每秒房间状态与到期通知"},
+	"FightRoom_State": {Name: "FightRoom_State", Kind: CmdKindResponse, CommandHash: 1566076972, RouteID: 1566076972, Comment: "仅经 KCP 推送的房间状态与终局快照"},
 
 	"PVP_Frames": {Name: "PVP_Frames", Kind: CmdKindResponse, CommandHash: 996704504, RouteID: 996704504, Comment: "统一确认帧；仅战斗连接广播，无逐条成功响应"},
 
@@ -111,7 +111,7 @@ var CmdDescriptors = map[string]CmdDescriptor{
 
 	"FightRoom_CurrentResp": {Name: "FightRoom_CurrentResp", Kind: CmdKindResponse, CommandHash: 1109917126, RouteID: 1109917126},
 
-	"FightRoom_Current": {Name: "FightRoom_Current", Kind: CmdKindRequest, CommandHash: 1731150196, RouteID: 1731150196, Comment: "查询当前角色对局，不要求客户端保留房间身份", LinkedResponse: "FightRoom_CurrentResp"},
+	"FightRoom_Current": {Name: "FightRoom_Current", Kind: CmdKindRequest, CommandHash: 1731150196, RouteID: 1731150196, Comment: "按需查询当前角色的对局快照，无需传入房间 ID", LinkedResponse: "FightRoom_CurrentResp"},
 
 	"FightRoom_StartFightResp": {Name: "FightRoom_StartFightResp", Kind: CmdKindResponse, CommandHash: 921783699, RouteID: 921783699},
 
@@ -119,11 +119,11 @@ var CmdDescriptors = map[string]CmdDescriptor{
 
 	"FightRoom_EnterResp": {Name: "FightRoom_EnterResp", Kind: CmdKindResponse, CommandHash: 3911108189, RouteID: -383859107, Comment: "进入确认与房间快照"},
 
-	"FightRoom_Enter": {Name: "FightRoom_Enter", Kind: CmdKindRequest, CommandHash: 3758842975, RouteID: -536124321, Comment: "进入既有房间，由 Role actor 校验并编排", LinkedResponse: "FightRoom_EnterResp"},
+	"FightRoom_Enter": {Name: "FightRoom_Enter", Kind: CmdKindRequest, CommandHash: 3758842975, RouteID: -536124321, Comment: "进入既有房间，建立大厅直达绑定并恢复大厅操作权限", LinkedResponse: "FightRoom_EnterResp"},
 
-	"FightRoom_LeaveResp": {Name: "FightRoom_LeaveResp", Kind: CmdKindResponse, CommandHash: 488640448, RouteID: 488640448, Comment: "离开已完成"},
+	"FightRoom_LeaveResp": {Name: "FightRoom_LeaveResp", Kind: CmdKindResponse, CommandHash: 488640448, RouteID: 488640448, Comment: "大厅房间操作已暂停，匹配的直达绑定已解除"},
 
-	"FightRoom_Leave": {Name: "FightRoom_Leave", Kind: CmdKindRequest, CommandHash: 2503128782, RouteID: -1791838514, Comment: "离开当前房间", LinkedResponse: "FightRoom_LeaveResp"},
+	"FightRoom_Leave": {Name: "FightRoom_Leave", Kind: CmdKindRequest, CommandHash: 2503128782, RouteID: -1791838514, Comment: "暂停该房间的大厅操作，保留成员资格与 KCP 战斗连接", LinkedResponse: "FightRoom_LeaveResp"},
 
 	"FightRoom_CreateResp": {Name: "FightRoom_CreateResp", Kind: CmdKindResponse, CommandHash: 3862590417, RouteID: -432376879, Comment: "房间创建结果"},
 
@@ -133,7 +133,7 @@ var CmdDescriptors = map[string]CmdDescriptor{
 
 	"FightRoom_Access": {Name: "FightRoom_Access", Kind: CmdKindRequest, CommandHash: 1002899361, RouteID: 1002899361, Comment: "为既有房间领取战斗接入凭据", LinkedResponse: "FightRoom_AccessResp"},
 
-	"FightRoom_Act": {Name: "FightRoom_Act", Kind: CmdKindRequest, CommandHash: 528402825, RouteID: 528402825, Comment: "向当前角色已经进入的房间提交操作意图"},
+	"FightRoom_Act": {Name: "FightRoom_Act", Kind: CmdKindRequest, CommandHash: 528402825, RouteID: 528402825, Comment: "经 Role actor 提交房间操作，首次进入前可用，主动离开后须重新进入"},
 }
 
 // ResponseNamesByRoute 按请求原 Route 解码成功响应，通知不进入此表。

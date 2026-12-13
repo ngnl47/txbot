@@ -11,12 +11,30 @@ import (
 )
 
 type fakeConn struct {
-	sent   chan transport.Message
-	closes atomic.Int32
+	sent    chan transport.Message
+	closes  atomic.Int32
+	sendErr error
 }
 
-func (c *fakeConn) Send(m transport.Message) error { c.sent <- m; return nil }
+func (c *fakeConn) Send(m transport.Message) error { c.sent <- m; return c.sendErr }
 func (c *fakeConn) Close() error                   { c.closes.Add(1); return nil }
+
+func TestOneWayCanceledOrFailedNeverRetries(t *testing.T) {
+	c := &fakeConn{sent: make(chan transport.Message, 4), sendErr: errors.New("发送结果未知")}
+	s := New(Options{MaxPending: 1, Timeout: time.Second})
+	attachTest(s, c)
+	s.current.ready = true
+	defer s.Close()
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := s.Send(ctx, "PVP_Act", nil); !errors.Is(err, context.Canceled) || len(c.sent) != 0 {
+		t.Fatal("取消后仍发送", err)
+	}
+	seq, err := s.Send(context.Background(), "PVP_Act", nil)
+	if !errors.Is(err, c.sendErr) || len(c.sent) != 1 || (<-c.sent).Seq != seq {
+		t.Fatal("未保留首次发送结果", seq, err)
+	}
+}
 
 func TestCanceledRequestIsNotRetried(t *testing.T) {
 	c := &fakeConn{sent: make(chan transport.Message, 8)}
@@ -145,4 +163,63 @@ func TestControlOwnsBytesAndRejectionReleasesWait(t *testing.T) {
 
 func attachTest(s *Session, c transport.Connection) {
 	s.current = &attachment{session: s, conn: c, done: make(chan struct{})}
+}
+
+func TestRejectedSelectionKeepsAccountConnection(t *testing.T) {
+	s := New(Options{MaxPending: 2, Timeout: 200 * time.Millisecond})
+	defer s.Close()
+	c := &fakeConn{sent: make(chan transport.Message, 2)}
+	attachTest(s, c)
+	done := make(chan error, 1)
+	selectRole := func(id int64) { _, err := s.LoginRole(context.Background(), id); done <- err }
+	go selectRole(88)
+	<-c.sent
+	s.current.Receive(transport.Message{Route: accountResult, Data: []byte(`{"error":"role selection failed"}`)})
+	var refusal *AccountError
+	if err := <-done; !errors.As(err, &refusal) || refusal.Message != "role selection failed" {
+		t.Fatalf("未收到账号拒绝: %v", err)
+	}
+	go selectRole(47)
+	<-c.sent
+	s.current.Receive(transport.Message{Route: roleReady, Data: []byte(`{"roleID":47,"sessionID":9,"recoveryCredential":"recover"}`)})
+	if err := <-done; err != nil || s.Role().RoleID != 47 {
+		t.Fatal(err)
+	}
+}
+
+func TestCanceledSelectionDiscardsLateReady(t *testing.T) {
+	s := New(Options{MaxPending: 2, Timeout: time.Second})
+	defer s.Close()
+	c := &fakeConn{sent: make(chan transport.Message, 2)}
+	attachTest(s, c)
+	link := s.current
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { _, err := s.LoginRole(ctx, 47); done <- err }()
+	<-c.sent
+	cancel()
+	if err := <-done; !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+	link.Receive(transport.Message{Route: roleReady, Data: []byte(`{"roleID":47,"sessionID":9,"recoveryCredential":"recover"}`)})
+	if _, err := s.LoginRole(context.Background(), 48); !errors.Is(err, ErrDisconnected) || s.Role().SessionID != 0 || len(c.sent) != 0 {
+		t.Fatal("取消后复用了结果未知的账号连接", err)
+	}
+}
+
+func TestLogoutWithoutConfirmationFails(t *testing.T) {
+	s := New(Options{MaxPending: 2, Timeout: time.Second})
+	defer s.Close()
+	c := &fakeConn{sent: make(chan transport.Message, 2)}
+	attachTest(s, c)
+	s.current.ready = true
+	s.role = Role{RoleID: 1, SessionID: 2, RecoveryCredential: "original"}
+	done := make(chan error, 1)
+	go func() { done <- s.Logout(context.Background(), nil, "") }()
+	<-c.sent
+	s.current.Disconnected(ErrDisconnected)
+	if err := <-done; !errors.Is(err, ErrDisconnected) {
+		t.Fatal("仅断链不能判定登出成功", err)
+	}
 }

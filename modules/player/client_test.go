@@ -14,12 +14,14 @@ import (
 	"github.com/dobyte/due/v2/packet"
 	"github.com/ngnl47/txbot/gen/cmd"
 	"github.com/ngnl47/txbot/modules/battle"
+	"github.com/ngnl47/txbot/modules/login"
 	"github.com/ngnl47/txbot/modules/session"
 	"github.com/ngnl47/txbot/modules/transport"
 )
 
 // 此夹具只验证玩家 API 的接线；SID 故障矩阵仍由 session 测试负责。
 type playerWire struct {
+	token          string
 	accessStarted  chan struct{}
 	accessCalls    int
 	mu             sync.Mutex
@@ -54,6 +56,11 @@ func (l *playerLink) Send(m transport.Message) error {
 	defer w.mu.Unlock()
 	switch m.Route {
 	case 410:
+		var auth struct{ Token string }
+		if err := json.Unmarshal(m.Data, &auth); err != nil {
+			return err
+		}
+		w.token = auth.Token
 		l.receiver.Receive(transport.Message{Route: 411})
 	case 412:
 		var q struct {
@@ -116,7 +123,7 @@ func TestPlayerOperationsKeepSessionAndRestore(t *testing.T) {
 	h := playerLoginServer(t, `[{"roleID":47},{"roleID":48}]`)
 	w := &playerWire{}
 	c := Config{LoginURL: h.URL, Timeout: time.Second, MaxPending: 8}
-	p, _, err := Login(context.Background(), h.Client(), Networks{Lobby: w}, c, LoginOptions{Credential: "alice", RoleID: 48})
+	p, _, err := Login(context.Background(), h.Client(), Networks{Lobby: w}, c, LoginOptions{Credential: "alice", RoleID: 48, Observe: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -135,6 +142,16 @@ func TestPlayerOperationsKeepSessionAndRestore(t *testing.T) {
 	if p.Ack() != 2 || peer.Ack() != 0 || p.Role().RoleID != 48 {
 		t.Fatal("玩家状态未独立保留")
 	}
+	o, err := p.Observation()
+	if err != nil || o.UpAttempts != 2 || o.Consumed != 2 || len(o.Frames) != 2 {
+		t.Fatal(o, err)
+	}
+	if err = p.PauseConsumption(); err != nil {
+		t.Fatal(err)
+	}
+	if !errors.Is(peer.PauseConsumption(), session.ErrObservationDisabled) {
+		t.Fatal("其他玩家意外开启观测")
+	}
 	canceled, cancel := context.WithCancel(context.Background())
 	cancel()
 	if _, err = p.Call(canceled, "System_Ping", &cmd.System_Ping{}); !errors.Is(err, context.Canceled) {
@@ -150,6 +167,13 @@ func TestPlayerOperationsKeepSessionAndRestore(t *testing.T) {
 		t.Fatal("恢复未沿用 SID/Ack")
 	}
 	if _, err = peer.Call(context.Background(), "System_Ping", &cmd.System_Ping{ProbeID: 7}); err != nil {
+		t.Fatal(err)
+	}
+	next, err := p.Observation()
+	if err != nil || !next.Paused || next.Generation == o.Generation || next.UpAttempts != 0 || next.RestoreAck != 2 || len(next.Frames) != 0 {
+		t.Fatal(next, err)
+	}
+	if err = p.ResumeConsumption(context.Background(), next.Generation); err != nil {
 		t.Fatal(err)
 	}
 	if err = p.Close(); err != nil {
@@ -256,5 +280,73 @@ func TestConcurrentEnterDoesNotIssueSecondCredential(t *testing.T) {
 	w.mu.Unlock()
 	if count != 1 {
 		t.Fatalf("发出了 %d 次 Grant", count)
+	}
+}
+
+func TestAccountStepsWithIssuedTicket(t *testing.T) {
+	ctx := context.Background()
+	wire := &playerWire{}
+	p, err := ConnectAccount(ctx, Networks{Lobby: wire}, Config{Timeout: time.Second, MaxPending: 4}, login.Access{Endpoint: "ws://selected", Token: "borrow"}, LoginOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close()
+	id, err := p.CreateRole(ctx, "new")
+	if err != nil || id != 47 || p.Role().SessionID != 0 {
+		t.Fatal(id, err)
+	}
+	role, err := p.SelectRole(ctx, id)
+	if err != nil || role.SessionID != 147 || p.GateURL() != "ws://selected" {
+		t.Fatal(role, err)
+	}
+	if _, err = p.CreateRole(ctx, "again"); err == nil {
+		t.Fatal("选角后仍可建角")
+	}
+	if _, err = p.SelectRole(ctx, id); err == nil {
+		t.Fatal("重复选角")
+	}
+	wire.mu.Lock()
+	defer wire.mu.Unlock()
+	if wire.creates != 1 || len(wire.links) != 1 || wire.token != "borrow" {
+		t.Fatal("票据或请求次数不符")
+	}
+}
+
+func TestLoginTargetAndRoleOrigin(t *testing.T) {
+	ctx := context.Background()
+	var issued int
+	h := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/login/server-list" {
+			w.Write([]byte(`{"servers":[{"id":1},{"id":2},{"id":1001}]}`))
+			return
+		}
+		var req login.Request
+		if r.URL.Path != "/v1/sessions" || json.NewDecoder(r.Body).Decode(&req) != nil || req.ServerID != 1 || req.Credential != "alice" {
+			t.Error("未使用指定服或凭据")
+			w.WriteHeader(400)
+			return
+		}
+		issued++
+		w.Write([]byte(`{"ticket":"ticket-a","accountID":3,"serverID":1,"roles":[{"roleID":47,"serverID":2}],"gateTarget":{"instanceID":"gate-a","endpoints":{"gate.websocket":"gate:123"}}}`))
+	}))
+	defer h.Close()
+	ids, err := login.ServerIDs(ctx, h.Client(), h.URL)
+	if err != nil || len(ids) != 3 || ids[2] != 1001 {
+		t.Fatal(ids, err)
+	}
+	cfg := Config{LoginURL: "http://unused.invalid", ServerID: 1001, MaxPending: 4, Timeout: time.Second}
+	opts := LoginOptions{Credential: "alice", LoginURL: h.URL, ServerID: 1}
+	ticket, err := FetchTicket(ctx, h.Client(), cfg, opts)
+	if err != nil || ticket.ServerID != 1 || len(ticket.Roles) != 1 || ticket.Roles[0].ServerID != 2 || ticket.GateTarget.InstanceID != "gate-a" {
+		t.Fatal("取票或出生服错误", err)
+	}
+	wire := &playerWire{}
+	p, _, err := Login(ctx, h.Client(), Networks{Lobby: wire}, cfg, opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close()
+	if p.GateURL() != "ws://gate:123" || p.Role().RoleID != 47 || issued != 2 || wire.creates != 0 {
+		t.Fatal("一键登录重复取票或建角")
 	}
 }

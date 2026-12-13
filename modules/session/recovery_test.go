@@ -36,6 +36,9 @@ func TestRestoreUsesLastAckAndRejectsOldCallbacks(t *testing.T) {
 	if err := <-done; err != nil {
 		t.Fatal(err)
 	}
+	if s.RoleReady() {
+		t.Fatal("账号就绪不能证明角色已在线")
+	}
 	go func() { _, err := s.LoginRole(context.Background(), 47); done <- err }()
 	<-old.conn.sent
 	old.receiver.Receive(transport.Message{Route: roleReady, Data: []byte(`{"roleID":47,"sessionID":9,"recoveryCredential":"recover"}`)})
@@ -43,8 +46,14 @@ func TestRestoreUsesLastAckAndRejectsOldCallbacks(t *testing.T) {
 		t.Fatal(err)
 	}
 	old.receiver.Receive(transport.Message{Route: downRoute, Data: envelope(t, 1, cmd.CmdDescriptors["GlobalNotify"].RouteID, 0, "GlobalNotify", &cmd.GlobalNotify{})})
+	if !s.RoleReady() {
+		t.Fatal("选角后角色应可操作")
+	}
 	if err := s.Disconnect(); err != nil {
 		t.Fatal(err)
+	}
+	if s.RoleReady() || s.Role().SessionID != 9 {
+		t.Fatal("短断保留 SID，角色接入应失效")
 	}
 	go func() { done <- s.Restore(context.Background(), d, "ws://gate") }()
 	next := <-d.dialed
@@ -73,8 +82,12 @@ func TestRestoreUsesLastAckAndRejectsOldCallbacks(t *testing.T) {
 		t.Fatal(err)
 	}
 	next.receiver.Receive(transport.Message{Route: downRoute, Data: envelope(t, 2, cmd.CmdDescriptors["GlobalNotify"].RouteID, 0, "GlobalNotify", &cmd.GlobalNotify{})})
-	if s.Ack() != 2 || s.Role().SessionID != 9 {
+	if !s.RoleReady() || s.Ack() != 2 || s.Role().SessionID != 9 {
 		t.Fatal("未延续 SID/Ack")
+	}
+	next.receiver.Disconnected(ErrDisconnected)
+	if s.RoleReady() {
+		t.Fatal("远端断开后仍报告角色在线")
 	}
 }
 
@@ -243,5 +256,50 @@ func TestRestoreRejectionClosesAttachment(t *testing.T) {
 			}
 
 		})
+	}
+}
+
+func TestLogoutConfirmationAndOfflineToken(t *testing.T) {
+	for _, offline := range []bool{false, true} {
+		s := New(Options{MaxPending: 4, Timeout: time.Second})
+		defer s.Close()
+		d := &fakeDialer{dialed: make(chan dialResult, 1)}
+		old := &fakeConn{sent: make(chan transport.Message, 3)}
+		attachTest(s, old)
+		s.current.ready = true
+		s.role = Role{RoleID: 1, SessionID: 2, RecoveryCredential: "original"}
+		link := dialResult{old, s.current}
+		if offline {
+			if err := s.Disconnect(); err != nil {
+				t.Fatal(err)
+			}
+		}
+		done := make(chan error, 1)
+		go func() { done <- s.Logout(context.Background(), d, "ws://gate") }()
+		if offline {
+			link = <-d.dialed
+		}
+		m := <-link.conn.sent
+		var body struct{ Token string }
+		if m.Route != 418 || json.Unmarshal(m.Data, &body) != nil || (offline && body.Token != "original") || (!offline && body.Token != "") {
+			t.Fatal(m)
+		}
+		link.receiver.Receive(transport.Message{Route: 419})
+		link.receiver.Disconnected(ErrDisconnected)
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
+		if link.conn.closes.Load() != 1 {
+			t.Fatal("未回收连接")
+		}
+		go func() { done <- s.Restore(context.Background(), d, "ws://gate") }()
+		retry := <-d.dialed
+		if m := <-retry.conn.sent; m.Route != 414 {
+			t.Fatal(m)
+		}
+		retry.receiver.Receive(transport.Message{Route: 421})
+		if err := <-done; !errors.Is(err, ErrSessionEnded) {
+			t.Fatal(err)
+		}
 	}
 }

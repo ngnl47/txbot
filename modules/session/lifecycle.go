@@ -23,7 +23,16 @@ type attachment struct {
 	closeErr  error
 }
 
-func (a *attachment) Disconnected(err error) { a.fail(err) }
+func (a *attachment) Disconnected(err error) {
+	s := a.session
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	// 本地关闭和协议拒绝先使接入失效，不能计为准备期间的传输断链。
+	if s.current == a && !s.closed && a.err == nil && s.observation != nil {
+		s.observation.TransportClosed = true
+	}
+	a.failLocked(errors.Join(ErrDisconnected, err))
+}
 func (a *attachment) fail(err error) {
 	s := a.session
 	s.mu.Lock()
@@ -36,6 +45,9 @@ func (a *attachment) failLocked(err error) {
 	}
 	a.err = err
 	a.ready = false
+	if s := a.session; s.current == a && s.observation != nil {
+		s.observation.Held = 0
+	}
 	close(a.done)
 	for seq, p := range a.session.pending {
 		if p.link == a {
@@ -53,6 +65,13 @@ func (a *attachment) close() error {
 }
 func (s *Session) Role() Role { s.mu.Lock(); defer s.mu.Unlock(); return s.role }
 
+// RoleReady 只报告本地当前接入是否可用。短断后保留的 SID 不代表角色仍在线。
+func (s *Session) RoleReady() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return !s.closed && s.current != nil && s.current.ready
+}
+
 func (s *Session) Connect(ctx context.Context, d transport.Dialer, url, ticket string) error {
 	s.lifecycle.Lock()
 	defer s.lifecycle.Unlock()
@@ -62,7 +81,7 @@ func (s *Session) Connect(ctx context.Context, d transport.Dialer, url, ticket s
 	if existing {
 		return errors.New("already connected; use Restore after disconnect")
 	}
-	return s.open(ctx, d, url, ticket, 0, false)
+	return s.open(ctx, d, url, ticket, false)
 }
 
 // Restore 仅恢复原 SID；拒绝时交给调用方决定新登录，不重投业务请求。
@@ -84,12 +103,42 @@ func (s *Session) Restore(ctx context.Context, d transport.Dialer, url string) e
 			return err
 		}
 	}
-	s.mu.Lock()
-	ack := s.ack
-	s.mu.Unlock()
-	return s.open(ctx, d, url, role.RecoveryCredential, ack, true)
+	return s.open(ctx, d, url, role.RecoveryCredential, true)
 }
-func (s *Session) open(ctx context.Context, d transport.Dialer, url, token string, ack uint64, restore bool) error {
+
+// Logout 在线时使用当前连接，离线时仅携原凭据登出。保留原身份供验证服务端撤销结果。
+func (s *Session) Logout(ctx context.Context, d transport.Dialer, url string) error {
+	s.lifecycle.Lock()
+	defer s.lifecycle.Unlock()
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	s.mu.Lock()
+	a, role := s.current, s.role
+	online := a != nil && a.err == nil && a.ready
+	if online {
+		// 登出期间停止接纳新的业务上行与自动 Ack。
+		a.ready = false
+	}
+	s.mu.Unlock()
+	if role.SessionID == 0 {
+		return errors.New("尚未进入角色会话")
+	}
+	body := map[string]string{}
+	if !online {
+		if err := s.disconnect(); err != nil {
+			return err
+		}
+		if err := s.dial(ctx, d, url); err != nil {
+			return err
+		}
+		body["token"] = role.RecoveryCredential
+	}
+	_, err := s.control(ctx, logoutRoute, loggedOutRoute, body)
+	return errors.Join(err, s.disconnect())
+}
+
+func (s *Session) dial(ctx context.Context, d transport.Dialer, url string) error {
 	s.send.Lock()
 	s.receive.Lock()
 	s.mu.Lock()
@@ -100,6 +149,9 @@ func (s *Session) open(ctx context.Context, d transport.Dialer, url, token strin
 		return ErrClosed
 	}
 	a := &attachment{session: s, done: make(chan struct{})}
+	if o := s.observation; o != nil {
+		*o = Observation{Generation: observationGeneration.Add(1), Paused: o.Paused}
+	}
 	s.current = a
 	s.mu.Unlock()
 	s.receive.Unlock()
@@ -122,9 +174,25 @@ func (s *Session) open(ctx context.Context, d transport.Dialer, url, token strin
 		}
 		return ErrClosed
 	}
+	return nil
+}
+
+func (s *Session) open(ctx context.Context, d transport.Dialer, url, token string, restore bool) error {
+	if err := s.dial(ctx, d, url); err != nil {
+		return err
+	}
+	a := s.current
 	route, want := accountOpen, accountReady
+	var ack uint64
 	if restore {
 		route, want = restoreRoute, roleReady
+		// dial 已等旧连接的消费退出，此时再取最后成功提交的 Ack。
+		s.mu.Lock()
+		ack = s.ack
+		if s.observation != nil {
+			s.observation.RestoreAck = ack
+		}
+		s.mu.Unlock()
 	}
 	value, err := s.control(ctx, route, want, map[string]any{"token": token, "ack": ack})
 	if err == nil && restore {
