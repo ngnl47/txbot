@@ -52,8 +52,11 @@ func Run(ctx context.Context, c player.Config, in io.ReadCloser, out io.WriteClo
 func run(parent context.Context, c player.Config, in io.ReadCloser, out io.WriteCloser, l limits) (err error) {
 	ctx, cancel := context.WithCancel(parent)
 	defer cancel()
+	r, err := app.NewRuntime(ctx, c)
+	if err != nil {
+		return errors.Join(err, in.Close(), out.Close())
+	}
 	o := newOutput(out, l)
-	r := app.NewRuntime(ctx, c)
 	s := &controller{runtime: r, out: o, limits: l, timeout: c.Timeout, ops: make(map[string]*operation), tails: make(map[string]chan struct{}), players: make(map[string]struct{}), tickets: make(map[string]heldTicket), fatal: make(chan error, 1)}
 	lines := make(chan inputLine, 1)
 	readDone := make(chan struct{})

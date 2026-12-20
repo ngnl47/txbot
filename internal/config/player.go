@@ -15,7 +15,7 @@ func PlayerFlags(f *flag.FlagSet, c *player.Config) {
 	f.StringVar(&c.RoleName, "role-name", "txbot", "无角色时创建的名称")
 	f.Int64Var(&c.ServerID, "server", 1001, "目标逻辑服务器")
 	f.DurationVar(&c.Timeout, "timeout", 10*time.Second, "每步请求及网络等待期限")
-	f.IntVar(&c.BufferBytes, "buffer-bytes", 1<<20, "与服务端一致的 Due 正文上限")
+	f.IntVar(&c.BufferBytes, "buffer-bytes", 1<<20, "与服务端一致的 客户端正文上限")
 	f.IntVar(&c.MaxPending, "max-pending", 8, "每会话最大未完成请求数")
 }
 

@@ -7,7 +7,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dobyte/due/v2/packet"
 	"github.com/ngnl47/txbot/gen/cmd"
 	"github.com/ngnl47/txbot/modules/transport"
 )
@@ -24,7 +23,7 @@ func (d *fakeDialer) Dial(_ context.Context, _ string, r transport.Receiver) (tr
 	return c, nil
 }
 func TestRestoreUsesLastAckAndRejectsOldCallbacks(t *testing.T) {
-	packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 	s := New(Options{MaxPending: 8, Timeout: time.Second})
 	defer s.Close()
 	d := &fakeDialer{dialed: make(chan dialResult, 2)}
@@ -92,7 +91,7 @@ func TestRestoreUsesLastAckAndRejectsOldCallbacks(t *testing.T) {
 }
 
 func TestLateResponseAfterRestoreDoesNotCompleteNewRequest(t *testing.T) {
-	packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 	s := New(Options{MaxPending: 8, Timeout: time.Second})
 	defer s.Close()
 	old := &fakeConn{sent: make(chan transport.Message, 32)}
@@ -147,7 +146,7 @@ func TestLateResponseAfterRestoreDoesNotCompleteNewRequest(t *testing.T) {
 }
 
 func TestFailedConsumptionIsReplayedAfterRestore(t *testing.T) {
-	packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 	attempts := 0
 	s := New(Options{MaxPending: 8, Timeout: time.Second, Consume: func(Event) error {
 		attempts++

@@ -2,14 +2,12 @@ package transport
 
 import (
 	"context"
-	"github.com/dobyte/due/crypto/rsa/v2"
-	"github.com/dobyte/due/network/kcp/v2"
-	"github.com/dobyte/due/v2/cluster/client"
 	"time"
+
+	"github.com/ngnl47/tx/client"
 )
 
-// NewKCP 复用原生安全握手；可信公钥来自配置，不能采信房间凭据中的任意公钥。
-// 与 New 共用进程级 Packer，由 Runtime 先配置一次；无明文回退。
-func NewKCP(ctx context.Context, publicKey string, timeout time.Duration) *Client {
-	return startClient(ctx, client.WithSessionSecurity(rsa.NewSigner(rsa.WithSignerPublicKey(publicKey))), client.WithClient(kcp.NewClient(kcp.WithClientDialTimeout(timeout), kcp.WithClientWriteTimeout(timeout), kcp.WithClientCloseTimeout(timeout), kcp.WithClientHeartbeatInterval(3*time.Second))))
+// NewKCP 只接受配置提供的受信任公钥，安全握手失败时不降级到明文。
+func NewKCP(ctx context.Context, publicKey string, bufferBytes int, timeout time.Duration) (*Client, error) {
+	return newClient(ctx, client.Options{Protocol: client.KCP, PublicKey: publicKey, BufferBytes: bufferBytes, Timeout: timeout, HeartbeatInterval: 3 * time.Second})
 }

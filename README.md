@@ -1,6 +1,6 @@
 # txbot
 
-txbot 使用 Due Client 驱动 txgame 的玩家协议。大厅走 WebSocket，战斗直连 Pvp node 的安全 KCP 端点。人工输入与外部脚本共用 [stdin/stdout 指令](#t2-b-stdinstdout-控制)及玩家操作 API。
+txbot 使用 tx/client 驱动 txgame 的玩家协议。大厅走 WebSocket，战斗直连 Pvp node 的安全 KCP 端点。人工输入与外部脚本共用 [stdin/stdout 指令](#t2-b-stdinstdout-控制)及玩家操作 API。
 
 ```text
 登录大厅 → 建房 / 加入 → 领取房间凭据 → KCP 接入
@@ -50,7 +50,10 @@ txclient 保留 TS 协议示例与 WS 调试能力，[Go/TS 互通测试](tests/
 ```go
 // txbot 内部编排示例；app 是进程装配层，外部 Go 调用者可直接使用 player.Login。
 func bagOnce(ctx context.Context, cfg player.Config) (err error) {
-    runtime := app.NewRuntime(ctx, cfg)
+    runtime, err := app.NewRuntime(ctx, cfg)
+    if err != nil {
+        return err
+    }
     defer func() { err = errors.Join(err, runtime.Close()) }()
 
     p, _, err := runtime.Login(ctx, "alice", player.LoginOptions{
@@ -72,9 +75,9 @@ func bagOnce(ctx context.Context, cfg player.Config) (err error) {
 - `player.Login` 借用 HTTP Client 和 Dialer，返回已就绪 `Client` 与登录步骤；失败自行关闭半成品并传回清理错误。txbench 直接复用它，单分片调度、直方图和客户端统计在 `internal/bench`，集群取证在 txe2e。
 - `Client.Call/Submit` 使用生成命令名及 Go 结构，复用原有有界在途、取消、顺序及不重投语义。`Submit` 返回成功只表示本地接纳；完成回调沿用 `session.Update`。大厅 Call/Submit 只处理请求/响应；战斗输入使用下节 BattleInput，发送成功不等于服务端接纳。
 - `Disconnect()` 只断开大厅 WebSocket。`Restore(ctx)` 使用原 Gate、原 SID 和最后 Ack，失败不自动新登录。两者都不改变独立的 KCP 连接。`Close()` 关闭该玩家的大厅与战斗会话，不发送业务 Logout，也不销毁共享客户端。通过 Runtime 管理时用 `Release` 一并移除句柄。
-- 单次调用的 context 只约束本次接入，不控制登录成功后的玩家存活。Runtime 父 context 取消或 `Close` 会拒绝新接入，并取消进行中的查服、取票和登录。取消后不公布迟到的成功结果。所有者仍须调用 `Close`，等待玩家登录、会话和独立 HTTP 请求实际退出后，再由 Runtime 关闭 Due Client 及 HTTP 空闲连接。
+- 单次调用的 context 只约束本次接入，不控制登录成功后的玩家存活。Runtime 父 context 取消或 `Close` 会拒绝新接入，并取消进行中的查服、取票和登录。取消后不公布迟到的成功结果。所有者仍须调用 `Close`，等待玩家登录、会话和独立 HTTP 请求实际退出后，再由 Runtime 关闭 tx/client 及 HTTP 空闲连接。
 - `Consume` 必须短时同步消费，返回成功后 session 才推进 Ack；不要在其中同步发送、恢复或关闭。`Submit` 回调可并发，必须短时且非阻塞。`Role()` 包含恢复凭据，不能直接写入日志或未来控制输出。
-- 同一 SID 的业务下行从 1 连续编号。只消费 `Sequence == Ack + 1` 的消息，已消费的重复帧直接跳过。跳号或消费失败会使当前接入失效，保留最后连续 Ack，调用方可用 `Restore(ctx)` 恢复原 SID。连续消费多条后允许一次累计确认。此规则不约束 Due 请求序号 `RequestSeq` 或 KCP 战斗帧号。
+- 同一 SID 的业务下行从 1 连续编号。只消费 `Sequence == Ack + 1` 的消息，已消费的重复帧直接跳过。跳号或消费失败会使当前接入失效，保留最后连续 Ack，调用方可用 `Restore(ctx)` 恢复原 SID。连续消费多条后允许一次累计确认。此规则不约束 传输层请求序号 `RequestSeq` 或 KCP 战斗帧号。
 
 本批全包测试、定向 race 和正式本地大厅/回放/重启用例的结果及构建摘要见 [T2-A 验收](docs/acceptance/t2a-20261203.md)。没有修改 session 收发状态机、BON、tx 或 Due 运行实现；不继承旧云测吞吐结论。
 
@@ -159,7 +162,7 @@ if err := p.FlushAck(); err != nil { return err }
 
 | 观察量 | 可证明的事实 |
 | --- | --- |
-| `Frames`、`Bytes` | 本代实际捕获的业务帧及总字节，含重复帧。Raw 为 417 正文，前 8 字节为 SID 序号，余下为 Due 原帧，末尾 PayloadBytes 字节是原始 BON。用 Sequence、CommandHash 和原始字节核对回放。 |
+| `Frames`、`Bytes` | 本代实际捕获的业务帧及总字节，含重复帧。Raw 为 417 正文，前 8 字节为 SID 序号，余下为客户端协议原帧，末尾 PayloadBytes 字节是原始 BON。用 Sequence、CommandHash 和原始字节核对回放。 |
 | `Held`、`Consumed`、`Ack` | 暂停待处理条数、本代成功消费条数和跨代累计确认位置。暂停期间关联响应也延后处理，原请求期限继续生效。 |
 | `AckSends`、`LastSentAck` | 本代自动及显式 416 本地发送成功次数、最近一次成功发送的值。发送失败不计入，不能据此认定 Gate 已清空。 |
 | `RestoreAttempts`、`RestoreAck`、`UpAttempts` | 本代恢复发送尝试数、恢复使用的 Ack 和业务上行发送尝试数。核对握手时同时检查尝试数，零值本身不能证明已发送。 |
@@ -172,7 +175,7 @@ if err := p.FlushAck(); err != nil { return err }
 
 ## T2-B stdin/stdout 控制
 
-在 macOS/Linux 启动普通客户端；无需启动时提供账号，每条登录指令独立提供凭据或引用进程内票据。Due 已使用 `--mode` 表示 debug/test/release 等运行环境，txbot 使用不同的 `--run-mode`。
+在 macOS/Linux 启动普通客户端；无需启动时提供账号，每条登录指令独立提供凭据或引用进程内票据。使用 `--run-mode` 选择运行方式。
 
 ```sh
 go run ./cmd/txbot --run-mode stdio --login http://127.0.0.1:9102 2>txbot-control.log
@@ -205,7 +208,7 @@ go run ./cmd/txbot --run-mode stdio --login http://127.0.0.1:9102 2>txbot-contro
 
 `player.call` 当前开放 Bag_Get/Bag_Claim、Rank_GetServerRank、System_GetDataBundleVer、Role_AdvanceLevel、System_Ping、System_SubscribeNotify、System_PublishNotify、System_StorageProbe、FightRoom_Create/List/Join/Current/Enter/Leave/StartFight。直接使用生成结构，不通过 JSON→BON 中转构造类型。单向 FightRoom_Act/PVP_Act 通过 `player.send` 发送；不提供 `room.create` 等大厅命令别名；`battle.enter` 首次接入时内部调用 `FightRoom_Access` 取票，同一玩家对象的 `battle.resume` 使用缓存的房间票直连原 Pvp node。
 
-输出为 JSON Lines：`result` 按 id 关联；`event` 带 player、name、sequence 和生成协议 data，只输出主动通知，正常请求响应由 result 返回。不同玩家允许交错；同一玩家按输入顺序发起操作，submit 入队后可与后续操作交错完成。排队时间计入 `--timeout`。命令 id 仅在未完成期间占用；它不代替 Due Seq、SID Ack 或幂等键。
+输出为 JSON Lines：`result` 按 id 关联；`event` 带 player、name、sequence 和生成协议 data，只输出主动通知，正常请求响应由 result 返回。不同玩家允许交错；同一玩家按输入顺序发起操作，submit 入队后可与后续操作交错完成。排队时间计入 `--timeout`。命令 id 仅在未完成期间占用；它不代替 帧头 Seq、SID Ack 或幂等键。
 
 | 固定资源边界 | 当前值与处理 |
 | --- | --- |
@@ -217,9 +220,9 @@ go run ./cmd/txbot --run-mode stdio --login http://127.0.0.1:9102 2>txbot-contro
 
 事件成功进入有界输出队列才算 txbot 消费，session 随后推进 Ack。请求响应则沿用 session 解码、消费和完成请求的流程，控制层随后输出 result，不与 stdout 写出形成原子确认。队列接纳或 stdout 写出均不等于外部脚本已处理；本模式不提供脚本级 Ack、持久化或脚本崩溃恢复保证。输出失败将终止进程并清理资源，不能依赖重启脚本找回已经确认的通知。
 
-EOF 与 exit 均取消未完成指令，**不要一次性写入全部命令后立即关闭 stdin 并期待它们执行完毕**。保持管道打开，按结果推进；需要持续收通知时也保持 stdin 打开。业务失败以失败结果返回，可继续操作；输入/输出故障、信号取消或关闭失败使进程非零退出。日志与 Due 启动信息进入 stderr；标准管道由入口接入 Go poller，关闭会唤醒阻塞读写。
+EOF 与 exit 均取消未完成指令，**不要一次性写入全部命令后立即关闭 stdin 并期待它们执行完毕**。保持管道打开，按结果推进；需要持续收通知时也保持 stdin 打开。业务失败以失败结果返回，可继续操作；输入/输出故障、信号取消或关闭失败使进程非零退出。日志进入 stderr；标准管道由入口接入 Go poller，关闭会唤醒阻塞读写。
 
-分层：`internal/control/command.go` 只做 JSON 与玩家 API 转换，`stdio.go` 管有界并发、取消和关闭，`output.go` 管单一写出方；`cmd/txbot/stdio.go` 仅处理 Unix 标准文件描述符。控制协议不进入 modules、tx、Due 或 txbench。
+分层：`internal/control/command.go` 只做 JSON 与玩家 API 转换，`stdio.go` 管有界并发、取消和关闭，`output.go` 管单一写出方；`cmd/txbot/stdio.go` 仅处理 Unix 标准文件描述符。控制协议不进入 modules、tx 或 txbench。
 
 普通制品的双玩家控制用例检查连续指令、事件关联、离线回放与 EOF 退出。见 [txe2e 用例](../txe2e/tests/test_lobby_control.py) 和[制品运行命令](../txe2e/README.md#e3-普通制品端到端验收)。
 
@@ -307,17 +310,17 @@ node --import ../txclient/node_modules/tsx/dist/loader.mjs tests/protocol-cross.
 go run ./cmd/txbot --login http://127.0.0.1:9102 --credential debug:alice --server 1001
 ```
 
-默认每步 10 秒、每会话最多 8 个未完成请求；`--buffer-bytes` 默认 1 MiB，必须与服务端 Due 正文上限一致。CLI 仅有限步骤，不接受连接数、发流速率或持续时长。使用凭证只输出结果，不将票据与恢复凭据写入报告。
+默认每步 10 秒、每会话最多 8 个未完成请求；`--buffer-bytes` 默认 1 MiB，必须与服务端正文上限一致。CLI 仅有限步骤，不接受连接数、发流速率或持续时长。使用凭证只输出结果，不将票据与恢复凭据写入报告。
 
 结构：`cmd/txbot` 管普通机器人入口，`cmd/txbench` 管独立压测进程；`internal/app` 持有常驻资源并装配普通场景，`internal/bench` 装配压测计划与统计，`internal/config` 管普通场景及共享接入参数，`internal/report` 只保留通用流程结果；`modules/player` 提供持续可用的玩家操作 API，`modules/login`、`transport`、`session` 分离登录协议、物理连接、逻辑会话；`scenarios/lobby` 只编排业务步骤。包之间不导入 txgame-server。环境启停与跨进程断言由 txe2e 编排。
 
 流程：HTTP Login → AccountReady → 必要时 CreateRole → RoleLogin/Ready → Bag/Rank → 订阅与发布通知 → Ping/Pong → 发送累计 Ack → 关闭连接。该通知通过普通包业务入口发布，不依赖 txbench；它验证 Notify 在 Pong 之前被消费，不等同于自动产生 20/50 负载。
 
-Due 原生回调中的字节仅借用到回调返回；session 当场 BON 解码，控制结果复制后交给等待方。`Consume` 是短时同步消费回调，不得在其中调用发送、关闭或恢复方法；需要中止时返回错误。成功才推进累计 Ack。每会话等待有界，没有跨会话发送锁；超时、取消和发送失败均不重投，超时后的业务结果可能未知。Due 原生 Dial/Send 没有逐调用 context 入口，正在执行的网络等待由配置的原生超时约束，不能承诺取消后立刻中断 I/O。
+tx/client 回调中的字节仅借用到回调返回。session 当场 BON 解码，控制结果复制后交给等待方。`Consume` 是短时同步消费回调，不得在其中调用发送、关闭或恢复方法；需要中止时返回错误。成功才推进累计 Ack。每会话等待有界，没有跨会话发送锁；超时、取消和发送失败均不重投，超时后的业务结果可能未知。`Dial` 接受本次接入的 context，`Send` 的排队等待受写超时约束。取消不保证立即中断正在执行的 I/O。
 
 `Close` 关闭物理连接并结束待处理请求，不发送业务 Logout，不宣称 SID 已销毁。SID、恢复凭据和消费序号由 session 持有；T1-B 已接入原 SID 重连与接入代次隔离，Gate 重启后新登录见[系统验收入口](#gate-重启后重新登录)。`Ack sent` 只表示本地发送接纳，不能证明远端邮箱已裁剪归零。
 
-输出包含 Due 启动日志和最终单行 JSON；`status=failed` 同时非零退出。txe2e 将制品清单、观察结果及环境退出记录写入指定运行目录。功能成功不能当作万连容量或延迟证据。
+输出最终单行 JSON。`status=failed` 同时非零退出。txe2e 将制品清单、观察结果及环境退出记录写入指定运行目录。功能成功不能当作万连容量或延迟证据。
 
 有限链路证据见[T1-A 验收](docs/acceptance/t1a-20261130.md)；累计追赶的[20 会话本地冒烟](docs/acceptance/catchup-smoke-20261201.md)与[同总会话数双进程验证](docs/acceptance/catchup-sharded-smoke-20261201.md)保留各自构建边界。跨机结果另见[云端压测报告](docs/acceptance/cloud-final-report-20261202.md)，不将本地回归替代云端实测，不自动恢复压测；KCP 功能结果以 T2 证据为准。
 
@@ -345,7 +348,7 @@ T1-B 的[证据与边界](docs/acceptance/t1b-20261130.md)区分正式三进程�
 
 ## T3 大厅发生器与跨机编排
 
-txbench 复用 Due Client、玩家 API 和 session 的 SID/Ack。txbot 工程负责单分片发流、客户端统计与离线汇总。[txe2e 入口](../txe2e/bench/README.md)统一负责制品组合、目标选择、远端监管和全轮取证。普通玩家程序和发生器通过同一个交付脚本各自构建。
+txbench 复用 tx/client、玩家 API 和 session 的 SID/Ack。txbot 工程负责单分片发流、客户端统计与离线汇总。[txe2e 入口](../txe2e/bench/README.md)统一负责制品组合、目标选择、远端监管和全轮取证。普通玩家程序和发生器通过同一个交付脚本各自构建。
 
 ```sh
 tools/package-player.sh /path/to/txbot
@@ -353,7 +356,7 @@ tools/package-player.sh --bench /path/to/txbench
 ```
 
 
-万连 20/50、180 秒对应完整计划上行 3600 万、下行 9000 万；完整计划用于供给率；已发请求完成率独立使用实际调用 Due Push 的请求数，不能使用成功返回数作分母。T3-C 已确认 20 Pong＋30 ProbeNotify、固定统计截止与 P99 起点。阶段容量结果见[云端压测报告](docs/acceptance/cloud-final-report-20261202.md)，职责与批次详见[主线 T3 分批计划](../tx/docs/client-protocol-txbot-plan.md#t3-大厅发生器实施计划2026-12-01-修订)。
+万连 20/50、180 秒对应完整计划上行 3600 万、下行 9000 万；完整计划用于供给率；已发请求完成率独立使用实际调用 Send 的请求数，不能使用成功返回数作分母。T3-C 已确认 20 Pong＋30 ProbeNotify、固定统计截止与 P99 起点。阶段容量结果见[云端压测报告](docs/acceptance/cloud-final-report-20261202.md)，职责与批次详见[主线 T3 分批计划](../tx/docs/client-protocol-txbot-plan.md#t3-大厅发生器实施计划2026-12-01-修订)。
 
 `internal/bench/load` 管理计划、会话游标和累计追赶，`internal/bench/report` 管理分片账本；发流复用 session。计划计算可用传入时间离线验证，160 条虚拟样本的原始结果见 [T3-A 离线验收](docs/acceptance/t3a-20261201.md)，当前网络发流与统计口径以下文双指标契约为准。
 
@@ -363,7 +366,7 @@ tools/package-player.sh --bench /path/to/txbench
 err := s.Submit(ctx, "Bag_Get", &cmd.Bag_Get{}, func(e session.Update) {
     switch e.Phase {
     case session.SendReturned:
-        // 本地 Due Push 返回，不能解释为远端接纳。
+        // 本地 Send 返回，不能解释为远端接纳。
     case session.Completed:
         // 唯一请求终态；检查 e.Err、e.Value 和 e.Attempted。
     }
@@ -386,12 +389,12 @@ go run ./cmd/txbench run --login http://127.0.0.1:9102 \
 
 服务端必须使用 `-tags txbench` 和 `TXBENCH_PING_EXTRA_DOWN_COUNT=alternate`；该标签启用应用侧诊断场景，不在 tx 库安装存储 I/O 计时钩子或提供专属统计查询。普通包无法通过该场景的预热断言。`scenarios/traffic` 校验探针，`internal/bench/load` 推进计划，`internal/bench/report` 记录完整分母与 HdrHistogram 延迟，`internal/bench` 装配 Ready 屏障、预热和关闭。没有额外 socket 循环或无限请求历史。
 
-统计收尾固定最多 10 秒；请求默认超时 10 秒。结果另列窗口／收尾完成、未发原因、下行组成、Gate 分布、延迟及关闭耗时。Due 资源关闭仍有原生排空等待，故障时不能把统计截止当作进程退出保证。见 [T3-C 实测及剩余边界](docs/acceptance/t3c-20261201.md)。
+统计收尾固定最多 10 秒；请求默认超时 10 秒。结果另列窗口／收尾完成、未发原因、下行组成、Gate 分布、延迟及关闭耗时。客户端关闭需等待发送排空和回调结束，故障时不能把统计截止当作进程退出保证。见 [T3-C 实测及剩余边界](docs/acceptance/t3c-20261201.md)。
 
 
 ### 独立进程与依赖边界
 
-旁路压测是 txbot 的一种职责，`txbench` 是本工程的独立命令，不是新工程，也不注册后端 Due Node。通过运行清单划分全局账号范围，等待各分片 Ready 后使用统一窗口；由 [txe2e](../txe2e/bench/README.md) 管理进程和资源。
+旁路压测是 txbot 的一种职责，`txbench` 是本工程的独立命令，不是新工程，也不注册后端 Node。通过运行清单划分全局账号范围，等待各分片 Ready 后使用统一窗口；由 [txe2e](../txe2e/bench/README.md) 管理进程和资源。
 
 ```text
 cmd/txbot   → internal/app   → modules/player → login/session/transport
@@ -456,7 +459,7 @@ D2-C 同步生成了 `PVP_Input`、`PVP_Frames` 及嵌套纯 DTO，并扩展 Go/
 
 ## D3 战斗玩家操作
 
-只由 Pvp node 监听 KCP；客户端复用 Due 原生安全握手及主动心跳，不回退明文。通过 `--battle-config /path/to/battle.yml` 载入可信公钥：
+只由 Pvp node 监听 KCP；客户端复用 tx/client 安全握手及主动心跳，不回退明文。通过 `--battle-config /path/to/battle.yml` 载入可信公钥：
 
 ```yaml
 publicKey: |
@@ -533,7 +536,7 @@ go run ./cmd/txbot --scenario battle --credential debug:alice --battle-config /p
 
 D3-A 原构建入口实测见 [D3-A 证据](../tx/docs/acceptance/t2-d3a-battle-20261203.md)。
 
-Due 原生安全握手当前在 Dial 内部最多另等5秒；操作取消不等于底层握手已结束，返回后会关闭迟到的新连接。`--timeout` 不承诺立即中断这段原生握手；不为此修改 Due fork。
+`Dial` 在本次接入的 context 内等待安全握手，握手最多再等 5 秒。失败时先关闭本次物理连接，再返回错误。
 
 
 ## D3-B 有界帧消费与恢复

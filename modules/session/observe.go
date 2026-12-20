@@ -19,7 +19,7 @@ var ErrObservationCursor = errors.New("观测游标无效或已换代")
 var ErrObservationDisabled = errors.New("玩家未开启协议观测")
 var ErrObservationFull = errors.New("玩家协议观测达到上限")
 
-// ObservedFrame.Raw 保存 417 的完整正文（8 字节 SID 序号和原始 Due 帧），末尾为 BON。
+// ObservedFrame.Raw 保存 417 的完整正文（8 字节 SID 序号和原始业务帧），末尾为 BON。
 type ObservedFrame struct {
 	Sequence     uint64
 	RequestSeq   int32

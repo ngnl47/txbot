@@ -12,12 +12,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dobyte/due/v2/packet"
 	"github.com/gorilla/websocket"
+	"github.com/ngnl47/tx/protocol"
 	"github.com/ngnl47/txbot/gen/cmd"
 )
 
-// 单个回环端点只模拟公开协议，验证 stdio 经 Due Client 的操作及原帧交付。
+// 单个回环端点只模拟公开协议，验证 stdio 经 tx Client 的操作及原帧交付。
 func TestPlayerStdioAccountAndFrames(t *testing.T) {
 	var endpoint string
 	original := make(chan []byte, 1)
@@ -44,29 +44,26 @@ func TestPlayerStdioAccountAndFrames(t *testing.T) {
 		}
 		defer ws.Close()
 		write := func(route int32, data []byte) error {
-			out, e := packet.PackMessage(route, 0, data)
+			out, e := protocol.PackMessage(route, 0, data)
 			if e != nil {
 				return e
 			}
-			defer out.Release()
-			return ws.WriteMessage(websocket.BinaryMessage, out.Bytes())
+
+			return ws.WriteMessage(websocket.BinaryMessage, out)
 		}
 		for {
 			_, raw, e := ws.ReadMessage()
 			if e != nil {
 				return
 			}
-			_, _, buf, e := packet.Read(bytes.NewReader(raw))
+
+			route, seq, body, e := protocol.ExtractMessage(raw)
 			if e != nil {
+
 				return
 			}
-			route, seq, body, e := packet.UnpackMessage(buf)
-			if e != nil {
-				buf.Release()
-				return
-			}
-			data := bytes.Clone(body.Bytes())
-			buf.Release()
+			data := bytes.Clone(body)
+
 			switch route {
 			case 410:
 				if !bytes.Contains(data, []byte("private-ticket")) {
@@ -94,9 +91,9 @@ func TestPlayerStdioAccountAndFrames(t *testing.T) {
 				e = write(419, nil)
 			case cmd.CmdDescriptors["System_Ping"].RouteID:
 				b, _ := cmd.EncodeBONCommand("System_Pong", &cmd.System_Pong{ProbeID: 9})
-				f, _ := packet.PackMessage(route, seq, b)
-				e = write(417, append(binary.BigEndian.AppendUint64(nil, 4), f.Bytes()...))
-				f.Release()
+				f, _ := protocol.PackMessage(route, seq, b)
+				e = write(417, append(binary.BigEndian.AppendUint64(nil, 4), f...))
+
 			case cmd.CmdDescriptors["PVP_Act"].RouteID:
 				for i, msg := range []struct {
 					name string
@@ -117,14 +114,14 @@ func TestPlayerStdioAccountAndFrames(t *testing.T) {
 					if name == "FightRoom_AccessResp" {
 						route = cmd.CmdDescriptors["FightRoom_Access"].RouteID
 					}
-					frame, err := packet.PackMessage(route, seq, b)
+					frame, err := protocol.PackMessage(route, seq, b)
 					if err != nil {
 						t.Error(err)
 						return
 					}
 					down := binary.BigEndian.AppendUint64(nil, uint64(i+1))
-					down = append(down, frame.Bytes()...)
-					frame.Release()
+					down = append(down, frame...)
+
 					if i == 0 {
 						original <- down
 					}

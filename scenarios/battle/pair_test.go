@@ -15,7 +15,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/dobyte/due/v2/packet"
+	"github.com/ngnl47/tx/protocol"
 	"github.com/ngnl47/tx/protocol/bon"
 	"github.com/ngnl47/txbot/gen/cmd"
 	"github.com/ngnl47/txbot/gen/data"
@@ -236,16 +236,16 @@ func (l *pairLink) Send(m transport.Message) error {
 	}
 	reply := transport.Message{Route: m.Route, Seq: m.Seq, Data: raw}
 	if l.lobby {
-		f, err := packet.PackMessage(m.Route, m.Seq, raw)
+		f, err := protocol.PackMessage(m.Route, m.Seq, raw)
 		if err != nil {
 			w.mu.Unlock()
 			return err
 		}
 		l.down++
-		buf := make([]byte, 8+f.Len())
+		buf := make([]byte, 8+len(f))
 		binary.BigEndian.PutUint64(buf, l.down)
-		copy(buf[8:], f.Bytes())
-		f.Release()
+		copy(buf[8:], f)
+
 		reply = transport.Message{Route: 417, Data: buf}
 	}
 	w.mu.Unlock()
@@ -296,7 +296,7 @@ func (w *pairWire) tick() {
 func TestBattleSurvivesLobbyDisconnectAndLogout(t *testing.T) {
 	for _, op := range []string{"disconnect", "logout"} {
 		t.Run(op, func(t *testing.T) {
-			packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 			ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
 			defer cancel()
 			w := &pairWire{state: cmd.FightRoom_State{RoomId: 7, Stage: "fighting"}, epoch: time.Now(), pending: make(map[int32][]cmd.PVP_FrameInput)}
@@ -345,7 +345,7 @@ func TestPairUsesPlayerCoreForBothTeamsResumeColdRecoveryAndLeave(t *testing.T) 
 	for _, team := range []data.EnumPvpTeam{data.EnumPvpTeam_Red, data.EnumPvpTeam_Blue} {
 		t.Run(fmt.Sprint(team), func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
-				packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 				ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 				defer cancel()
 				w := &pairWire{pending: make(map[int32][]cmd.PVP_FrameInput), lastCommand: make(map[int64]int32), batchPeer: team == data.EnumPvpTeam_Red}
@@ -385,7 +385,7 @@ func TestPairUsesPlayerCoreForBothTeamsResumeColdRecoveryAndLeave(t *testing.T) 
 }
 func TestPairRejectsDifferentFramePayloadBeforeGuestConfirmation(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 		ctx, cancel := context.WithTimeout(t.Context(), time.Second)
 		defer cancel()
 		w := &pairWire{pending: make(map[int32][]cmd.PVP_FrameInput), lastCommand: make(map[int64]int32), corrupt: true}
@@ -421,7 +421,7 @@ func TestPairReviewBoundaries(t *testing.T) {
 	for _, kind := range []string{"timeline", "extra_input", "frozen"} {
 		t.Run(kind, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
-				packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 				ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 				defer cancel()
 				w := &pairWire{pending: make(map[int32][]cmd.PVP_FrameInput), lastCommand: make(map[int64]int32), badTimeline: kind == "timeline", extraInput: kind == "extra_input", freeze: kind == "frozen"}
@@ -485,7 +485,7 @@ func TestPairReviewBoundaries(t *testing.T) {
 // 列表是低频发布的发现快照；等待可见性只重新读取，不重发创建或加入。
 func TestFindRoomWaitsForPublishedSnapshotAndHonorsCancellation(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 		w := &pairWire{listEmpty: 2, state: cmd.FightRoom_State{RoomId: 7}}
 		p := w.login(t, t.Context(), 47)
 		if err := findRoom(t.Context(), p, 1001, 7); err != nil {

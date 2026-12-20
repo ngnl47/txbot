@@ -1,7 +1,6 @@
 package session
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"net/http"
@@ -12,17 +11,20 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dobyte/due/v2/packet"
 	"github.com/gorilla/websocket"
+	"github.com/ngnl47/tx/protocol"
 	"github.com/ngnl47/txbot/gen/cmd"
 	"github.com/ngnl47/txbot/modules/transport"
 )
 
-// 使用真实 Due WS 接收远端断链；区别于客户端主动 Disconnect 的正常关闭。
+// 使用真实 WS 接收远端断链；区别于客户端主动 Disconnect 的正常关闭。
 func TestRemoteSocketLossRestoresOriginalSession(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
-	client := transport.New(ctx, 1<<20, time.Second)
+	client, err := transport.New(ctx, 1<<20, time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer client.Close()
 	var connections atomic.Int32
 	var handlers sync.WaitGroup
@@ -37,29 +39,26 @@ func TestRemoteSocketLossRestoresOriginalSession(t *testing.T) {
 		defer ws.Close()
 		number := connections.Add(1)
 		send := func(route, seq int32, body []byte) error {
-			buf, err := packet.PackMessage(route, seq, body)
+			buf, err := protocol.PackMessage(route, seq, body)
 			if err != nil {
 				return err
 			}
-			defer buf.Release()
-			return ws.WriteMessage(websocket.BinaryMessage, buf.Bytes())
+
+			return ws.WriteMessage(websocket.BinaryMessage, buf)
 		}
 		for {
 			_, raw, err := ws.ReadMessage()
 			if err != nil {
 				return
 			}
-			_, _, buf, err := packet.Read(bytes.NewReader(raw))
+
+			route, seq, payload, err := protocol.ExtractMessage(raw)
 			if err != nil {
+
 				return
 			}
-			route, seq, payload, err := packet.UnpackMessage(buf)
-			if err != nil {
-				buf.Release()
-				return
-			}
-			body := append([]byte(nil), payload.Bytes()...)
-			buf.Release()
+			body := append([]byte(nil), payload...)
+
 			switch route {
 			case accountOpen:
 				err = send(accountReady, seq, nil)

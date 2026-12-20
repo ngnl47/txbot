@@ -25,6 +25,8 @@ func TestStdioHelperProcess(t *testing.T) {
 		}
 	}
 	main()
+	// 模拟持有原 stdout 的依赖在退出时输出，验证文件描述符仍指向 stderr。
+	_, _ = io.WriteString(os.Stdout, "stdout-redirection-check\n")
 	os.Exit(0)
 }
 func helper(t *testing.T) (*exec.Cmd, io.WriteCloser, io.ReadCloser, *bytes.Buffer) {
@@ -74,8 +76,8 @@ func TestStdioExitWithOpenInputAndCleanStdout(t *testing.T) {
 	if err = json.Unmarshal(raw, &r); err != nil || r.Type != "result" || r.ID != "end" || !r.OK {
 		t.Fatalf("stdout 混入日志或退出失败：%s %v", raw, err)
 	}
-	if !strings.Contains(log.String(), "Client") {
-		t.Fatal("Due 启动信息未进入 stderr")
+	if !strings.Contains(log.String(), "stdout-redirection-check") {
+		t.Fatal("依赖输出未重定向至 stderr")
 	}
 }
 func TestStdioSignalBrokenPipeAndSlowReader(t *testing.T) {

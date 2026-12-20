@@ -1,7 +1,6 @@
 package app
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"io"
@@ -13,14 +12,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dobyte/due/v2/packet"
 	"github.com/gorilla/websocket"
+	"github.com/ngnl47/tx/protocol"
 	"github.com/ngnl47/txbot/gen/cmd"
 	"github.com/ngnl47/txbot/modules/player"
 	"github.com/ngnl47/txbot/modules/session"
 )
 
-// 只应答接入控制帧，验证真实 Due Client 的资源所有权，不替代业务正式入口验收。
+// 只应答接入控制帧，验证真实 tx Client 的资源所有权，不替代业务正式入口验收。
 func TestRuntimePlayersShareNetworkButCloseIndependently(t *testing.T) {
 	var opened, closed atomic.Int32
 	var handlers sync.WaitGroup
@@ -46,13 +45,10 @@ func TestRuntimePlayersShareNetworkButCloseIndependently(t *testing.T) {
 			if err != nil {
 				return
 			}
-			_, _, buf, err := packet.Read(bytes.NewReader(raw))
+
+			route, seq, payload, err := protocol.ExtractMessage(raw)
 			if err != nil {
-				return
-			}
-			route, seq, payload, err := packet.UnpackMessage(buf)
-			if err != nil {
-				buf.Release()
+
 				return
 			}
 			var body []byte
@@ -62,28 +58,28 @@ func TestRuntimePlayersShareNetworkButCloseIndependently(t *testing.T) {
 			case 418:
 				route = 419
 			case cmd.CmdDescriptors["PVP_Act"].RouteID:
-				buf.Release()
+
 				actions <- seq
 				continue
 			case 412:
 				var q struct{ RoleID int64 }
-				err = json.Unmarshal(payload.Bytes(), &q)
+				err = json.Unmarshal(payload, &q)
 				body, _ = json.Marshal(session.Role{RoleID: q.RoleID, SessionID: q.RoleID + 100, RecoveryCredential: "recover"})
 				route = 415
 			default:
-				buf.Release()
+
 				continue // 业务请求保持在途，用于验证关闭解除等待。
 			}
-			buf.Release()
+
 			if err != nil {
 				return
 			}
-			out, err := packet.PackMessage(route, seq, body)
+			out, err := protocol.PackMessage(route, seq, body)
 			if err != nil {
 				return
 			}
-			err = ws.WriteMessage(websocket.BinaryMessage, out.Bytes())
-			out.Release()
+			err = ws.WriteMessage(websocket.BinaryMessage, out)
+
 			if err != nil {
 				return
 			}
@@ -91,7 +87,10 @@ func TestRuntimePlayersShareNetworkButCloseIndependently(t *testing.T) {
 	}))
 	endpoint = "ws" + strings.TrimPrefix(server.URL, "http")
 	defer func() { server.Close(); handlers.Wait() }()
-	r := NewRuntime(context.Background(), player.Config{LoginURL: server.URL, Timeout: time.Second, BufferBytes: 1 << 20, MaxPending: 8})
+	r, err := NewRuntime(context.Background(), player.Config{LoginURL: server.URL, Timeout: time.Second, BufferBytes: 1 << 20, MaxPending: 8})
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer r.Close()
 	loginCtx, cancel := context.WithCancel(context.Background())
 	p, _, err := r.Login(loginCtx, "p1", player.LoginOptions{Credential: "alice", RoleID: 47})
@@ -137,7 +136,7 @@ func TestRuntimePlayersShareNetworkButCloseIndependently(t *testing.T) {
 	select {
 	case got := <-actions:
 		if got != seq || got <= 0 {
-			t.Fatal("Due Client 请求序号不符", got, seq)
+			t.Fatal("tx Client 请求序号不符", got, seq)
 		}
 	case <-time.After(time.Second):
 		t.Fatal("回环服务未收到另一玩家的单向操作")

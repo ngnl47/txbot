@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dobyte/due/v2/packet"
+	"github.com/ngnl47/tx/protocol"
 	"github.com/ngnl47/txbot/gen/cmd"
 	"github.com/ngnl47/txbot/modules/transport"
 )
@@ -18,18 +18,18 @@ func envelope(t *testing.T, seq uint64, route, request int32, name string, value
 	if err != nil {
 		t.Fatal(err)
 	}
-	frame, err := packet.PackMessage(route, request, b)
+	frame, err := protocol.PackMessage(route, request, b)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer frame.Release()
-	out := make([]byte, 8+frame.Len())
+
+	out := make([]byte, 8+len(frame))
 	binary.BigEndian.PutUint64(out, seq)
-	copy(out[8:], frame.Bytes())
+	copy(out[8:], frame)
 	return out
 }
 func TestResponseCorrelationAndConsumedAck(t *testing.T) {
-	packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 	count := 0
 	s := New(Options{MaxPending: 8, Timeout: time.Second, Consume: func(Event) error { count++; return nil }})
 	c := &fakeConn{sent: make(chan transport.Message, 16)}
@@ -62,7 +62,7 @@ func TestResponseCorrelationAndConsumedAck(t *testing.T) {
 }
 
 func TestDownlinkGapRejectsCorrelatedResponse(t *testing.T) {
-	packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 	s := New(Options{Timeout: time.Second, MaxPending: 1, Consume: func(Event) error {
 		t.Fatal("跳号响应不应交给业务")
 		return nil
@@ -85,7 +85,7 @@ func TestDownlinkGapRejectsCorrelatedResponse(t *testing.T) {
 
 // 单向请求在本地发送返回后释放在途槽。错误携带原请求序号，不能结束其后的查询。
 func TestSendOneWayAndIndependentEvents(t *testing.T) {
-	packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 	var events []Event
 	s := New(Options{Timeout: time.Second, MaxPending: 1, Consume: func(e Event) error {
 		events = append(events, e)
@@ -158,7 +158,7 @@ func TestSendOneWayAndIndependentEvents(t *testing.T) {
 }
 
 func TestOneWayErrorBeforeSendReturns(t *testing.T) {
-	packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 	var event Event
 	s := New(Options{Timeout: time.Second, MaxPending: 1, Consume: func(e Event) error { event = e; return nil }})
 	c := &blockedSend{entered: make(chan transport.Message, 4), release: make(chan struct{})}

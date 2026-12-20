@@ -9,7 +9,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dobyte/due/v2/packet"
 	"github.com/ngnl47/txbot/gen/cmd"
 	"github.com/ngnl47/txbot/modules/transport"
 )
@@ -33,7 +32,7 @@ func restoreObserved(t *testing.T, s *Session, ack uint64) transport.Receiver {
 }
 
 func TestObservedPauseRestoreAndAck(t *testing.T) {
-	packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 	var consumed []string
 	s := New(Options{Observe: true, Timeout: time.Second, MaxPending: 4, Consume: func(e Event) error {
 		consumed = append(consumed, e.Value.(*cmd.GlobalNotify).Content)
@@ -102,7 +101,7 @@ func TestObservedPauseRestoreAndAck(t *testing.T) {
 }
 
 func TestPausedGapRestoresFromLastConsumedAck(t *testing.T) {
-	packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 	var seen []uint64
 	s := New(Options{Observe: true, Timeout: time.Second, MaxPending: 1, Consume: func(e Event) error {
 		seen = append(seen, e.Sequence)
@@ -157,7 +156,7 @@ func TestObservationDisabled(t *testing.T) {
 }
 
 func TestObservedLimitsAndConsumptionFailure(t *testing.T) {
-	packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 	msg := func(seq uint64) transport.Message {
 		return transport.Message{Route: downRoute, Data: envelope(t, seq, cmd.CmdDescriptors["GlobalNotify"].RouteID, 0, "GlobalNotify", &cmd.GlobalNotify{})}
 	}
@@ -213,7 +212,7 @@ func TestObservedLimitsAndConsumptionFailure(t *testing.T) {
 }
 
 func TestObservedAckSendFailure(t *testing.T) {
-	packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 	s := New(Options{Observe: true})
 	defer s.Close()
 	failed := errors.New("发送失败")
@@ -232,7 +231,7 @@ func TestObservedAckSendFailure(t *testing.T) {
 }
 
 func TestCancelResumeRetainsOnlyRemainingFrames(t *testing.T) {
-	packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	s := New(Options{Observe: true, Consume: func(e Event) error { cancel(); return nil }})

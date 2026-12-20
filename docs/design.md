@@ -12,11 +12,11 @@
                                                          ↓
 cmd/txbench → internal/bench → player.Login ───────→ player.Client
                                                   ├─ login → HTTP Login
-                                                  ├─ session → Due WS → Gate node
-                                                  └─ battle → Due KCP → Pvp node
+                                                  ├─ session → tx/client WS → Gate node
+                                                  └─ battle → tx/client KCP → Pvp node
 ```
 
-[Runtime](../internal/app/runtime.go)管理具名玩家与进程共享资源，构造时不登录。一个玩家释放后才能复用该句柄。关闭先停止接纳，取消进行中的操作并等待收尾。玩家的 `release` 释放本地资源，服务端逻辑登出使用 `logout`。大厅与战斗复用 `transport` 的 Due Client 适配、进程级 Packet 配置和 BON 协议。大厅 Session 支持有界异步请求，战斗 Session 同时只接纳一个同步操作。关闭不占用战斗操作的准入位。
+[Runtime](../internal/app/runtime.go)管理具名玩家与进程共享资源，构造时不登录。一个玩家释放后才能复用该句柄。关闭先停止接纳，取消进行中的操作并等待收尾。玩家的 `release` 释放本地资源，服务端逻辑登出使用 `logout`。大厅与战斗通过 `transport` 复用 `tx/client` 和 BON 协议，两个拨号器分别持有各自的包长配置。大厅 Session 支持有界异步请求，战斗 Session 同时只接纳一个同步操作。关闭不占用战斗操作的准入位。
 
 [控制层](../internal/control/stdio.go)按玩家串行安排指令，不同玩家可并行。stdin 每行一条 JSON，stdout 返回关联 `id` 的结果和独立事件，日志写 stderr。输入、在途和输出有界，外部程序应持续读取 stdout。EOF、退出指令或终止信号触发关闭。场景直接调用 Go API。独立的 [txbench](../internal/bench) 借用玩家核心，玩家包不依赖压测调度，也不负责启动集群。
 

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dobyte/due/v2/packet"
+	"github.com/ngnl47/tx/protocol"
 	"github.com/ngnl47/txbot/gen/cmd"
 	"github.com/ngnl47/txbot/internal/bench/report"
 	"github.com/ngnl47/txbot/modules/session"
@@ -78,7 +78,7 @@ func waitReport(t *testing.T, l *report.LoadLedger, ready func(report.LoadResult
 	}
 }
 func TestDispatcherIsolationAndLedger(t *testing.T) {
-	packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 	ca := &testDialer{sent: make(chan transport.Message, 8), block: make(chan struct{})}
 	cb := &testDialer{sent: make(chan transport.Message, 8)}
 	a, b := readySession(t, ca), readySession(t, cb)
@@ -109,14 +109,14 @@ func TestDispatcherIsolationAndLedger(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	frame, err := packet.PackMessage(req.Route, req.Seq, body)
+	frame, err := protocol.PackMessage(req.Route, req.Seq, body)
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw := make([]byte, 8+len(frame.Bytes()))
+	raw := make([]byte, 8+len(frame))
 	binary.BigEndian.PutUint64(raw, 1)
-	copy(raw[8:], frame.Bytes())
-	frame.Release()
+	copy(raw[8:], frame)
+
 	cb.receiver.Receive(transport.Message{Route: 417, Data: raw})
 	cancel()
 	waitReport(t, l, func(r report.LoadResult) bool {

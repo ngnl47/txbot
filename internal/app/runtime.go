@@ -50,15 +50,24 @@ type Runtime struct {
 	closeErr  error
 }
 
-func NewRuntime(ctx context.Context, c player.Config) *Runtime {
-	lifetime, cancel := context.WithCancel(ctx)
-	r := &Runtime{ctx: lifetime, cancel: cancel, config: c, http: &http.Client{Timeout: c.Timeout},
-		// 共享网络必须晚于玩家结束，由 Close 显式关闭，不随操作取消提前销毁。
-		network: transport.New(context.WithoutCancel(ctx), c.BufferBytes, c.Timeout), players: make(map[string]*playerEntry)}
-	if c.BattlePublicKey != "" {
-		r.battle = transport.NewKCP(context.WithoutCancel(ctx), c.BattlePublicKey, c.Timeout)
+func NewRuntime(ctx context.Context, c player.Config) (*Runtime, error) {
+	// 共享网络必须晚于玩家结束，由 Close 显式关闭，不随操作取消提前销毁。
+	networkCtx := context.WithoutCancel(ctx)
+	network, err := transport.New(networkCtx, c.BufferBytes, c.Timeout)
+	if err != nil {
+		return nil, err
 	}
-	return r
+	var battle *transport.Client
+	if c.BattlePublicKey != "" {
+		battle, err = transport.NewKCP(networkCtx, c.BattlePublicKey, c.BufferBytes, c.Timeout)
+		if err != nil {
+			network.Close()
+			return nil, err
+		}
+	}
+	lifetime, cancel := context.WithCancel(ctx)
+	return &Runtime{ctx: lifetime, cancel: cancel, config: c, http: &http.Client{Timeout: c.Timeout},
+		network: network, battle: battle, players: make(map[string]*playerEntry)}, nil
 }
 
 // Login 预留本地句柄后接入；不同玩家不互相串行，重复句柄不再次认证。

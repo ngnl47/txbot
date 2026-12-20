@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dobyte/due/v2/packet"
+	"github.com/ngnl47/tx/protocol"
 	"github.com/ngnl47/tx/protocol/bon"
 	"github.com/ngnl47/txbot/gen/cmd"
 	"github.com/ngnl47/txbot/modules/battle"
@@ -96,17 +96,17 @@ func (l *preparationLink) Send(m transport.Message) error {
 		return err
 	}
 	if l.lobby != nil {
-		frame, err := packet.PackMessage(m.Route, m.Seq, b)
+		frame, err := protocol.PackMessage(m.Route, m.Seq, b)
 		if err != nil {
 			return err
 		}
-		defer frame.Release()
-		body := make([]byte, 8+frame.Len())
+
+		body := make([]byte, 8+len(frame))
 		l.wire.lobby.mu.Lock()
 		l.wire.lobby.links[0].down++
 		binary.BigEndian.PutUint64(body, l.wire.lobby.links[0].down)
 		l.wire.lobby.mu.Unlock()
-		copy(body[8:], frame.Bytes())
+		copy(body[8:], frame)
 		l.receiver.Receive(transport.Message{Route: 417, Data: body})
 	} else {
 		l.receiver.Receive(transport.Message{Route: m.Route, Seq: m.Seq, Data: b})
@@ -114,7 +114,7 @@ func (l *preparationLink) Send(m transport.Message) error {
 	return nil
 }
 func TestPreparingEnterKeepsConnectionWithoutAutomaticProbe(t *testing.T) {
-	packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 	w := &preparationWire{lobby: &playerWire{}}
 	s := session.New(session.Options{Timeout: time.Second, MaxPending: 8})
 	if err := s.Connect(t.Context(), w, "lobby", "ticket"); err != nil {
@@ -155,7 +155,7 @@ func TestPreparingEnterKeepsConnectionWithoutAutomaticProbe(t *testing.T) {
 func TestColdRecoveryQueriesCurrentBeforeAccessAndNeverCreates(t *testing.T) {
 	for _, status := range []string{"preparing", "none", "pending", "unavailable", "query_error", "access_error"} {
 		t.Run(status, func(t *testing.T) {
-			packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 			w := &preparationWire{lobby: &playerWire{}, current: status, failCurrent: status == "query_error", denyAccess: status == "access_error"}
 			if w.denyAccess {
 				w.current = "preparing"

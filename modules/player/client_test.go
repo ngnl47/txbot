@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dobyte/due/v2/packet"
+	"github.com/ngnl47/tx/protocol"
 	"github.com/ngnl47/txbot/gen/cmd"
 	"github.com/ngnl47/txbot/modules/battle"
 	"github.com/ngnl47/txbot/modules/login"
@@ -97,14 +97,14 @@ func (l *playerLink) Send(m transport.Message) error {
 		if err != nil {
 			return err
 		}
-		frame, err := packet.PackMessage(m.Route, m.Seq, b)
+		frame, err := protocol.PackMessage(m.Route, m.Seq, b)
 		if err != nil {
 			return err
 		}
-		defer frame.Release()
-		body := make([]byte, 8+frame.Len())
+
+		body := make([]byte, 8+len(frame))
 		binary.BigEndian.PutUint64(body, l.down)
-		copy(body[8:], frame.Bytes())
+		copy(body[8:], frame)
 		l.receiver.Receive(transport.Message{Route: 417, Data: body})
 	}
 	return nil
@@ -119,7 +119,7 @@ func playerLoginServer(t *testing.T, roles string) *httptest.Server {
 	return s
 }
 func TestPlayerOperationsKeepSessionAndRestore(t *testing.T) {
-	packet.SetPacker(packet.NewPacker(packet.WithRouteBytes(4), packet.WithSeqBytes(4)))
+
 	h := playerLoginServer(t, `[{"roleID":47},{"roleID":48}]`)
 	w := &playerWire{}
 	c := Config{LoginURL: h.URL, Timeout: time.Second, MaxPending: 8}

@@ -19,7 +19,7 @@ const (
 )
 
 // Update 是本地发送返回或请求终态。响应可能先于 Send 返回，两种事件不能相加为完成数。
-// Attempted 仅表示已经调用 Due Push；出错/取消不证明远端未执行。
+// Attempted 仅表示已经调用 Send；出错/取消不证明远端未执行。
 type Update struct {
 	Phase                    Phase
 	Seq                      int32

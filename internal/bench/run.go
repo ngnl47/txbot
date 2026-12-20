@@ -27,7 +27,10 @@ func Run(ctx context.Context, c Config) (result report.Result, err error) {
 	}()
 	h := &http.Client{Timeout: c.Timeout}
 	defer h.CloseIdleConnections()
-	network := transport.New(ctx, c.BufferBytes, c.Timeout)
+	network, err := transport.New(ctx, c.BufferBytes, c.Timeout)
+	if err != nil {
+		return result, err
+	}
 	defer network.Close()
 	result.Traffic, err = runTraffic(ctx, h, network, c)
 	return result, err

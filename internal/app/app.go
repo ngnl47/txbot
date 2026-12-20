@@ -1,17 +1,17 @@
-// Package app 装配进程资源；场景退出前关闭会话，再关闭共享 Due Client。
+// Package app 装配进程资源；场景退出前关闭会话，再关闭共享 客户端。
 package app
 
 import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/ngnl47/txbot/gen/cmd"
-	"github.com/ngnl47/txbot/gen/data"
-	battlecore "github.com/ngnl47/txbot/modules/battle"
 	"time"
 
+	"github.com/ngnl47/txbot/gen/cmd"
+	"github.com/ngnl47/txbot/gen/data"
 	"github.com/ngnl47/txbot/internal/config"
 	"github.com/ngnl47/txbot/internal/report"
+	battlecore "github.com/ngnl47/txbot/modules/battle"
 	"github.com/ngnl47/txbot/modules/player"
 	"github.com/ngnl47/txbot/modules/session"
 	"github.com/ngnl47/txbot/scenarios/battle"
@@ -30,7 +30,10 @@ func Run(ctx context.Context, c config.Config) (result report.Result, err error)
 			result.Status = "passed"
 		}
 	}()
-	runtime := NewRuntime(ctx, c.Config)
+	runtime, err := NewRuntime(ctx, c.Config)
+	if err != nil {
+		return result, err
+	}
 	defer func() { err = errors.Join(err, runtime.Close()) }()
 	observer := &lobby.Observer{}
 	replayObserver := replay.NewObserver()

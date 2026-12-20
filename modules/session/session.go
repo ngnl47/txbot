@@ -2,7 +2,6 @@
 package session
 
 import (
-	"bytes"
 	"context"
 	"encoding/binary"
 	"encoding/json"
@@ -11,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dobyte/due/v2/packet"
+	"github.com/ngnl47/tx/protocol"
 	"github.com/ngnl47/txbot/gen/cmd"
 	"github.com/ngnl47/txbot/modules/transport"
 )
@@ -283,16 +282,7 @@ func (s *Session) receiveDown(a *attachment, data []byte, capture bool) error {
 	if seq <= last && (!capture || s.observation == nil) {
 		return nil
 	}
-	reader := bytes.NewReader(data[8:])
-	_, _, buf, err := packet.Read(reader)
-	if err != nil {
-		return err
-	}
-	defer buf.Release()
-	if reader.Len() != 0 {
-		return errors.New("trailing SID frame")
-	}
-	route, requestSeq, payload, err := packet.UnpackMessage(buf)
+	route, requestSeq, payload, err := protocol.ExtractMessage(data[8:])
 	if err != nil {
 		return err
 	}
@@ -306,7 +296,7 @@ func (s *Session) receiveDown(a *attachment, data []byte, capture bool) error {
 	}
 	if capture && s.observation != nil {
 		s.mu.Lock()
-		err := s.observation.capture(ObservedFrame{Sequence: seq, RequestSeq: requestSeq, CommandHash: d.CommandHash, PayloadBytes: payload.Len(), Raw: data})
+		err := s.observation.capture(ObservedFrame{Sequence: seq, RequestSeq: requestSeq, CommandHash: d.CommandHash, PayloadBytes: len(payload), Raw: data})
 		paused := s.observation.Paused
 		s.mu.Unlock()
 		if err != nil || paused || seq <= last {
@@ -317,7 +307,7 @@ func (s *Session) receiveDown(a *attachment, data []byte, capture bool) error {
 	if seq != last+1 {
 		return fmt.Errorf("SID 下行序号不连续，期望 %d，收到 %d", last+1, seq)
 	}
-	_, value, err := cmd.DecodeBONCommand(d.CommandHash, payload.Bytes())
+	_, value, err := cmd.DecodeBONCommand(d.CommandHash, payload)
 	if err != nil {
 		return err
 	}

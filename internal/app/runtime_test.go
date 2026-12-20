@@ -36,7 +36,10 @@ func (h heldLoginHTTP) RoundTrip(req *http.Request) (*http.Response, error) {
 
 func TestRuntimeCloseDrainsLoginHTTP(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		r := NewRuntime(t.Context(), player.Config{LoginURL: "http://login", BufferBytes: 1 << 20})
+		r, err := NewRuntime(t.Context(), player.Config{LoginURL: "http://login", BufferBytes: 1 << 20})
+		if err != nil {
+			t.Fatal(err)
+		}
 		h := heldLoginHTTP{make(chan context.Context, 2), make(chan struct{})}
 		r.http.Transport = h
 		results := make(chan error, 2)
@@ -68,7 +71,10 @@ func TestRuntimeParentCancelsLoginHTTP(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		parent, cancel := context.WithCancel(t.Context())
 		defer cancel()
-		r := NewRuntime(parent, player.Config{LoginURL: "http://login", BufferBytes: 1 << 20})
+		r, err := NewRuntime(parent, player.Config{LoginURL: "http://login", BufferBytes: 1 << 20})
+		if err != nil {
+			t.Fatal(err)
+		}
 		defer r.Close()
 		h := heldLoginHTTP{make(chan context.Context, 1), make(chan struct{})}
 		r.http.Transport = h
@@ -100,7 +106,10 @@ func TestRuntimeIdleAndCloseCancelsLogin(t *testing.T) {
 		<-r.Context().Done()
 	}))
 	defer server.Close()
-	r := NewRuntime(context.Background(), player.Config{LoginURL: server.URL, Timeout: time.Second, BufferBytes: 1 << 20, MaxPending: 8})
+	r, err := NewRuntime(context.Background(), player.Config{LoginURL: server.URL, Timeout: time.Second, BufferBytes: 1 << 20, MaxPending: 8})
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer r.Close()
 	if requests.Load() != 0 {
 		t.Fatal("创建运行核心隐式登录")
@@ -148,7 +157,10 @@ func TestRuntimeReleasePendingLoginAndReuseHandle(t *testing.T) {
 		w.WriteHeader(http.StatusUnauthorized)
 	}))
 	defer server.Close()
-	r := NewRuntime(context.Background(), player.Config{LoginURL: server.URL, Timeout: time.Second, BufferBytes: 1 << 20, MaxPending: 8})
+	r, err := NewRuntime(context.Background(), player.Config{LoginURL: server.URL, Timeout: time.Second, BufferBytes: 1 << 20, MaxPending: 8})
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer r.Close()
 	done := make(chan error, 1)
 	go func() {
